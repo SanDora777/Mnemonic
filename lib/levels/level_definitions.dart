@@ -1,4 +1,4 @@
-import '../recovered_app.dart' show TrainingMode;
+import 'package:mnemonika/app/app.dart' show TrainingMode;
 
 /// Discipline progression paths (solo trainer).
 enum LevelPath {
@@ -239,9 +239,15 @@ class LevelDefinitions {
       ));
     }
 
-    for (final c in [5, 10, 15, 20]) add(LevelTier.beginner, c);
-    for (final c in [30, 50, 75]) add(LevelTier.student, c);
-    for (final c in [100, 150, 200]) add(LevelTier.mnemonist, c);
+    for (final c in [5, 10, 15, 20]) {
+      add(LevelTier.beginner, c);
+    }
+    for (final c in [30, 50, 75]) {
+      add(LevelTier.student, c);
+    }
+    for (final c in [100, 150, 200]) {
+      add(LevelTier.mnemonist, c);
+    }
     add(LevelTier.expert, 100, kind: LevelChallengeKind.abstractImages);
     add(LevelTier.expert, 75, kind: LevelChallengeKind.fastReveal);
     add(LevelTier.expert, 50, kind: LevelChallengeKind.multiImageScreen);

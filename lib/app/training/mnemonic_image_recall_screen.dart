@@ -1,14 +1,25 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'dart:math';
 
-// --- V2 ---
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_scope.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
-// --- ????????: ???????????????? ????????? ??????????? (V2) ---
-
+/// Вспоминание картинок.
+///
+/// Сверху — сетка из [_pageSize] позиций (на ПК 10×3, на телефоне 6×5),
+/// снизу — перемешанная колода ещё не расставленных картинок.
+/// Тап по картинке в колоде ставит её в активную ячейку, фокус уходит на следующую
+/// пустую. Тап по заполненной ячейке возвращает картинку в колоду.
+/// На ПК картинки можно перетаскивать из колоды в ячейку и между ячейками.
+/// Если картинок больше 30 — позиции листаются страницами.
 class MnemonicImageRecallScreen extends StatefulWidget {
   final List<String> imageUrls;
   final List<int> shuffledIndices;
   final List<int?> initialSelections;
-  /// Order of slot positions to focus during recall (matches memorizer display order).
+
+  /// Порядок обхода позиций при вспоминании (совпадает с порядком показа).
   final List<int>? focusAdvanceOrder;
   final Function(List<int?>) onCompleted;
   final bool isResultsMode;
@@ -32,41 +43,47 @@ class MnemonicImageRecallScreen extends StatefulWidget {
   });
 
   @override
-  State<MnemonicImageRecallScreen> createState() => _MnemonicImageRecallScreenState();
+  State<MnemonicImageRecallScreen> createState() =>
+      _MnemonicImageRecallScreenState();
 }
 
-class _MnemonicImageRecallScreenState extends State<MnemonicImageRecallScreen> with TickerProviderStateMixin {
-  // ??????? (0-indexed) -> ?????? ???????? (?? imageUrls)
-  late Map<int, int?> _placements;
-  late Set<int> _usedImageIndices;
+/// Данные, которые несёт перетаскиваемая картинка: откуда она взята.
+class _DragImage {
+  const _DragImage(this.imgIdx, {this.fromPos});
+  final int imgIdx;
+
+  /// Позиция в сетке, если картинку тянут из ячейки; null — из колоды.
+  final int? fromPos;
+}
+
+class _MnemonicImageRecallScreenState extends State<MnemonicImageRecallScreen> {
+  static const int _pageSize = 30;
+
+  /// позиция (0-indexed) → индекс картинки в imageUrls
+  final Map<int, int> _placements = {};
   int _focusedPosition = 0;
-  int _currentPage = 0;
-  final int _pageSize = 6; // 2x3 grid for more focus
-  bool _isOverviewOpen = false;
-  int? _selectedFromSource;
-  late final PageController _pageController;
+  int _page = 0;
   final FocusNode _keyboardFocusNode = FocusNode();
+
+  int get _total => widget.imageUrls.length;
+  int get _pageCount => max(1, (_total / _pageSize).ceil());
+  Set<int> get _usedImages => _placements.values.toSet();
 
   @override
   void initState() {
     super.initState();
-    _placements = {};
-    _usedImageIndices = {};
-    _pageController = PageController(initialPage: 0);
-    
-    // ????????????? ?? ?????????? ????????? (???? ????)
+    // initialSelections: index = imgIdx, value = position + 1
     for (int imgIdx = 0; imgIdx < widget.initialSelections.length; imgIdx++) {
       final posPlusOne = widget.initialSelections[imgIdx];
-      if (posPlusOne != null && posPlusOne > 0) {
-        final pos = posPlusOne - 1;
-        _placements[pos] = imgIdx;
-        _usedImageIndices.add(imgIdx);
+      if (posPlusOne != null && posPlusOne > 0 && posPlusOne <= _total) {
+        _placements[posPlusOne - 1] = imgIdx;
       }
     }
-    
-    _autoAdvanceFocus();
+    _focusFirstEmpty();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!widget.isResultsMode && trainerKeyboardShortcutsEnabled(context)) {
+      if (mounted &&
+          !widget.isResultsMode &&
+          trainerKeyboardShortcutsEnabled(context)) {
         _keyboardFocusNode.requestFocus();
       }
     });
@@ -74,218 +91,215 @@ class _MnemonicImageRecallScreenState extends State<MnemonicImageRecallScreen> w
 
   @override
   void dispose() {
-    _pageController.dispose();
     _keyboardFocusNode.dispose();
     super.dispose();
   }
 
-  List<int> get _focusAdvanceOrder {
+  // ---------------------------------------------------------------- логика
+
+  List<int> get _advanceOrder {
     final custom = widget.focusAdvanceOrder;
     if (custom != null && custom.isNotEmpty) return custom;
-    return List<int>.generate(widget.imageUrls.length, (i) => i);
+    return List<int>.generate(_total, (i) => i);
   }
 
-  void _autoAdvanceFocus() {
-    for (final pos in _focusAdvanceOrder) {
-      if (!_placements.containsKey(pos) || _placements[pos] == null) {
-        _setFocusPosition(pos);
+  void _focus(int pos) {
+    if (_total == 0) return;
+    final p = pos.clamp(0, _total - 1);
+    _focusedPosition = p;
+    _page = p ~/ _pageSize;
+  }
+
+  void _focusFirstEmpty() {
+    for (final pos in _advanceOrder) {
+      if (!_placements.containsKey(pos)) {
+        _focus(pos);
         return;
       }
     }
+    _focus(_focusedPosition);
   }
 
-  void _setFocusPosition(int pos, {bool animate = true}) {
-    final total = widget.imageUrls.length;
-    if (total <= 0) return;
-    final clamped = pos.clamp(0, total - 1);
-    setState(() {
-      _focusedPosition = clamped;
-      _currentPage = clamped ~/ _pageSize;
-    });
-    if (_pageController.hasClients && _pageController.page?.toInt() != _currentPage) {
-      if (animate) {
-        _pageController.animateToPage(_currentPage, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-      } else {
-        _pageController.jumpToPage(_currentPage);
+  void _focusNextEmptyAfter(int fromPos) {
+    final order = _advanceOrder;
+    final start = order.indexOf(fromPos);
+    for (int i = 1; i <= order.length; i++) {
+      final pos = order[(max(start, 0) + i) % order.length];
+      if (!_placements.containsKey(pos)) {
+        _focus(pos);
+        return;
       }
     }
+    // Всё заполнено — фокус остаётся на месте.
   }
 
-  void _autoAdvanceForwardFrom(int fromPos) {
-    final total = widget.imageUrls.length;
-    final order = _focusAdvanceOrder;
-    final fromIdx = order.indexOf(fromPos);
-    if (fromIdx >= 0) {
-      for (int i = fromIdx + 1; i < order.length; i++) {
-        final pos = order[i];
-        if (_placements[pos] == null) {
-          _setFocusPosition(pos);
-          return;
-        }
-      }
-    }
-    _setFocusPosition(min(fromPos + 1, total - 1));
-  }
-
-  void _onImagePlaced(int pos, int imgIdx) {
+  void _place(int pos, int imgIdx, {int? fromPos}) {
     if (widget.isResultsMode) return;
-    
     setState(() {
-      // ???? ? ????? ??? ???? ????????, ?????????? ?? ? ???
-      final oldImg = _placements[pos];
-      if (oldImg != null) _usedImageIndices.remove(oldImg);
-
+      final displaced = _placements[pos];
+      // Картинку уже где-то ставили — убираем её оттуда.
+      _placements.removeWhere((_, v) => v == imgIdx);
       _placements[pos] = imgIdx;
-      _usedImageIndices.add(imgIdx);
-      
-      _selectedFromSource = null;
+      // При перетаскивании из ячейки в ячейку — меняем местами.
+      if (fromPos != null && displaced != null && displaced != imgIdx) {
+        _placements[fromPos] = displaced;
+      }
+      if (fromPos == null) {
+        _focusNextEmptyAfter(pos);
+      } else {
+        _focus(pos);
+      }
     });
-    _autoAdvanceForwardFrom(pos);
     uiTapClick(UiClickSound.bright);
   }
 
-  void _onSlotTap(int position) {
+  void _clear(int pos) {
+    if (!_placements.containsKey(pos)) return;
+    setState(() {
+      _placements.remove(pos);
+      _focus(pos);
+    });
+    uiTapClick(UiClickSound.soft);
+  }
+
+  void _onSlotTap(int pos) {
     if (widget.isResultsMode) {
-      setState(() => _focusedPosition = position);
+      setState(() => _focus(pos));
       return;
     }
-    
-    if (_selectedFromSource != null) {
-      _onImagePlaced(position, _selectedFromSource!);
+    if (_placements.containsKey(pos)) {
+      _clear(pos);
+    } else {
+      setState(() => _focus(pos));
       uiTapClick(UiClickSound.soft);
-      return;
     }
-
-    setState(() {
-      if (_focusedPosition == position) {
-        final img = _placements[position];
-        if (img != null) {
-          _usedImageIndices.remove(img);
-          _placements.remove(position);
-        }
-      } else {
-        _focusedPosition = position;
-      }
-    });
-    uiTapClick(UiClickSound.soft);
   }
 
-  void _onSourceTap(int imgIdx) {
+  void _onDeckTap(int imgIdx) {
     if (widget.isResultsMode) return;
-    if (_usedImageIndices.contains(imgIdx)) return;
+    _place(_focusedPosition, imgIdx);
+  }
 
+  void _goToPage(int page) {
+    final p = page.clamp(0, _pageCount - 1);
+    if (p == _page) return;
     setState(() {
-      if (_selectedFromSource == imgIdx) {
-        _selectedFromSource = null;
-      } else {
-        _selectedFromSource = imgIdx;
-        // ????????????? ?????? ? ???????? ????, ???? ?????? ????? Tap-to-fill
-        _onImagePlaced(_focusedPosition, imgIdx);
+      _page = p;
+      // Фокус — на первую пустую позицию новой страницы.
+      final start = p * _pageSize;
+      final end = min(start + _pageSize, _total);
+      var target = start;
+      for (int i = start; i < end; i++) {
+        if (!_placements.containsKey(i)) {
+          target = i;
+          break;
+        }
       }
+      _focusedPosition = target;
     });
     uiTapClick(UiClickSound.soft);
   }
 
-  void _jumpToPosition(int pos) {
-    setState(() => _isOverviewOpen = false);
-    _setFocusPosition(pos, animate: false);
-  }
-
-  void _onArrowNav(int delta, {bool isLongPress = false}) {
-    final total = widget.imageUrls.length;
-    int actualDelta = isLongPress ? (delta * 10) : delta;
-    int newPos = (_focusedPosition + actualDelta).clamp(0, total - 1);
-    
-    if (newPos != _focusedPosition) {
-      setState(() {
-        _focusedPosition = newPos;
-        _currentPage = _focusedPosition ~/ _pageSize;
-      });
-      if (_pageController.hasClients && _pageController.page?.toInt() != _currentPage) {
-        _pageController.animateToPage(_currentPage, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-      }
-      uiTapClick(UiClickSound.soft);
-    }
-  }
-
-  bool _handleRecallKeyDown(KeyDownEvent event) {
-    if (widget.isResultsMode || trainerShortcutBlockedByTextField()) return false;
+  bool _handleKey(KeyDownEvent event) {
+    if (widget.isResultsMode || trainerShortcutBlockedByTextField())
+      return false;
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.pageDown) {
-      _onArrowNav(1);
+    final cols = _gridColumns(isTrainerWideLayout(context));
+    int? move;
+    if (key == LogicalKeyboardKey.arrowRight) move = 1;
+    if (key == LogicalKeyboardKey.arrowLeft) move = -1;
+    if (key == LogicalKeyboardKey.arrowDown) move = cols;
+    if (key == LogicalKeyboardKey.arrowUp) move = -cols;
+    if (move != null) {
+      setState(() => _focus(_focusedPosition + move!));
       return true;
     }
-    if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.pageUp) {
-      _onArrowNav(-1);
+    if (key == LogicalKeyboardKey.pageDown) {
+      _goToPage(_page + 1);
       return true;
     }
-    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
+    if (key == LogicalKeyboardKey.pageUp) {
+      _goToPage(_page - 1);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.backspace ||
+        key == LogicalKeyboardKey.delete) {
+      _clear(_focusedPosition);
+      return true;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
       _finishRecall();
-      return true;
-    }
-    if (key == LogicalKeyboardKey.backspace || key == LogicalKeyboardKey.delete) {
-      final img = _placements[_focusedPosition];
-      if (img != null) {
-        setState(() {
-          _usedImageIndices.remove(img);
-          _placements.remove(_focusedPosition);
-        });
-        uiTapClick(UiClickSound.soft);
-      }
       return true;
     }
     return false;
   }
 
-  Widget _buildIndexBadge({
-    required String label,
-    required Color textColor,
-    required Color backgroundColor,
-    double fontSize = 10,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: textColor,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.2,
-        ),
-      ),
-    );
+  void _finishRecall() {
+    // Формат ответа: index = imgIdx, value = position + 1
+    final result = List<int?>.filled(_total, null);
+    _placements.forEach((pos, imgIdx) => result[imgIdx] = pos + 1);
+    widget.onCompleted(result);
   }
+
+  // ---------------------------------------------------------------- вёрстка
+
+  static int _gridColumns(bool wide) => wide ? 10 : 6;
 
   @override
   Widget build(BuildContext context) {
-    final total = widget.imageUrls.length;
-    final totalPages = (total / _pageSize).ceil();
     final palette = appPalette.value;
-    final wide = isTrainerWideLayout(context) && !widget.isResultsMode;
+    final wide = isTrainerWideLayout(context);
+    final cols = _gridColumns(wide);
+    final gap = wide ? 8.0 : 5.0;
+    final hPad = wide ? 24.0 : 12.0;
 
     return KeyboardListener(
       focusNode: _keyboardFocusNode,
-      onKeyEvent: (event) {
-        if (event is KeyDownEvent) _handleRecallKeyDown(event);
+      onKeyEvent: (e) {
+        if (e is KeyDownEvent) _handleKey(e);
       },
       child: Scaffold(
         backgroundColor: palette.background,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: trainerRecallMaxWidth(context)),
-              child: Stack(
-                children: [
-                  wide
-                      ? _buildWideLayout(totalPages)
-                      : _buildNarrowLayout(totalPages),
-                  if (_isOverviewOpen) _buildOverviewOverlay(),
-                ],
+              constraints: BoxConstraints(maxWidth: wide ? 980 : 560),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final cell =
+                      ((constraints.maxWidth - hPad * 2 - gap * (cols - 1)) /
+                              cols)
+                          .clamp(36.0, wide ? 84.0 : 72.0);
+                  final gridWidth = cell * cols + gap * (cols - 1);
+                  return Column(
+                    children: [
+                      _buildHeader(wide),
+                      if (widget.isResultsMode)
+                        Padding(
+                          padding:
+                              EdgeInsets.fromLTRB(hPad, 0, hPad, wide ? 12 : 8),
+                          child: _buildResultsSummary(),
+                        ),
+                      SizedBox(
+                        width: gridWidth,
+                        child: _buildSlotGrid(cols: cols, cell: cell, gap: gap),
+                      ),
+                      if (_pageCount > 1) _buildPager(),
+                      SizedBox(height: wide ? 12 : 8),
+                      if (!widget.isResultsMode)
+                        Expanded(
+                          child: SizedBox(
+                            width: gridWidth,
+                            child: _buildDeck(
+                                cols: cols, cell: cell, gap: gap, wide: wide),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -294,704 +308,411 @@ class _MnemonicImageRecallScreenState extends State<MnemonicImageRecallScreen> w
     );
   }
 
-  Widget _buildNarrowLayout(int totalPages) {
-    return Column(
-      children: [
-        _buildHeader(totalPages),
-        if (widget.isResultsMode) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-            child: _buildResultsDashboard(),
+  Widget _buildHeader(bool wide) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final accent = appAccentColor.value;
+    final placed = _placements.length;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          wide ? 24 : 16, wide ? 16 : 8, wide ? 24 : 12, wide ? 14 : 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.isResultsMode
+                      ? AppTexts.translate(const {
+                          AppLanguage.ru: 'Результат',
+                          AppLanguage.en: 'Result',
+                          AppLanguage.de: 'Ergebnis',
+                        })
+                      : AppTexts.translate(const {
+                          AppLanguage.ru: 'Расставьте картинки',
+                          AppLanguage.en: 'Place the images',
+                          AppLanguage.de: 'Bilder anordnen',
+                        }),
+                  style: TextStyle(
+                    color: onSurface,
+                    fontSize: wide ? 20 : 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                if (!widget.isResultsMode)
+                  Text(
+                    '${AppTexts.translate(const {
+                          AppLanguage.ru: 'Позиция',
+                          AppLanguage.en: 'Position',
+                          AppLanguage.de: 'Position',
+                        })} ${_focusedPosition + 1} · $placed / $_total',
+                    style: TextStyle(
+                      color: onSurface.withValues(alpha: 0.55),
+                      fontSize: 13,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          FilledButton(
+            onPressed: _finishRecall,
+            style: FilledButton.styleFrom(
+              backgroundColor: accent,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              minimumSize: Size(0, wide ? 44 : 40),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+            ),
+            child: Text(
+              widget.isResultsMode
+                  ? AppTexts.translate(const {
+                      AppLanguage.ru: 'Выйти',
+                      AppLanguage.en: 'Exit',
+                      AppLanguage.de: 'Beenden',
+                    })
+                  : AppTexts.translate(const {
+                      AppLanguage.ru: 'Проверить',
+                      AppLanguage.en: 'Check',
+                      AppLanguage.de: 'Prüfen',
+                    }),
+            ),
           ),
         ],
-        Expanded(
-          child: Column(
-            children: [
-              widget.isResultsMode
-                  ? Expanded(
-                      child: PageView.builder(
-                        controller: _pageController,
-                        onPageChanged: (p) => setState(() => _currentPage = p),
-                        itemCount: totalPages,
-                        itemBuilder: (context, pageIdx) => _buildTargetTable(pageIdx),
-                      ),
-                    )
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        final h = min(280.0, constraints.maxHeight * 0.44).clamp(200.0, 280.0);
-                        return SizedBox(
-                          height: h,
-                          child: PageView.builder(
-                            controller: _pageController,
-                            onPageChanged: (p) => setState(() => _currentPage = p),
-                            itemCount: totalPages,
-                            itemBuilder: (context, pageIdx) => _buildTargetTable(pageIdx),
-                          ),
-                        );
-                      },
-                    ),
-              _buildSourceDeck(expanded: true),
-            ],
-          ),
-        ),
-        _buildBottomBar(),
-      ],
-    );
-  }
-
-  Widget _buildWideLayout(int totalPages) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          flex: 11,
-          child: Column(
-            children: [
-              _buildHeader(totalPages, compact: true),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: (p) => setState(() => _currentPage = p),
-                  itemCount: totalPages,
-                  itemBuilder: (context, pageIdx) => _buildTargetTable(pageIdx, compact: true),
-                ),
-              ),
-              _buildBottomBar(compact: true),
-            ],
-          ),
-        ),
-        Container(
-          width: 1,
-          margin: const EdgeInsets.symmetric(vertical: 12),
-          color: appPalette.value.border.withOpacity(0.2),
-        ),
-        Expanded(
-          flex: 9,
-          child: _buildSourceDeck(expanded: true, sidePanel: true),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildResultsDashboard() {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final int n = widget.imageUrls.length;
-    int correct = 0;
-    for (int i = 0; i < n; i++) {
-      if (_placements[i] == i) correct++;
-    }
-    final double pct = n == 0 ? 0 : (correct / n) * 100.0;
-    final double memSec = widget.memorizationElapsedMs / 1000.0;
-    final double recallSec = widget.recallElapsedMs / 1000.0;
-    final double secPerEl = n == 0 ? 0 : memSec / n;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: appPalette.value.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
       ),
-      child: Column(
+    );
+  }
+
+  Widget _buildPager() {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final start = _page * _pageSize + 1;
+    final end = min((_page + 1) * _pageSize, _total);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${pct.toStringAsFixed(0)}% · $correct/$n',
-                style: TextStyle(
-                  color: appAccentColor.value,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (widget.onElementStatsTap != null) ...[
-                const SizedBox(width: 10),
-                Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: widget.onElementStatsTap,
-                    borderRadius: BorderRadius.circular(12),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Icon(
-                        Icons.query_stats_rounded,
-                        size: 22,
-                        color: appAccentColor.value.withOpacity(0.85),
+          IconButton(
+            onPressed: _page > 0 ? () => _goToPage(_page - 1) : null,
+            icon: const Icon(Icons.chevron_left_rounded),
+            color: onSurface,
+            visualDensity: VisualDensity.compact,
+          ),
+          Text(
+            '$start–$end',
+            style: TextStyle(
+              color: onSurface.withValues(alpha: 0.7),
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          IconButton(
+            onPressed:
+                _page < _pageCount - 1 ? () => _goToPage(_page + 1) : null,
+            icon: const Icon(Icons.chevron_right_rounded),
+            color: onSurface,
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSlotGrid(
+      {required int cols, required double cell, required double gap}) {
+    final start = _page * _pageSize;
+    final count = min(_pageSize, _total - start);
+    return Wrap(
+      spacing: gap,
+      runSpacing: gap,
+      children: [
+        for (int i = 0; i < count; i++)
+          SizedBox(
+              width: cell, height: cell, child: _buildSlot(start + i, cell)),
+      ],
+    );
+  }
+
+  Widget _buildSlot(int pos, double cell) {
+    final palette = appPalette.value;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final accent = appAccentColor.value;
+    final imgIdx = _placements[pos];
+    final focused = !widget.isResultsMode && pos == _focusedPosition;
+    final radius = BorderRadius.circular(cell > 60 ? 10 : 8);
+
+    Color? resultColor;
+    if (widget.isResultsMode) {
+      resultColor = imgIdx == pos ? AppColors.success : AppColors.error;
+    }
+
+    return DragTarget<_DragImage>(
+      onWillAcceptWithDetails: (_) => !widget.isResultsMode,
+      onAcceptWithDetails: (d) =>
+          _place(pos, d.data.imgIdx, fromPos: d.data.fromPos),
+      builder: (context, candidate, _) {
+        final hovering = candidate.isNotEmpty;
+        final borderColor =
+            resultColor ?? (focused || hovering ? accent : Colors.transparent);
+        final tile = AnimatedContainer(
+          duration: AppDurations.fast,
+          decoration: BoxDecoration(
+            color: hovering ? accent.withValues(alpha: 0.15) : palette.card,
+            borderRadius: radius,
+            border: Border.all(
+                color: borderColor,
+                width: focused || hovering || resultColor != null ? 2 : 0),
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (imgIdx != null && (!widget.isResultsMode || imgIdx == pos))
+                  Image.network(widget.imageUrls[imgIdx],
+                      fit: BoxFit.cover, cacheWidth: 180)
+                else if (widget.isResultsMode && pos < _total)
+                  // Ошибка или пропуск: бледно показываем, какая картинка была на этой позиции.
+                  Opacity(
+                    opacity: 0.35,
+                    child: Image.network(widget.imageUrls[pos],
+                        fit: BoxFit.cover, cacheWidth: 180),
+                  )
+                else
+                  Center(
+                    child: Text(
+                      '${pos + 1}',
+                      style: TextStyle(
+                        color: focused
+                            ? accent
+                            : onSurface.withValues(alpha: 0.35),
+                        fontSize: cell > 60 ? 14 : 12,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
-                ),
+                if (imgIdx != null || widget.isResultsMode)
+                  Positioned(
+                    left: 3,
+                    top: 3,
+                    child: _badge('${pos + 1}'),
+                  ),
+                if (widget.isResultsMode && imgIdx == null)
+                  const SizedBox.shrink()
+                else if (widget.isResultsMode && imgIdx != pos)
+                  Positioned(
+                    right: 3,
+                    bottom: 3,
+                    // Где эта картинка должна была стоять.
+                    child: _badge('→${imgIdx! + 1}', color: AppColors.error),
+                  ),
               ],
-            ],
+            ),
           ),
-          const SizedBox(height: 8),
-          _resultRow(
-            onSurface,
-            Icons.speed_rounded,
-            AppTexts.get('speed_label'),
-            '${secPerEl.toStringAsFixed(2)} ${AppTexts.get('seconds_short')}/${AppTexts.get('per_element')}',
-          ),
-          const SizedBox(height: 5),
-          _resultRow(onSurface, Icons.psychology_rounded, AppTexts.get('memorization_label'), '${memSec.toStringAsFixed(1)} ${AppTexts.get('seconds_short')}'),
-          const SizedBox(height: 5),
-          _resultRow(onSurface, Icons.timer_outlined, AppTexts.get('recall_label'), '${recallSec.toStringAsFixed(1)} ${AppTexts.get('seconds_short')}'),
-          const SizedBox(height: 5),
-          _resultRow(onSurface, Icons.bolt_rounded, 'XP', '+${widget.xpEarned}'),
-        ],
+        );
+
+        final tappable =
+            GestureDetector(onTap: () => _onSlotTap(pos), child: tile);
+        if (imgIdx == null || widget.isResultsMode) return tappable;
+        return Draggable<_DragImage>(
+          data: _DragImage(imgIdx, fromPos: pos),
+          feedback: _dragFeedback(imgIdx, cell),
+          childWhenDragging: Opacity(opacity: 0.3, child: tile),
+          child: tappable,
+        );
+      },
+    );
+  }
+
+  Widget _badge(String text, {Color? color}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+      decoration: BoxDecoration(
+        color: (color ?? Colors.black)
+            .withValues(alpha: color == null ? 0.55 : 0.85),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+            color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
       ),
     );
   }
 
-  Widget _resultRow(Color onSurface, IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: onSurface.withOpacity(0.6)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(label, style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12)),
+  Widget _dragFeedback(int imgIdx, double cell) {
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        width: cell * 1.1,
+        height: cell * 1.1,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: 0.25), blurRadius: 12)
+          ],
         ),
-        Text(
-          value,
-          style: TextStyle(color: onSurface, fontSize: 12, fontWeight: FontWeight.w700),
-        ),
-      ],
+        clipBehavior: Clip.antiAlias,
+        child: Image.network(widget.imageUrls[imgIdx],
+            fit: BoxFit.cover, cacheWidth: 180),
+      ),
     );
   }
 
-  Widget _buildHeader(int totalPages, {bool compact = false}) {
+  Widget _buildDeck(
+      {required int cols,
+      required double cell,
+      required double gap,
+      required bool wide}) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, compact ? 8 : 12, 20, compact ? 6 : 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
+    final used = _usedImages;
+    final remaining =
+        widget.shuffledIndices.where((i) => !used.contains(i)).toList();
+
+    return DragTarget<_DragImage>(
+      // Перетаскивание картинки из сетки обратно в колоду убирает её из ячейки.
+      onWillAcceptWithDetails: (d) => d.data.fromPos != null,
+      onAcceptWithDetails: (d) => _clear(d.data.fromPos!),
+      builder: (context, candidate, _) {
+        return Container(
+          decoration: BoxDecoration(
+            color: candidate.isNotEmpty
+                ? appAccentColor.value.withValues(alpha: 0.06)
+                : null,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8, top: 4),
+                child: Text(
+                  remaining.isEmpty
+                      ? AppTexts.translate(const {
+                          AppLanguage.ru: 'Все картинки расставлены',
+                          AppLanguage.en: 'All images placed',
+                          AppLanguage.de: 'Alle Bilder platziert',
+                        })
+                      : '${AppTexts.translate(const {
+                              AppLanguage.ru: 'Картинки',
+                              AppLanguage.en: 'Images',
+                              AppLanguage.de: 'Bilder',
+                            })} · ${remaining.length}',
+                  style: TextStyle(
+                    color: onSurface.withValues(alpha: 0.55),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisSpacing: gap,
+                    crossAxisSpacing: gap,
+                  ),
+                  itemCount: remaining.length,
+                  itemBuilder: (context, i) {
+                    final imgIdx = remaining[i];
+                    final tile = ClipRRect(
+                      borderRadius: BorderRadius.circular(cell > 60 ? 10 : 8),
+                      child: Image.network(widget.imageUrls[imgIdx],
+                          fit: BoxFit.cover, cacheWidth: 180),
+                    );
+                    final tappable = MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                          onTap: () => _onDeckTap(imgIdx), child: tile),
+                    );
+                    if (!wide)
+                      return tappable; // на телефоне — только тап, без случайных перетаскиваний
+                    return Draggable<_DragImage>(
+                      data: _DragImage(imgIdx),
+                      feedback: _dragFeedback(imgIdx, cell),
+                      childWhenDragging: Opacity(opacity: 0.3, child: tile),
+                      child: tappable,
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildResultsSummary() {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final accent = appAccentColor.value;
+    int correct = 0;
+    for (int i = 0; i < _total; i++) {
+      if (_placements[i] == i) correct++;
+    }
+    final pct = _total == 0 ? 0 : (correct / _total * 100).round();
+    final memSec = widget.memorizationElapsedMs / 1000.0;
+    final recallSec = widget.recallElapsedMs / 1000.0;
+    final s = AppTexts.get('seconds_short');
+
+    Widget stat(String label, String value) => Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppTexts.get('image_recall_table_page')
-                    .replaceAll('{current}', '${_currentPage + 1}')
-                    .replaceAll('{total}', '$totalPages'),
-                style: TextStyle(color: onSurface.withOpacity(0.3), fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                AppTexts.get('element_stats_slot_value').replaceAll('{n}', '${_focusedPosition + 1}'),
+                value,
                 style: TextStyle(
                   color: onSurface,
-                  fontSize: compact ? 18 : 22,
-                  fontWeight: FontWeight.w200,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-            ],
-          ),
-          Row(
-            children: [
-              _headerButton(Icons.apps_rounded, () => setState(() => _isOverviewOpen = true)),
-              const SizedBox(width: 12),
-              if (widget.isResultsMode)
-                _headerButton(
-                  Icons.check_rounded,
-                  _finishRecall,
-                  color: appAccentColor.value,
-                  size: 28,
-                )
-              else
-                _headerButton(Icons.done_all_rounded, _finishRecall, color: appAccentColor.value, size: 28),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _headerButton(IconData icon, VoidCallback onTap, {Color? color, double size = 24}) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final palette = appPalette.value;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: palette.border.withOpacity(0.3)),
-        ),
-        child: Icon(icon, color: color ?? onSurface.withOpacity(0.6), size: size),
-      ),
-    );
-  }
-
-  Widget _buildTargetTable(int pageIdx, {bool compact = false}) {
-    final start = pageIdx * _pageSize;
-    final end = min(start + _pageSize, widget.imageUrls.length);
-    final palette = appPalette.value;
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final spacing = compact ? 10.0 : 14.0;
-        final radius = compact ? 18.0 : 24.0;
-        return Container(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 8 : 12),
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: spacing,
-              crossAxisSpacing: spacing,
-              childAspectRatio: 1.0,
-            ),
-            itemCount: end - start,
-            itemBuilder: (context, index) {
-              final pos = start + index;
-              final isFocused = _focusedPosition == pos;
-              final imgIdx = _placements[pos];
-              
-              Color borderColor = isFocused ? appAccentColor.value : palette.border.withOpacity(0.15);
-              if (widget.isResultsMode && imgIdx != null) {
-                borderColor = (imgIdx == pos) ? const Color(0xFF00E676) : const Color(0xFFFF1744);
-              }
-
-              return DragTarget<int>(
-                onWillAcceptWithDetails: (details) => !widget.isResultsMode,
-                onAcceptWithDetails: (details) => _onImagePlaced(pos, details.data),
-                builder: (context, candidateData, rejectedData) {
-                  final isHovering = candidateData.isNotEmpty;
-                  return GestureDetector(
-                    onTap: () => _onSlotTap(pos),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      decoration: BoxDecoration(
-                        color: isFocused 
-                            ? appAccentColor.value.withOpacity(0.08) 
-                            : (isHovering ? appAccentColor.value.withOpacity(0.15) : palette.card.withOpacity(0.5)),
-                        borderRadius: BorderRadius.circular(radius),
-                        border: Border.all(
-                          color: isHovering ? appAccentColor.value : borderColor, 
-                          width: (isFocused || isHovering) ? 2 : 1,
-                        ),
-                      ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          if (imgIdx != null)
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(radius - 2),
-                              child: Image.network(
-                                widget.imageUrls[imgIdx],
-                                fit: BoxFit.cover,
-                                cacheWidth: compact ? 200 : 250,
-                              ),
-                            ),
-                          Positioned(
-                            top: compact ? 6 : 8,
-                            left: compact ? 6 : 8,
-                            child: _buildIndexBadge(
-                              label: "${pos + 1}",
-                              textColor: imgIdx != null ? Colors.white : onSurface.withOpacity(0.76),
-                              backgroundColor: imgIdx != null
-                                  ? Colors.black.withOpacity(0.52)
-                                  : palette.surface.withOpacity(0.94),
-                              fontSize: compact ? 9.5 : 10.5,
-                            ),
-                          ),
-                          if (widget.isResultsMode && imgIdx != null && imgIdx != pos)
-                            Positioned(
-                              bottom: 0, right: 0, left: 0,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.8),
-                                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(radius - 2)),
-                                ),
-                                child: Text(
-                                  "#${imgIdx + 1}",
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(color: Color(0xFF00E676), fontSize: 10, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSourceDeck({required bool expanded, bool sidePanel = false}) {
-    final palette = appPalette.value;
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-
-    if (widget.isResultsMode) return const SizedBox.shrink();
-
-    // ????????? ?????? ???????????????? ???????????
-    final availableIndices = widget.shuffledIndices.where((idx) => !_usedImageIndices.contains(idx)).toList();
-
-    final deck = Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: sidePanel ? 16 : 24, vertical: sidePanel ? 6 : 8),
-          child: Row(
-            children: [
-              Text(
-                AppTexts.get('image_recall_deck_label'),
-                style: TextStyle(
-                  color: onSurface.withOpacity(0.2),
-                  fontSize: sidePanel ? 9 : 10,
-                  letterSpacing: 3,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => _showAllImagesPicker(),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: appAccentColor.value.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.filter_rounded, size: 12, color: appAccentColor.value),
-                      const SizedBox(width: 4),
-                      Text(AppTexts.get('image_recall_all_short'), style: TextStyle(color: appAccentColor.value, fontSize: 10, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                "${_usedImageIndices.length} / ${widget.imageUrls.length}",
-                style: TextStyle(color: onSurface.withOpacity(0.4), fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final cols = imageRecallSourceColumns(constraints.maxWidth);
-              return GridView.builder(
-                padding: EdgeInsets.symmetric(horizontal: sidePanel ? 12 : 16, vertical: 8),
-                physics: const BouncingScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: cols,
-                  mainAxisSpacing: sidePanel ? 8 : 10,
-                  crossAxisSpacing: sidePanel ? 8 : 10,
-                  childAspectRatio: 1.0,
-                ),
-                itemCount: availableIndices.length,
-                itemBuilder: (context, index) {
-                  final imgIdx = availableIndices[index];
-                  
-                  final imageWidget = Container(
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      borderRadius: BorderRadius.circular(sidePanel ? 12 : 16),
-                      border: Border.all(
-                        color: _selectedFromSource == imgIdx ? appAccentColor.value : palette.border.withOpacity(0.1),
-                        width: _selectedFromSource == imgIdx ? 2 : 1,
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Image.network(
-                      widget.imageUrls[imgIdx],
-                      fit: BoxFit.cover,
-                      cacheWidth: sidePanel ? 160 : 200,
-                    ),
-                  );
-
-                  return Draggable<int>(
-                    data: imgIdx,
-                    feedback: Material(
-                      color: Colors.transparent,
-                      child: Transform.scale(
-                        scale: 1.05,
-                        child: Container(
-                          width: sidePanel ? 64 : 80,
-                          height: sidePanel ? 64 : 80,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 20)],
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Image.network(widget.imageUrls[imgIdx], fit: BoxFit.cover),
-                        ),
-                      ),
-                    ),
-                    childWhenDragging: Opacity(opacity: 0.3, child: imageWidget),
-                    onDragStarted: () => uiTapClick(UiClickSound.soft),
-                    child: GestureDetector(
-                      onTap: () => _onSourceTap(imgIdx),
-                      child: imageWidget,
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ],
-    );
-
-    if (expanded) return Expanded(child: deck);
-    return deck;
-  }
-
-  void _showAllImagesPicker() {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final wide = isTrainerWideLayout(context);
-    showTrainerAdaptivePicker(
-      context: context,
-      builder: (sheetContext) {
-        Widget buildGrid({ScrollController? scrollController, required int cols}) {
-          return GridView.builder(
-            controller: scrollController,
-            padding: const EdgeInsets.all(16),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: cols,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-            ),
-            itemCount: widget.imageUrls.length,
-            itemBuilder: (context, idx) {
-              final displayIdx = idx;
-              final isUsed = _usedImageIndices.contains(displayIdx);
-              return GestureDetector(
-                onTap: () {
-                  if (!isUsed) {
-                    _onImagePlaced(_focusedPosition, displayIdx);
-                    Navigator.pop(sheetContext);
-                  }
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: isUsed ? Colors.transparent : onSurface.withOpacity(0.1)),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Opacity(
-                        opacity: isUsed ? 0.2 : 1.0,
-                        child: Image.network(widget.imageUrls[displayIdx], fit: BoxFit.cover, cacheWidth: 300),
-                      ),
-                      if (isUsed) Center(child: Icon(Icons.check_circle_outline_rounded, color: onSurface.withOpacity(0.3))),
-                      Positioned(
-                        top: 8,
-                        left: 8,
-                        child: _buildIndexBadge(
-                          label: "${displayIdx + 1}",
-                          textColor: Colors.white,
-                          backgroundColor: Colors.black.withOpacity(0.52),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          );
-        }
-
-        if (wide) {
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppTexts.get('image_recall_all_images'),
-                      style: TextStyle(color: onSurface, fontSize: 16, fontWeight: FontWeight.w300),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close, color: onSurface.withOpacity(0.7)),
-                      onPressed: () => Navigator.pop(sheetContext),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(child: buildGrid(cols: 5)),
-            ],
-          );
-        }
-
-        return DraggableScrollableSheet(
-          initialChildSize: 0.9,
-          maxChildSize: 0.9,
-          minChildSize: 0.5,
-          expand: false,
-          builder: (context, scrollController) => Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: onSurface.withOpacity(0.1), borderRadius: BorderRadius.circular(2)),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(AppTexts.get('image_recall_all_images'), style: TextStyle(color: onSurface, fontSize: 18, fontWeight: FontWeight.w200, letterSpacing: 1)),
-                    Text("${widget.imageUrls.length}", style: TextStyle(color: appAccentColor.value, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(child: buildGrid(scrollController: scrollController, cols: 3)),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: onSurface.withValues(alpha: 0.5), fontSize: 12)),
             ],
           ),
         );
-      },
-    );
-  }
 
-  Widget _buildBottomBar({bool compact = false}) {
-    final palette = appPalette.value;
-    final total = widget.imageUrls.length;
-    final totalPages = (total / _pageSize).ceil();
-    
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 0, 24, compact ? 10 : 20),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: appPalette.value.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _navButton(
-            Icons.arrow_back_ios_new_rounded, 
-            () => _onArrowNav(-1),
-            onLongPress: () => _onArrowNav(-1, isLongPress: true),
-            compact: compact,
-          ),
-          Row(
-            children: List.generate(totalPages, (i) => AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: _currentPage == i ? 12 : 4,
-              height: 4,
-              margin: const EdgeInsets.symmetric(horizontal: 2),
-              decoration: BoxDecoration(
-                color: _currentPage == i ? appAccentColor.value : palette.border.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(2),
+          Expanded(
+            flex: 2,
+            child: Text(
+              '$pct%  $correct/$_total',
+              style: TextStyle(
+                color: accent,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-            )),
+            ),
           ),
-          _navButton(
-            Icons.arrow_forward_ios_rounded, 
-            () => _onArrowNav(1),
-            onLongPress: () => _onArrowNav(1, isLongPress: true),
-            compact: compact,
-          ),
+          stat(AppTexts.get('memorization_label'),
+              '${memSec.toStringAsFixed(1)} $s'),
+          stat(AppTexts.get('recall_label'),
+              '${recallSec.toStringAsFixed(1)} $s'),
+          stat('XP', '+${widget.xpEarned}'),
+          if (widget.onElementStatsTap != null)
+            IconButton(
+              onPressed: widget.onElementStatsTap,
+              icon: Icon(Icons.query_stats_rounded, color: accent),
+            ),
         ],
       ),
     );
-  }
-
-  Widget _navButton(IconData icon, VoidCallback onTap, {VoidCallback? onLongPress, bool compact = false}) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final palette = appPalette.value;
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: onSurface, size: compact ? 22 : 28),
-      ),
-    );
-  }
-
-  Widget _buildOverviewOverlay() {
-    final palette = appPalette.value;
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    return Material(
-      color: palette.background.withOpacity(0.95),
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(AppTexts.get('image_recall_positions_map'), style: TextStyle(color: onSurface, fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1)),
-                  IconButton(icon: Icon(Icons.close, color: onSurface), onPressed: () => setState(() => _isOverviewOpen = false)),
-                ],
-              ),
-            ),
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 10,
-                  mainAxisSpacing: 6,
-                  crossAxisSpacing: 6,
-                ),
-                itemCount: widget.imageUrls.length,
-                itemBuilder: (context, i) {
-                  final imgIdx = _placements[i];
-                  final isFilled = imgIdx != null;
-                  
-                  Color color = isFilled ? onSurface.withOpacity(0.1) : Colors.transparent;
-                  Color textColor = isFilled ? onSurface.withOpacity(0.7) : onSurface.withOpacity(0.24);
-                  Color borderColor = isFilled ? onSurface.withOpacity(0.24) : onSurface.withOpacity(0.05);
-
-                  if (widget.isResultsMode && isFilled) {
-                    final correct = (imgIdx == i);
-                    color = correct ? const Color(0xFF00E676).withOpacity(0.2) : const Color(0xFFFF1744).withOpacity(0.2);
-                    borderColor = correct ? const Color(0xFF00E676) : const Color(0xFFFF1744);
-                    textColor = onSurface;
-                  }
-
-                  return GestureDetector(
-                    onTap: () => _jumpToPosition(i),
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: borderColor),
-                      ),
-                      child: Text("${i + 1}", style: TextStyle(fontSize: 10, color: textColor, fontWeight: isFilled ? FontWeight.bold : FontWeight.normal)),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _finishRecall() {
-    // ???????????? ??????? ? ?????? _imageAnswerOrder
-    // ????????? List<int?> ??? index=imageIdx, value=position+1
-    final result = List<int?>.filled(widget.imageUrls.length, null);
-    _placements.forEach((pos, imgIdx) {
-      if (imgIdx != null) {
-        result[imgIdx] = pos + 1;
-      }
-    });
-    widget.onCompleted(result);
   }
 }
-

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -342,9 +342,9 @@ class _LevelTrainerSettingsPanelState extends State<LevelTrainerSettingsPanel> {
       text.toUpperCase(),
       style: TextStyle(
         fontSize: 9,
-        letterSpacing: 2,
+        letterSpacing: 0.3,
         fontWeight: FontWeight.w700,
-        color: onSurface.withOpacity(0.35),
+        color: onSurface.withValues(alpha: 0.35),
       ),
     );
   }
@@ -360,7 +360,7 @@ class _LevelTrainerSettingsPanelState extends State<LevelTrainerSettingsPanel> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: palette.border.withOpacity(0.3)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.3)),
       ),
       child: Wrap(
         alignment: WrapAlignment.center,
@@ -387,7 +387,7 @@ class _LevelTrainerSettingsPanelState extends State<LevelTrainerSettingsPanel> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? accent.withOpacity(0.15) : Colors.transparent,
+          color: selected ? accent.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
@@ -395,7 +395,7 @@ class _LevelTrainerSettingsPanelState extends State<LevelTrainerSettingsPanel> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w300,
-            color: selected ? accent : onSurface.withOpacity(0.45),
+            color: selected ? accent : onSurface.withValues(alpha: 0.45),
           ),
         ),
       ),
@@ -413,7 +413,7 @@ class _LevelTrainerSettingsPanelState extends State<LevelTrainerSettingsPanel> {
           style: TextStyle(
             fontWeight: FontWeight.w200,
             fontSize: 14,
-            color: onSurface.withOpacity(0.62),
+            color: onSurface.withValues(alpha: 0.62),
           ),
         ),
         const SizedBox(height: 15),
@@ -474,9 +474,9 @@ class _LevelTrainerSettingsPanelState extends State<LevelTrainerSettingsPanel> {
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: onSurface.withOpacity(0.05)),
+          border: Border.all(color: onSurface.withValues(alpha: 0.05)),
         ),
-        child: Icon(icon, size: 18, color: onSurface.withOpacity(0.24)),
+        child: Icon(icon, size: 18, color: onSurface.withValues(alpha: 0.24)),
       ),
     );
   }

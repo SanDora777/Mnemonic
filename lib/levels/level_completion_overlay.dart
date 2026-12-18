@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show AppLanguage, AppPalette, appAccentColor, appPalette;
 import 'level_i18n.dart';
 
@@ -82,7 +81,7 @@ class _LevelCompletionOverlayState extends State<LevelCompletionOverlay>
           builder: (context, accent, _) {
             final onSurface = Theme.of(context).colorScheme.onSurface;
             return Material(
-              color: palette.background.withOpacity(0.97),
+              color: palette.background.withValues(alpha: 0.97),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -109,16 +108,16 @@ class _LevelCompletionOverlayState extends State<LevelCompletionOverlay>
                             const SizedBox(height: 36),
                             Text(
                               levelTxt({
-                                AppLanguage.ru: 'СИЛА ПАМЯТИ РАСТЁТ',
-                                AppLanguage.en: 'MEMORY STRENGTH INCREASED',
-                                AppLanguage.de: 'GEDÄCHTNIS STÄRKER',
+                                AppLanguage.ru: 'Сила памяти растёт',
+                                AppLanguage.en: 'Memory strength increased',
+                                AppLanguage.de: 'Gedächtnis Stärker',
                               }),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 11,
-                                letterSpacing: 3.2,
+                                letterSpacing: 0.3,
                                 fontWeight: FontWeight.w800,
-                                color: onSurface.withOpacity(0.5),
+                                color: onSurface.withValues(alpha: 0.5),
                               ),
                             ),
                             const SizedBox(height: 20),
@@ -174,8 +173,8 @@ class _LevelCompletionOverlayState extends State<LevelCompletionOverlay>
                               widget.reward.pathLabel,
                               style: TextStyle(
                                 fontSize: 10,
-                                letterSpacing: 2,
-                                color: onSurface.withOpacity(0.35),
+                                letterSpacing: 0.3,
+                                color: onSurface.withValues(alpha: 0.35),
                               ),
                             ),
                             Text(
@@ -187,7 +186,7 @@ class _LevelCompletionOverlayState extends State<LevelCompletionOverlay>
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: onSurface.withOpacity(0.55),
+                                color: onSurface.withValues(alpha: 0.55),
                               ),
                             ),
                             const SizedBox(height: 40),
@@ -202,19 +201,19 @@ class _LevelCompletionOverlayState extends State<LevelCompletionOverlay>
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   border: Border.all(
-                                    color: accent.withOpacity(0.45),
+                                    color: accent.withValues(alpha: 0.45),
                                   ),
                                 ),
                                 child: Text(
                                   levelTxt({
-                                    AppLanguage.ru: 'ПРОДОЛЖИТЬ',
-                                    AppLanguage.en: 'CONTINUE',
-                                    AppLanguage.de: 'WEITER',
+                                    AppLanguage.ru: 'Продолжить',
+                                    AppLanguage.en: 'Continue',
+                                    AppLanguage.de: 'Weiter',
                                   }),
                                   style: TextStyle(
                                     color: accent,
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: 2.5,
+                                    letterSpacing: 0.3,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -258,8 +257,8 @@ class _GlowRing extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: progress.value,
                   strokeWidth: 2.5,
-                  backgroundColor: accent.withOpacity(0.08),
-                  valueColor: AlwaysStoppedAnimation(accent.withOpacity(0.9)),
+                  backgroundColor: accent.withValues(alpha: 0.08),
+                  valueColor: AlwaysStoppedAnimation(accent.withValues(alpha: 0.9)),
                 ),
               ),
               Container(
@@ -267,17 +266,17 @@ class _GlowRing extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withOpacity(0.12),
+                  color: accent.withValues(alpha: 0.12),
                   boxShadow: [
                     BoxShadow(
-                      color: accent.withOpacity(0.35 * progress.value),
+                      color: accent.withValues(alpha: 0.35 * progress.value),
                       blurRadius: 24,
                     ),
                   ],
                 ),
                 child: Icon(
                   Icons.check_rounded,
-                  color: accent.withOpacity(0.95),
+                  color: accent.withValues(alpha: 0.95),
                   size: 32,
                 ),
               ),
@@ -314,14 +313,14 @@ class _RewardRow extends StatelessWidget {
         Icon(
           icon,
           size: 18,
-          color: active ? accent.withOpacity(0.9) : onSurface.withOpacity(0.2),
+          color: active ? accent.withValues(alpha: 0.9) : onSurface.withValues(alpha: 0.2),
         ),
         const SizedBox(width: 10),
         Text(
           label,
           style: TextStyle(
             fontSize: 13,
-            color: onSurface.withOpacity(active ? 0.75 : 0.3),
+            color: onSurface.withValues(alpha: active ? 0.75 : 0.3),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -332,7 +331,7 @@ class _RewardRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: accent.withOpacity(0.85),
+              color: accent.withValues(alpha: 0.85),
             ),
           ),
         ],
@@ -379,7 +378,7 @@ class _ParticlePainter extends CustomPainter {
       final phase = (t + i * 0.07) % 1.0;
       final y = by - phase * 40;
       final opacity = (1 - phase) * 0.35;
-      final paint = Paint()..color = accent.withOpacity(opacity.clamp(0.0, 0.4));
+      final paint = Paint()..color = accent.withValues(alpha: opacity.clamp(0.0, 0.4));
       canvas.drawCircle(Offset(bx, y), 1.2 + rnd.nextDouble(), paint);
     }
   }

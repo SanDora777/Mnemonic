@@ -2,9 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:mnemonika/app/core/theme/app_tokens.dart';
 
 /// Standard French-suited deck colors; black suits follow app accent unless forced white in settings.
-const Color kPlayingCardRedSuit = Color(0xFFFF3B30);
+const Color kPlayingCardRedSuit = AppColors.danger;
 
 double _relativeLuminance(Color c) {
   double lin(double channel) {
@@ -67,14 +68,14 @@ Color semanticPlayingCardSuitColor({
 /// Keeps corner ranks readable when white suits sit on a light card or accent blends into [bg].
 List<Shadow> playingCardGlyphShadows(Color fg, Color bg,
     {double minContrast = 2.65}) {
-  final soft = Shadow(color: Colors.black.withOpacity(0.35), blurRadius: 3);
+  final soft = Shadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 3);
   if (suitContrastRatio(fg, bg) >= minContrast) {
     return [soft];
   }
   final rim = bg.computeLuminance() > 0.52 ? Colors.black54 : Colors.white70;
   return [
     Shadow(
-        color: rim.withOpacity(0.92),
+        color: rim.withValues(alpha: 0.92),
         blurRadius: 2,
         offset: const Offset(0, 0.5)),
     soft,
@@ -128,7 +129,7 @@ class PlayingCardSuitIcon extends StatelessWidget {
             height: size,
             fit: BoxFit.contain,
             colorFilter:
-                ColorFilter.mode(rim.withOpacity(0.42), BlendMode.srcIn),
+                ColorFilter.mode(rim.withValues(alpha: 0.42), BlendMode.srcIn),
           ),
         ),
         front,

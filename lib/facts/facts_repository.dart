@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../app_creator.dart';
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 
 /// Тренажёр фактов временно скрыт из UI; код и редактор остаются на полке.
 const bool kFactsTrainerVisible = false;

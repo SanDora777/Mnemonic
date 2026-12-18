@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../app/core/ui_feedback.dart';
 import '../app_creator.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppTexts,
@@ -56,25 +55,6 @@ class _AcademyEditorScreenState extends State<AcademyEditorScreen> {
   void dispose() {
     AcademyRemoteService.instance.stopWatching();
     super.dispose();
-  }
-
-  List<({String id, String title, bool custom})> get _sectionChoices {
-    final out = <({String id, String title, bool custom})>[];
-    for (final s in kAcademySections) {
-      out.add((
-        id: s.id,
-        title: academyTranslate(s.title, appLanguage.value),
-        custom: false,
-      ));
-    }
-    for (final s in AcademyRemoteService.instance.customSections) {
-      out.add((
-        id: s.id,
-        title: academyTranslate(s.title, appLanguage.value),
-        custom: true,
-      ));
-    }
-    return out;
   }
 
   Future<void> _createSection() async {
@@ -284,15 +264,15 @@ class _AcademyEditorScreenState extends State<AcademyEditorScreen> {
         backgroundColor: palette.background,
         title: Text(
           _t(const {
-            AppLanguage.ru: 'РЕДАКТОР АКАДЕМИИ',
-            AppLanguage.en: 'ACADEMY EDITOR',
-            AppLanguage.de: 'AKADEMIE-EDITOR',
+            AppLanguage.ru: 'Редактор академии',
+            AppLanguage.en: 'Academy editor',
+            AppLanguage.de: 'Akademie-Editor',
           }),
           style: TextStyle(
-            color: onSurface.withOpacity(0.9),
+            color: onSurface.withValues(alpha: 0.9),
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            letterSpacing: 2,
+            letterSpacing: 0.3,
           ),
         ),
       ),
@@ -343,7 +323,7 @@ class _AcademyEditorScreenState extends State<AcademyEditorScreen> {
                   AppLanguage.en: 'Built-in blocks — lessons',
                   AppLanguage.de: 'Eingebaute Blöcke — Lektionen',
                 }),
-                style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
               ),
               const SizedBox(height: 8),
               ...kAcademySections.map((s) => _sectionTile(s.id, s.title, s.icon, false)),
@@ -354,7 +334,7 @@ class _AcademyEditorScreenState extends State<AcademyEditorScreen> {
                   AppLanguage.en: 'My blocks',
                   AppLanguage.de: 'Meine Blöcke',
                 }),
-                style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
               ),
               const SizedBox(height: 8),
               if (customSections.isEmpty)
@@ -364,7 +344,7 @@ class _AcademyEditorScreenState extends State<AcademyEditorScreen> {
                     AppLanguage.en: 'Tap + to create a block',
                     AppLanguage.de: 'Tippe + für einen Block',
                   }),
-                  style: TextStyle(color: onSurface.withOpacity(0.4)),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                 ),
               for (final s in customSections)
                 _sectionTile(s.id, s.title, AcademyIconRegistry.resolve(s.iconName), true),
@@ -832,7 +812,7 @@ class _SectionLessonsScreenState extends State<_SectionLessonsScreen> {
                     AppLanguage.de: 'Erstelle Gruppen fuer alle Nutzer',
                   }),
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                     fontSize: 12,
                   ),
                 ),
@@ -872,7 +852,7 @@ class _SectionLessonsScreenState extends State<_SectionLessonsScreen> {
                             AppLanguage.de: 'Lektionen mit dem Pfeil hierher verschieben',
                           }),
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.45),
+                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
                             fontSize: 12,
                           ),
                         ),
@@ -905,7 +885,7 @@ class _SectionLessonsScreenState extends State<_SectionLessonsScreen> {
                           AppLanguage.de: 'Ohne Gruppe',
                         }),
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
@@ -1247,7 +1227,7 @@ class _SlideComposeSheetState extends State<_SlideComposeSheet> {
               })),
               const SizedBox(height: 10),
               DropdownButtonFormField<LessonTrainerLaunchKind>(
-                value: _trainer,
+                initialValue: _trainer,
                 decoration: const InputDecoration(labelText: 'Trainer link (final slide)'),
                 items: LessonTrainerLaunchKind.values
                     .map(

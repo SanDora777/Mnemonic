@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,7 +11,7 @@ import '../duels/duel_auth_sheet.dart';
 import '../duels/duel_invite_accept.dart';
 import '../duels/duel_screens.dart';
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         appPalette,
         appAccentColor,
@@ -233,7 +232,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
     final h = left.inHours;
     final m = left.inMinutes % 60;
     return _t({
-      AppLanguage.ru: 'Мут ещё ${h}ч ${m}м',
+      AppLanguage.ru: 'Мут ещё $hч $mм',
       AppLanguage.en: 'Muted for ${h}h ${m}m',
       AppLanguage.de: 'Stumm für ${h}h ${m}m',
     });
@@ -457,13 +456,13 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
     String? me,
   ) {
     if (_loading) {
-      return Center(child: CircularProgressIndicator(color: accent.withOpacity(0.7)));
+      return Center(child: CircularProgressIndicator(color: accent.withValues(alpha: 0.7)));
     }
     if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: onSurface.withOpacity(0.7))),
+          child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: onSurface.withValues(alpha: 0.7))),
         ),
       );
     }
@@ -480,7 +479,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                       AppLanguage.en: 'Be the first to write',
                       AppLanguage.de: 'Schreib die erste Nachricht',
                     }),
-                    style: TextStyle(color: onSurface.withOpacity(0.42), fontSize: 13),
+                    style: TextStyle(color: onSurface.withValues(alpha: 0.42), fontSize: 13),
                   ),
                 )
               : ListView.builder(
@@ -531,7 +530,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
         backgroundColor: palette.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.7), size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.7), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Column(
@@ -539,12 +538,12 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
           children: [
             Text(
               _t(const {
-                AppLanguage.ru: 'СООБЩЕСТВО',
-                AppLanguage.en: 'COMMUNITY',
-                AppLanguage.de: 'COMMUNITY',
+                AppLanguage.ru: 'Сообщество',
+                AppLanguage.en: 'Community',
+                AppLanguage.de: 'Community',
               }),
               style: TextStyle(
-                color: onSurface.withOpacity(0.92),
+                color: onSurface.withValues(alpha: 0.92),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 1.4,
@@ -557,7 +556,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                 AppLanguage.de: 'Leert um 00:00 Uhr (Europa)',
               }),
               style: TextStyle(
-                color: accent.withOpacity(0.75),
+                color: accent.withValues(alpha: 0.75),
                 fontSize: 10,
                 letterSpacing: 0.4,
               ),
@@ -574,9 +573,9 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
       margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.redAccent.withOpacity(0.12),
+        color: Colors.redAccent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.redAccent.withOpacity(0.4)),
+        border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -585,7 +584,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
           Expanded(
             child: Text(
               _muteMessage(),
-              style: TextStyle(color: onSurface.withOpacity(0.88), fontSize: 12),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.88), fontSize: 12),
             ),
           ),
         ],
@@ -599,9 +598,9 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
       margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: accent.withOpacity(0.12),
+        color: accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withOpacity(0.45)),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
@@ -614,7 +613,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                 AppLanguage.en: '${invite.fromName} invited you to a duel',
                 AppLanguage.de: '${invite.fromName} lädt zum Duell ein',
               }),
-              style: TextStyle(color: onSurface.withOpacity(0.9), fontSize: 13),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.9), fontSize: 13),
             ),
           ),
           TextButton(
@@ -630,7 +629,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
           ),
           IconButton(
             onPressed: () => GlobalChatService.instance.dismissInvite(invite.fromUid),
-            icon: Icon(Icons.close_rounded, size: 18, color: onSurface.withOpacity(0.45)),
+            icon: Icon(Icons.close_rounded, size: 18, color: onSurface.withValues(alpha: 0.45)),
           ),
         ],
       ),
@@ -654,7 +653,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                   decoration: BoxDecoration(
                     color: palette.surface,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: accent.withOpacity(0.45)),
+                    border: Border.all(color: accent.withValues(alpha: 0.45)),
                   ),
                   child: Icon(Icons.image_outlined, size: 20, color: accent),
                 ),
@@ -666,7 +665,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                 decoration: BoxDecoration(
                   color: palette.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: palette.border.withOpacity(0.5)),
+                  border: Border.all(color: palette.border.withValues(alpha: 0.5)),
                 ),
                 child: TextField(
                   controller: _ctrl,
@@ -674,7 +673,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   maxLength: GlobalChatService.kMaxMessageLength,
-                  style: TextStyle(color: onSurface.withOpacity(0.95), fontSize: 14),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.95), fontSize: 14),
                   decoration: InputDecoration(
                     counterText: '',
                     isCollapsed: true,
@@ -691,7 +690,7 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                             AppLanguage.en: 'Message... 😊',
                             AppLanguage.de: 'Nachricht... 😊',
                           }),
-                    hintStyle: TextStyle(color: onSurface.withOpacity(0.32), fontSize: 14),
+                    hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.32), fontSize: 14),
                   ),
                 ),
               ),
@@ -705,16 +704,16 @@ class _GlobalChatScreenState extends State<GlobalChatScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [accent.withOpacity(0.92), accent]),
-                  boxShadow: [BoxShadow(color: accent.withOpacity(0.35), blurRadius: 12)],
+                  gradient: LinearGradient(colors: [accent.withValues(alpha: 0.92), accent]),
+                  boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 12)],
                 ),
                 child: _sending
                     ? SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black.withOpacity(0.7)),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black.withValues(alpha: 0.7)),
                       )
-                    : Icon(Icons.send_rounded, size: 18, color: Colors.black.withOpacity(0.82)),
+                    : Icon(Icons.send_rounded, size: 18, color: Colors.black.withValues(alpha: 0.82)),
               ),
             ),
           ],
@@ -808,7 +807,7 @@ class _MessageBubbleState extends State<_MessageBubble>
             margin: const EdgeInsets.only(top: 5, bottom: 5),
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
             decoration: BoxDecoration(
-              color: widget.mine ? widget.accent.withOpacity(0.18) : widget.palette.surface,
+              color: widget.mine ? widget.accent.withValues(alpha: 0.18) : widget.palette.surface,
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(16),
                 topRight: const Radius.circular(16),
@@ -817,8 +816,8 @@ class _MessageBubbleState extends State<_MessageBubble>
               ),
               border: Border.all(
                 color: widget.mine
-                    ? widget.accent.withOpacity(0.42)
-                    : widget.palette.border.withOpacity(0.45),
+                    ? widget.accent.withValues(alpha: 0.42)
+                    : widget.palette.border.withValues(alpha: 0.45),
               ),
             ),
             child: Column(
@@ -833,7 +832,7 @@ class _MessageBubbleState extends State<_MessageBubble>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: widget.accent.withOpacity(0.88),
+                            color: widget.accent.withValues(alpha: 0.88),
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
@@ -846,7 +845,7 @@ class _MessageBubbleState extends State<_MessageBubble>
                       ] else ...[
                         const SizedBox(width: 6),
                         Icon(Icons.flash_on_outlined,
-                            size: 11, color: widget.onSurface.withOpacity(0.28)),
+                            size: 11, color: widget.onSurface.withValues(alpha: 0.28)),
                       ],
                     ],
                   ),
@@ -870,7 +869,7 @@ class _MessageBubbleState extends State<_MessageBubble>
                   Text(
                     widget.msg.text,
                     style: TextStyle(
-                      color: widget.onSurface.withOpacity(0.93),
+                      color: widget.onSurface.withValues(alpha: 0.93),
                       fontSize: 14,
                       height: 1.35,
                     ),
@@ -885,7 +884,7 @@ class _MessageBubbleState extends State<_MessageBubble>
                         AppLanguage.de: 'bearbeitet',
                       }),
                       style: TextStyle(
-                        color: widget.onSurface.withOpacity(0.35),
+                        color: widget.onSurface.withValues(alpha: 0.35),
                         fontSize: 9,
                         fontStyle: FontStyle.italic,
                       ),
@@ -926,8 +925,8 @@ class _IntroDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: palette.border.withOpacity(0.55)),
-          boxShadow: [BoxShadow(color: accent.withOpacity(0.15), blurRadius: 28)],
+          border: Border.all(color: palette.border.withValues(alpha: 0.55)),
+          boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.15), blurRadius: 28)],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -941,7 +940,7 @@ class _IntroDialog extends StatelessWidget {
                 AppLanguage.de: 'Community-Chat',
               }),
               style: TextStyle(
-                color: onSurface.withOpacity(0.95),
+                color: onSurface.withValues(alpha: 0.95),
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -957,7 +956,7 @@ class _IntroDialog extends StatelessWidget {
                     'Alle Nachrichten werden alle 24 Stunden um 00:00 Uhr europäischer Zeit (Europe/Berlin) gelöscht. Nur Text und Emoji — keine Fotos oder GIFs.',
               }),
               textAlign: TextAlign.center,
-              style: TextStyle(color: onSurface.withOpacity(0.72), fontSize: 13, height: 1.45),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.72), fontSize: 13, height: 1.45),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -966,7 +965,7 @@ class _IntroDialog extends StatelessWidget {
                 onPressed: onOk,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accent,
-                  foregroundColor: Colors.black.withOpacity(0.85),
+                  foregroundColor: Colors.black.withValues(alpha: 0.85),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
@@ -1006,7 +1005,7 @@ class _CreatorModSheet extends StatelessWidget {
     }) {
       return ListTile(
         leading: Icon(icon, color: iconColor ?? accent),
-        title: Text(label, style: TextStyle(color: onSurface.withOpacity(0.9))),
+        title: Text(label, style: TextStyle(color: onSurface.withValues(alpha: 0.9))),
         onTap: () => Navigator.pop(context, action),
       );
     }
@@ -1017,7 +1016,7 @@ class _CreatorModSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.border.withOpacity(0.5)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1032,7 +1031,7 @@ class _CreatorModSheet extends StatelessWidget {
                   child: Text(
                     displayName,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.92),
+                      color: onSurface.withValues(alpha: 0.92),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1075,15 +1074,15 @@ class _CreatorModSheet extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 _t(const {
-                  AppLanguage.ru: 'ЗАМУТИТЬ',
-                  AppLanguage.en: 'MUTE',
-                  AppLanguage.de: 'STUMMSCHALTEN',
+                  AppLanguage.ru: 'Замутить',
+                  AppLanguage.en: 'Mute',
+                  AppLanguage.de: 'Stummschalten',
                 }),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.45),
+                  color: onSurface.withValues(alpha: 0.45),
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.3,
                 ),
               ),
             ),
@@ -1156,7 +1155,7 @@ class _OtherUserSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.border.withOpacity(0.5)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1164,7 +1163,7 @@ class _OtherUserSheet extends StatelessWidget {
           Text(
             displayName,
             style: TextStyle(
-              color: onSurface.withOpacity(0.92),
+              color: onSurface.withValues(alpha: 0.92),
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -1178,7 +1177,7 @@ class _OtherUserSheet extends StatelessWidget {
                 AppLanguage.en: 'Profile & stats',
                 AppLanguage.de: 'Profil & Statistik',
               }),
-              style: TextStyle(color: onSurface.withOpacity(0.9)),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.9)),
             ),
             onTap: () => Navigator.pop(context, 'profile'),
           ),
@@ -1190,7 +1189,7 @@ class _OtherUserSheet extends StatelessWidget {
                 AppLanguage.en: 'Invite to duel',
                 AppLanguage.de: 'Zum Duell einladen',
               }),
-              style: TextStyle(color: onSurface.withOpacity(0.9)),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.9)),
             ),
             onTap: () => Navigator.pop(context, 'duel'),
           ),
@@ -1212,13 +1211,13 @@ class _OwnMessageSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: palette.border.withOpacity(0.5)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: Icon(Icons.edit_outlined, color: onSurface.withOpacity(0.75)),
+            leading: Icon(Icons.edit_outlined, color: onSurface.withValues(alpha: 0.75)),
             title: Text(
               _t(const {
                 AppLanguage.ru: 'Изменить',
@@ -1229,7 +1228,7 @@ class _OwnMessageSheet extends StatelessWidget {
             onTap: () => Navigator.pop(context, 'edit'),
           ),
           ListTile(
-            leading: Icon(Icons.delete_outline_rounded, color: Colors.redAccent.withOpacity(0.9)),
+            leading: Icon(Icons.delete_outline_rounded, color: Colors.redAccent.withValues(alpha: 0.9)),
             title: Text(
               _t(const {
                 AppLanguage.ru: 'Удалить',
@@ -1261,7 +1260,7 @@ class _ConfirmDeleteDialog extends StatelessWidget {
           AppLanguage.en: 'Delete message?',
           AppLanguage.de: 'Nachricht löschen?',
         }),
-        style: TextStyle(color: onSurface.withOpacity(0.9), fontSize: 16),
+        style: TextStyle(color: onSurface.withValues(alpha: 0.9), fontSize: 16),
       ),
       actions: [
         TextButton(
@@ -1326,13 +1325,13 @@ class _EditMessageDialogState extends State<_EditMessageDialog> {
           AppLanguage.en: 'Edit message',
           AppLanguage.de: 'Nachricht bearbeiten',
         }),
-        style: TextStyle(color: onSurface.withOpacity(0.9), fontSize: 16),
+        style: TextStyle(color: onSurface.withValues(alpha: 0.9), fontSize: 16),
       ),
       content: TextField(
         controller: _editCtrl,
         autofocus: true,
         maxLength: GlobalChatService.kMaxMessageLength,
-        style: TextStyle(color: onSurface.withOpacity(0.95)),
+        style: TextStyle(color: onSurface.withValues(alpha: 0.95)),
         decoration: InputDecoration(
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           focusedBorder: OutlineInputBorder(

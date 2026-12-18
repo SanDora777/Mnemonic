@@ -1,12 +1,14 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/services.dart';
+import 'dart:async';
+import 'package:mnemonika/app/app.dart';
 
-const int _kMaxHistoryPerMode = 5000;
-const String _kLociRoutesPrefsKey = 'loci_routes_v1';
-const String _kElementStatsHintCountPrefsKey = 'element_stats_hint_count_v1';
+const int kMaxHistoryPerMode = 5000;
+const String kLociRoutesPrefsKey = 'loci_routes_v1';
+const String kElementStatsHintCountPrefsKey = 'element_stats_hint_count_v1';
 /// 0 = без лимита; иначе секунды на фазу запоминания (тренажёр).
-const String _kTrainingSessionMemCapSecPrefsKey = 'training_session_mem_cap_sec_v1';
-const String _kTrainingTotalCountPerModePrefsPrefix = 'training_total_count_per_mode_v1_';
-const String _kTrainingChunkCountPerModePrefsPrefix = 'training_chunk_count_per_mode_v1_';
+const String kTrainingSessionMemCapSecPrefsKey = 'training_session_mem_cap_sec_v1';
+const String kTrainingTotalCountPerModePrefsPrefix = 'training_total_count_per_mode_v1_';
+const String kTrainingChunkCountPerModePrefsPrefix = 'training_chunk_count_per_mode_v1_';
 const Map<AppLanguage, String> _kWordsAssetByLanguage = {
   AppLanguage.ru: 'worsgenerator/ru/words.txt',
   AppLanguage.en: 'worsgenerator/en/words.txt',

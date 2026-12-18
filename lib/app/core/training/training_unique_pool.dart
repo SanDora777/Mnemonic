@@ -1,9 +1,12 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math';
+import 'dart:async';
+import 'package:mnemonika/app/app.dart';
 
 const String _kTrainingUsedWordsPrefsPrefix = 'training_used_words_v1_';
 const String _kTrainingUsedImageSeedsPrefsKey = 'training_used_image_seeds_v1';
 const String _kTrainingWordsLanguagePrefsKey = 'training_words_language_v1';
-const int _kTrainingImagePoolSize = 2000;
+const int kTrainingImagePoolSize = 2000;
 const int _kMaxPersistedUsedItems = 8000;
 
 /// Picks up to [count] unique items from [pool], avoiding [persistedUsed] keys.
@@ -74,7 +77,7 @@ Future<List<String>> pickImageUrlsForTraining({
   required int count,
   required Random random,
 }) async {
-  final seeds = List.generate(_kTrainingImagePoolSize, (i) => i + 1);
+  final seeds = List.generate(kTrainingImagePoolSize, (i) => i + 1);
   final pickedSeeds = await pickUniqueTrainingItems<int>(
     pool: seeds,
     count: count,

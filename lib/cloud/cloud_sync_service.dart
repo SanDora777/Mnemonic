@@ -1301,7 +1301,7 @@ class CloudSyncService {
     }
 
     out['app_language'] = prefs.getString('app_language') ?? 'ru';
-    out['app_palette_index'] = prefs.getInt('app_palette_index') ?? 0;
+    out['app_palette_index_v2'] = prefs.getInt('app_palette_index_v2') ?? 0;
     return out;
   }
 

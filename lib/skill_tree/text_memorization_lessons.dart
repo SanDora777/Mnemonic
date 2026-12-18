@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 import 'lesson_framework.dart';
 
 // Контент уроков ветви «Запоминание текстов» — текст из lesson_1…lesson_5 без правок.

@@ -1,4 +1,10 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:async';
+import 'package:mnemonika/app/core/keyboard/web_keyboard_manager.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_binding.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_id.dart';
+import 'package:mnemonika/app/app.dart';
 
 /// Rebindable keyboard shortcut settings (web / desktop trainers).
 class KeyboardShortcutsSettingsScreen extends StatefulWidget {
@@ -154,7 +160,7 @@ class _KeyboardShortcutsSettingsScreenState
                           'Aktion antippen, dann neue Taste. Esc — Abbrechen.',
                         ),
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.5),
+                          color: onSurface.withValues(alpha: 0.5),
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -163,7 +169,7 @@ class _KeyboardShortcutsSettingsScreenState
                         const SizedBox(height: 10),
                         Text(
                           _errorText!,
-                          style: const TextStyle(color: Color(0xFFFF1744), fontSize: 12),
+                          style: const TextStyle(color: AppColors.error, fontSize: 12),
                         ),
                       ],
                       const SizedBox(height: 18),
@@ -187,8 +193,8 @@ class _KeyboardShortcutsSettingsScreenState
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: capturing
-                                        ? accent.withOpacity(0.55)
-                                        : palette.border.withOpacity(0.35),
+                                        ? accent.withValues(alpha: 0.55)
+                                        : palette.border.withValues(alpha: 0.35),
                                   ),
                                 ),
                                 child: Row(
@@ -197,7 +203,7 @@ class _KeyboardShortcutsSettingsScreenState
                                       child: Text(
                                         id.label(lang),
                                         style: TextStyle(
-                                          color: onSurface.withOpacity(0.88),
+                                          color: onSurface.withValues(alpha: 0.88),
                                           fontSize: 14,
                                         ),
                                       ),
@@ -210,13 +216,13 @@ class _KeyboardShortcutsSettingsScreenState
                                       ),
                                       decoration: BoxDecoration(
                                         color: capturing
-                                            ? accent.withOpacity(0.15)
-                                            : onSurface.withOpacity(0.06),
+                                            ? accent.withValues(alpha: 0.15)
+                                            : onSurface.withValues(alpha: 0.06),
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: capturing
-                                              ? accent.withOpacity(0.45)
-                                              : palette.border.withOpacity(0.25),
+                                              ? accent.withValues(alpha: 0.45)
+                                              : palette.border.withValues(alpha: 0.25),
                                         ),
                                       ),
                                       child: Text(
@@ -226,7 +232,7 @@ class _KeyboardShortcutsSettingsScreenState
                                         style: TextStyle(
                                           color: capturing
                                               ? accent
-                                              : onSurface.withOpacity(0.72),
+                                              : onSurface.withValues(alpha: 0.72),
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           letterSpacing: 0.4,

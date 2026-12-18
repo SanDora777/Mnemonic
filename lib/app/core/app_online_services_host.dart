@@ -8,7 +8,7 @@ import '../../cloud/cloud_sync_service.dart';
 import '../../cloud/presence_service.dart';
 import '../../news/news_service.dart';
 import '../../notifications/creator_broadcast_inbox_service.dart';
-import '../../recovered_app.dart' show initializeFirebaseSafely;
+import 'package:mnemonika/app/app.dart' show initializeFirebaseSafely;
 import 'app_lifecycle_music.dart';
 
 /// Keeps community news unread state in sync while the user is signed in.

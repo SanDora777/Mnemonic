@@ -1,4 +1,5 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:mnemonika/app/app.dart';
 
 /// Запрос плавной смены темы (без оверлея — цвета интерполируются на месте).
 final ValueNotifier<AppPalette?> paletteChangeRequest = ValueNotifier<AppPalette?>(null);

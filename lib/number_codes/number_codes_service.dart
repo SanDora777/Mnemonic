@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 import 'number_codes_range.dart';
 
 /// Storage, trainer prefs, and stats for a [NumberCodesRange].

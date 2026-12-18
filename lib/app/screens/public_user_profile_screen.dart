@@ -1,4 +1,12 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/chat/global_chat_service.dart';
+import 'package:mnemonika/duels/duel_auth_sheet.dart';
+import 'package:mnemonika/widgets/creator_badge.dart';
+import 'package:mnemonika/duels/duel_screens.dart';
+import 'package:mnemonika/public_stats_scoring.dart';
+import 'package:mnemonika/app/app.dart';
 
 class PublicUserProfileScreen extends StatefulWidget {
   final String uid;
@@ -98,17 +106,17 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: onSurface.withOpacity(0.18),
+                    color: onSurface.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
                 const SizedBox(height: 22),
                 CircleAvatar(
                   radius: 52,
-                  backgroundColor: appAccentColor.value.withOpacity(0.14),
+                  backgroundColor: appAccentColor.value.withValues(alpha: 0.14),
                   backgroundImage: avatarImage,
                   child: !hasAvatar
-                      ? Icon(Icons.person_rounded, size: 48, color: onSurface.withOpacity(0.75))
+                      ? Icon(Icons.person_rounded, size: 48, color: onSurface.withValues(alpha: 0.75))
                       : null,
                 ),
                 const SizedBox(height: 18),
@@ -144,7 +152,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                   Text(
                     about.trim(),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.78),
+                      color: onSurface.withValues(alpha: 0.78),
                       fontSize: 16,
                       height: 1.45,
                     ),
@@ -154,7 +162,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                     padding: const EdgeInsets.only(top: 10),
                     child: Text(
                       '—',
-                      style: TextStyle(color: onSurface.withOpacity(0.35), fontSize: 16),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.35), fontSize: 16),
                     ),
                   ),
               ],
@@ -204,7 +212,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
           }
           if (data == null) {
             return Center(
-              child: Text(widget.fallbackName, style: TextStyle(color: onSurface.withOpacity(0.75))),
+              child: Text(widget.fallbackName, style: TextStyle(color: onSurface.withValues(alpha: 0.75))),
             );
           }
           final displayName = (data['displayName'] as String?)?.trim().isNotEmpty == true
@@ -246,7 +254,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                     child: Text(
                       label,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.58),
+                        color: onSurface.withValues(alpha: 0.58),
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -255,7 +263,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                   Text(
                     '$value',
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.95),
+                      color: onSurface.withValues(alpha: 0.95),
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
@@ -317,19 +325,19 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: palette.border.withOpacity(0.32)),
+                      border: Border.all(color: palette.border.withValues(alpha: 0.32)),
                     ),
                     child: Column(
                       children: [
                         CircleAvatar(
                           radius: 36,
-                          backgroundColor: appAccentColor.value.withOpacity(0.14),
+                          backgroundColor: appAccentColor.value.withValues(alpha: 0.14),
                           backgroundImage: avatarImage,
                           child: !hasAvatar
                               ? Icon(
                                   Icons.person_rounded,
                                   size: 34,
-                                  color: onSurface.withOpacity(0.78),
+                                  color: onSurface.withValues(alpha: 0.78),
                                 )
                               : null,
                         ),
@@ -367,7 +375,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                             about.trim(),
                             textAlign: TextAlign.left,
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.78),
+                              color: onSurface.withValues(alpha: 0.78),
                               fontSize: 14,
                               height: 1.4,
                             ),
@@ -377,7 +385,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                           Text(
                             AppTexts.get('profile_tap_for_profile'),
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.42),
+                              color: onSurface.withValues(alpha: 0.42),
                               fontSize: 13,
                             ),
                           ),
@@ -394,12 +402,12 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                   decoration: BoxDecoration(
                     color: palette.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: palette.border.withOpacity(0.32)),
+                    border: Border.all(color: palette.border.withValues(alpha: 0.32)),
                   ),
                   child: Text(
                     AppTexts.get('profile_results_hidden'),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.72),
+                      color: onSurface.withValues(alpha: 0.72),
                       fontSize: 16,
                       height: 1.35,
                     ),
@@ -419,7 +427,7 @@ class _PublicUserProfileScreenState extends State<PublicUserProfileScreen> {
                       decoration: BoxDecoration(
                         color: palette.surface,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: palette.border.withOpacity(0.28)),
+                        border: Border.all(color: palette.border.withValues(alpha: 0.28)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

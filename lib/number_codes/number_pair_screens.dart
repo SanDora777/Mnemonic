@@ -13,7 +13,7 @@ import '../progress/progress_service.dart';
 import '../progress/quest_models.dart';
 import '../progress/quest_service.dart';
 import '../profile/profile_session_service.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -25,6 +25,7 @@ import '../training_record_rules.dart';
 import 'number_codes_range.dart';
 import 'number_codes_service.dart';
 import 'number_codes_txt_io.dart';
+import 'package:mnemonika/app/core/theme/app_tokens.dart';
 
 /// Editor + trainer for custom mnemonic codes (00–99 or 000–999).
 class NumberCodesScreen extends StatefulWidget {
@@ -106,7 +107,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                 decoration: BoxDecoration(
                   color: palette.background,
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: palette.border.withOpacity(0.4)),
+                  border: Border.all(color: palette.border.withValues(alpha: 0.4)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -135,7 +136,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide:
-                              BorderSide(color: palette.border.withOpacity(0.35)),
+                              BorderSide(color: palette.border.withValues(alpha: 0.35)),
                         ),
                       ),
                     ),
@@ -273,7 +274,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
               title: Text(
                 AppTexts.get('number_pair_txt_import_title'),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.9),
+                  color: onSurface.withValues(alpha: 0.9),
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -286,7 +287,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                     Text(
                       fileName,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.45),
+                        color: onSurface.withValues(alpha: 0.45),
                         fontSize: 11,
                       ),
                     ),
@@ -298,7 +299,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                           child: Text(
                             '${NumberCodesTxtIO.languageLabel(lang)}: ${parsed.countFor(lang)}',
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.78),
+                              color: onSurface.withValues(alpha: 0.78),
                               fontSize: 13,
                             ),
                           ),
@@ -310,7 +311,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                           'n': '${parsed.warnings.length}',
                         }),
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.5),
+                          color: onSurface.withValues(alpha: 0.5),
                           fontSize: 11,
                         ),
                       ),
@@ -322,7 +323,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                       title: Text(
                         AppTexts.get('number_pair_txt_merge'),
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.8),
+                          color: onSurface.withValues(alpha: 0.8),
                           fontSize: 13,
                         ),
                       ),
@@ -337,7 +338,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                       title: Text(
                         AppTexts.get('number_pair_txt_replace'),
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.8),
+                          color: onSurface.withValues(alpha: 0.8),
                           fontSize: 13,
                         ),
                       ),
@@ -401,7 +402,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
               decoration: BoxDecoration(
                 color: palette.background,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: palette.border.withOpacity(0.4)),
+                border: Border.all(color: palette.border.withValues(alpha: 0.4)),
               ),
               child: Column(
                 children: [
@@ -410,7 +411,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.18),
+                      color: onSurface.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -420,7 +421,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                       AppTexts.get('number_pair_txt_help_title'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.92),
+                        color: onSurface.withValues(alpha: 0.92),
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
@@ -437,7 +438,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                                 : 'number_pair_txt_help_body',
                           ),
                           style: TextStyle(
-                            color: onSurface.withOpacity(0.72),
+                            color: onSurface.withValues(alpha: 0.72),
                             fontSize: 13,
                             height: 1.45,
                           ),
@@ -459,7 +460,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                             color: palette.surface,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: palette.border.withOpacity(0.3),
+                              color: palette.border.withValues(alpha: 0.3),
                             ),
                           ),
                           child: SelectableText(
@@ -471,7 +472,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                             style: TextStyle(
                               fontFamily: 'monospace',
                               fontSize: 11,
-                              color: onSurface.withOpacity(0.85),
+                              color: onSurface.withValues(alpha: 0.85),
                               height: 1.35,
                             ),
                           ),
@@ -481,7 +482,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                           AppTexts.get('number_pair_txt_help_current_lang',
                               params: {'lang': NumberCodesTxtIO.languageLabel(lang)}),
                           style: TextStyle(
-                            color: onSurface.withOpacity(0.5),
+                            color: onSurface.withValues(alpha: 0.5),
                             fontSize: 11,
                             height: 1.4,
                           ),
@@ -559,7 +560,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: onSurface.withOpacity(0.6), size: 20),
+              color: onSurface.withValues(alpha: 0.6), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -568,7 +569,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
             color: onSurface,
             fontSize: 14,
             fontWeight: FontWeight.w900,
-            letterSpacing: 3,
+            letterSpacing: 0.3,
           ),
         ),
         centerTitle: true,
@@ -577,10 +578,10 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
             tooltip: AppTexts.get('number_pair_txt_help_title'),
             onPressed: withUiTap(_showTxtFormatHelp, sound: UiClickSound.soft),
             icon: Icon(Icons.help_outline_rounded,
-                color: onSurface.withOpacity(0.55), size: 22),
+                color: onSurface.withValues(alpha: 0.55), size: 22),
           ),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, color: onSurface.withOpacity(0.55)),
+            icon: Icon(Icons.more_vert_rounded, color: onSurface.withValues(alpha: 0.55)),
             onSelected: (value) {
               switch (value) {
                 case 'import':
@@ -635,7 +636,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                             'range': _range.txtRangeLabel,
                           }),
                           style: TextStyle(
-                            color: onSurface.withOpacity(0.5),
+                            color: onSurface.withValues(alpha: 0.5),
                             fontSize: 12,
                           ),
                         ),
@@ -646,14 +647,14 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 8),
                           decoration: BoxDecoration(
-                            color: onSurface.withOpacity(0.05),
+                            color: onSurface.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: palette.border.withOpacity(0.3)),
+                            border: Border.all(color: palette.border.withValues(alpha: 0.3)),
                           ),
                           child: Text(
                             'TXT',
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.55),
+                              color: onSurface.withValues(alpha: 0.55),
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),
@@ -668,9 +669,9 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: accent.withOpacity(0.12),
+                              color: accent.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: accent.withOpacity(0.35)),
+                              border: Border.all(color: accent.withValues(alpha: 0.35)),
                             ),
                             child: Text(
                               AppTexts.get('number_pair_trainer'),
@@ -698,11 +699,11 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                         filled: true,
                         fillColor: palette.surface,
                         prefixIcon: Icon(Icons.search_rounded,
-                            size: 20, color: onSurface.withOpacity(0.4)),
+                            size: 20, color: onSurface.withValues(alpha: 0.4)),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide:
-                              BorderSide(color: palette.border.withOpacity(0.3)),
+                              BorderSide(color: palette.border.withValues(alpha: 0.3)),
                         ),
                       ),
                     ),
@@ -727,13 +728,13 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                                   horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? accent.withOpacity(0.15)
+                                    ? accent.withValues(alpha: 0.15)
                                     : palette.surface,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: selected
-                                      ? accent.withOpacity(0.45)
-                                      : palette.border.withOpacity(0.25),
+                                      ? accent.withValues(alpha: 0.45)
+                                      : palette.border.withValues(alpha: 0.25),
                                 ),
                               ),
                               child: Text(
@@ -741,7 +742,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                                 style: TextStyle(
                                   color: selected
                                       ? accent
-                                      : onSurface.withOpacity(0.55),
+                                      : onSurface.withValues(alpha: 0.55),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -776,8 +777,8 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: has
-                                  ? accent.withOpacity(0.45)
-                                  : palette.border.withOpacity(0.25),
+                                  ? accent.withValues(alpha: 0.45)
+                                  : palette.border.withValues(alpha: 0.25),
                             ),
                           ),
                           child: Column(
@@ -788,7 +789,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                                 style: TextStyle(
                                   color: has
                                       ? accent
-                                      : onSurface.withOpacity(0.35),
+                                      : onSurface.withValues(alpha: 0.35),
                                   fontSize:
                                       _range == NumberCodesRange.triple999 ? 9 : 11,
                                   fontWeight: FontWeight.w800,
@@ -802,7 +803,7 @@ class _NumberCodesScreenState extends State<NumberCodesScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: onSurface.withOpacity(0.72),
+                                    color: onSurface.withValues(alpha: 0.72),
                                     fontSize: 8,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -1132,7 +1133,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
           style: TextStyle(
             color: onSurface,
             fontSize: 13,
-            letterSpacing: 2,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -1161,7 +1162,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
         children: [
           Text(
             AppTexts.get('number_pair_count_label'),
-            style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
           ),
           const SizedBox(height: 10),
           Row(
@@ -1205,7 +1206,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
           const SizedBox(height: 16),
           Text(
             AppTexts.get('number_pair_direction_label'),
-            style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
           ),
           const SizedBox(height: 8),
           Row(
@@ -1240,12 +1241,12 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
             _direction == NumberCodesTrainerDirection.forward
                 ? AppTexts.get('number_pair_direction_forward_hint')
                 : AppTexts.get('number_pair_direction_reverse_hint'),
-            style: TextStyle(color: onSurface.withOpacity(0.4), fontSize: 11),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.4), fontSize: 11),
           ),
           const SizedBox(height: 16),
           Text(
             AppTexts.get('number_pair_available', params: {'n': '$_available'}),
-            style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11),
           ),
           const Spacer(),
           FilledButton(
@@ -1268,7 +1269,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: onSurface.withOpacity(0.06),
+      color: onSurface.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: withUiTap(onTap, sound: UiClickSound.soft),
@@ -1276,7 +1277,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
         child: SizedBox(
           width: 44,
           height: 44,
-          child: Icon(icon, size: 20, color: onSurface.withOpacity(0.7)),
+          child: Icon(icon, size: 20, color: onSurface.withValues(alpha: 0.7)),
         ),
       ),
     );
@@ -1295,17 +1296,17 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color: selected ? accent.withOpacity(0.14) : onSurface.withOpacity(0.04),
+          color: selected ? accent.withValues(alpha: 0.14) : onSurface.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? accent.withOpacity(0.5) : onSurface.withOpacity(0.12),
+            color: selected ? accent.withValues(alpha: 0.5) : onSurface.withValues(alpha: 0.12),
           ),
         ),
         child: Text(
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: selected ? accent : onSurface.withOpacity(0.65),
+            color: selected ? accent : onSurface.withValues(alpha: 0.65),
             fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
@@ -1335,7 +1336,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                     Text(
                       '${_index + 1} / ${_codes.length}',
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.45),
+                        color: onSurface.withValues(alpha: 0.45),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1346,7 +1347,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                           ? AppTexts.get('number_pair_direction_reverse_short')
                           : AppTexts.get('number_pair_direction_forward_short'),
                       style: TextStyle(
-                        color: accent.withOpacity(0.65),
+                        color: accent.withValues(alpha: 0.65),
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,
@@ -1361,8 +1362,8 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                     : AppTexts.get('number_pair_hint_image_tooltip'),
                 child: Material(
                   color: _revealed
-                      ? accent.withOpacity(0.16)
-                      : onSurface.withOpacity(0.06),
+                      ? accent.withValues(alpha: 0.16)
+                      : onSurface.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     onTap: withUiTap(_toggleHint, sound: UiClickSound.soft),
@@ -1375,7 +1376,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                         size: 22,
                         color: _revealed
                             ? accent
-                            : onSurface.withOpacity(0.55),
+                            : onSurface.withValues(alpha: 0.55),
                       ),
                     ),
                   ),
@@ -1393,8 +1394,8 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: _revealed
-                    ? accent.withOpacity(0.35)
-                    : palette.border.withOpacity(0.35),
+                    ? accent.withValues(alpha: 0.35)
+                    : palette.border.withValues(alpha: 0.35),
               ),
             ),
             child: Column(
@@ -1416,7 +1417,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                       image,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.9),
+                        color: onSurface.withValues(alpha: 0.9),
                         fontSize: 22,
                         fontWeight: FontWeight.w400,
                       ),
@@ -1427,7 +1428,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                     image,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.9),
+                      color: onSurface.withValues(alpha: 0.9),
                       fontSize: 24,
                       fontWeight: FontWeight.w400,
                     ),
@@ -1482,10 +1483,10 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
               ? AppTexts.get('number_pair_direction_reverse_short')
               : AppTexts.get('number_pair_direction_forward_short'),
           style: TextStyle(
-            color: accent.withOpacity(0.7),
+            color: accent.withValues(alpha: 0.7),
             fontSize: 11,
             fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
+            letterSpacing: 0.3,
           ),
         ),
         const SizedBox(height: 10),
@@ -1494,9 +1495,9 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.12),
+              color: accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: accent.withOpacity(0.4)),
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [
@@ -1510,7 +1511,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                           'prev': '$_prevBest',
                         }),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.88),
+                      color: onSurface.withValues(alpha: 0.88),
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -1538,7 +1539,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
           const SizedBox(height: 16),
           _highlightCard(
             onSurface: onSurface,
-            accent: const Color(0xFFFF3B30),
+            accent: AppColors.danger,
             title: AppTexts.get('number_pair_weak_session'),
             code: slowest.code,
             image: slowest.image,
@@ -1563,7 +1564,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
           Text(
             AppTexts.get('number_pair_weak_overall'),
             style: TextStyle(
-              color: onSurface.withOpacity(0.5),
+              color: onSurface.withValues(alpha: 0.5),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -1584,7 +1585,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
           Text(
             AppTexts.get('number_pair_best_overall'),
             style: TextStyle(
-              color: onSurface.withOpacity(0.5),
+              color: onSurface.withValues(alpha: 0.5),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -1603,7 +1604,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
         const SizedBox(height: 18),
         Text(
           AppTexts.get('element_stats_subtitle'),
-          style: TextStyle(color: onSurface.withOpacity(0.42), fontSize: 11),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.42), fontSize: 11),
         ),
         const SizedBox(height: 10),
         ...List.generate(_resultRows.length, (i) {
@@ -1614,7 +1615,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: palette.border.withOpacity(0.28)),
+              border: Border.all(color: palette.border.withValues(alpha: 0.28)),
             ),
             child: Row(
               children: [
@@ -1633,7 +1634,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.78),
+                      color: onSurface.withValues(alpha: 0.78),
                       fontSize: 13,
                     ),
                   ),
@@ -1641,7 +1642,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                 Text(
                   _formatMs(row.ms),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.45),
+                    color: onSurface.withValues(alpha: 0.45),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1686,16 +1687,16 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.border.withOpacity(0.3)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           Text(label,
-              style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 12)),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 12)),
           const Spacer(),
           Text(value,
               style: TextStyle(
-                color: onSurface.withOpacity(0.9),
+                color: onSurface.withValues(alpha: 0.9),
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               )),
@@ -1718,7 +1719,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withOpacity(0.35)),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1736,7 +1737,7 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
               Text(
                 _svc.formatCode(code),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.9),
+                  color: onSurface.withValues(alpha: 0.9),
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1744,11 +1745,11 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(image,
-                    style: TextStyle(color: onSurface.withOpacity(0.75))),
+                    style: TextStyle(color: onSurface.withValues(alpha: 0.75))),
               ),
               Text(time,
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.45),
+                    color: onSurface.withValues(alpha: 0.45),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   )),
@@ -1772,13 +1773,13 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: palette.border.withOpacity(0.22)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.22)),
       ),
       child: Row(
         children: [
           Text(_svc.formatCode(code),
               style: TextStyle(
-                color: onSurface.withOpacity(0.85),
+                color: onSurface.withValues(alpha: 0.85),
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               )),
@@ -1788,13 +1789,13 @@ class _NumberCodesTrainerScreenState extends State<NumberCodesTrainerScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.65),
+                  color: onSurface.withValues(alpha: 0.65),
                   fontSize: 11,
                 )),
           ),
           Text(time,
               style: TextStyle(
-                color: onSurface.withOpacity(0.4),
+                color: onSurface.withValues(alpha: 0.4),
                 fontSize: 10,
               )),
         ],

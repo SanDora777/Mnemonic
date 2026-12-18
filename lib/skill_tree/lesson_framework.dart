@@ -1,12 +1,11 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -300,7 +299,7 @@ class _LessonTopBar extends StatelessWidget {
               ),
               child: Icon(
                 Icons.close_rounded,
-                color: onSurface.withOpacity(0.75),
+                color: onSurface.withValues(alpha: 0.75),
                 size: 18,
               ),
             ),
@@ -323,16 +322,16 @@ class _LessonTopBar extends StatelessWidget {
                           final w = c.maxWidth;
                           return Stack(
                             children: [
-                              Container(color: onSurface.withOpacity(0.07)),
+                              Container(color: onSurface.withValues(alpha: 0.07)),
                               Container(
                                 width: (w * value).clamp(0.0, w),
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
-                                    colors: [accent.withOpacity(0.55), accent],
+                                    colors: [accent.withValues(alpha: 0.55), accent],
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: accent.withOpacity(0.50),
+                                      color: accent.withValues(alpha: 0.50),
                                       blurRadius: 12,
                                     ),
                                   ],
@@ -349,10 +348,10 @@ class _LessonTopBar extends StatelessWidget {
                 Text(
                   '$current / $total',
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.50),
+                    color: onSurface.withValues(alpha: 0.50),
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.4,
+                    letterSpacing: 0.3,
                   ),
                 ),
               ],
@@ -482,8 +481,8 @@ class _SlideCardState extends State<_SlideCard>
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        accent.withOpacity(0.30),
-                        accent.withOpacity(0.0),
+                        accent.withValues(alpha: 0.30),
+                        accent.withValues(alpha: 0.0),
                       ],
                     ),
                   ),
@@ -495,10 +494,10 @@ class _SlideCardState extends State<_SlideCard>
                     shape: BoxShape.circle,
                     color: palette.card,
                     border:
-                        Border.all(color: accent.withOpacity(0.85), width: 1.6),
+                        Border.all(color: accent.withValues(alpha: 0.85), width: 1.6),
                     boxShadow: [
                       BoxShadow(
-                        color: accent.withOpacity(0.42),
+                        color: accent.withValues(alpha: 0.42),
                         blurRadius: 32,
                         spreadRadius: 1,
                       ),
@@ -546,10 +545,10 @@ class _SlideCardState extends State<_SlideCard>
           borderRadius: BorderRadius.circular(16),
           child: Container(
             decoration: BoxDecoration(
-              border: Border.all(color: accent.withOpacity(0.45)),
+              border: Border.all(color: accent.withValues(alpha: 0.45)),
               boxShadow: [
                 BoxShadow(
-                  color: accent.withOpacity(0.18),
+                  color: accent.withValues(alpha: 0.18),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -573,7 +572,7 @@ class _SlideCardState extends State<_SlideCard>
             text,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: onSurface.withOpacity(0.78),
+              color: onSurface.withValues(alpha: 0.78),
               fontSize: 15.5,
               fontWeight: FontWeight.w400,
               height: 1.55,
@@ -599,15 +598,15 @@ class _SlideCardState extends State<_SlideCard>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  accent.withOpacity(0.14),
-                  accent.withOpacity(0.06),
+                  accent.withValues(alpha: 0.14),
+                  accent.withValues(alpha: 0.06),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: accent.withOpacity(0.45), width: 1),
+              border: Border.all(color: accent.withValues(alpha: 0.45), width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: accent.withOpacity(0.22),
+                  color: accent.withValues(alpha: 0.22),
                   blurRadius: 20,
                   spreadRadius: 0,
                 ),
@@ -623,7 +622,7 @@ class _SlideCardState extends State<_SlideCard>
                     borderRadius: BorderRadius.circular(2),
                     boxShadow: [
                       BoxShadow(
-                        color: accent.withOpacity(0.6),
+                        color: accent.withValues(alpha: 0.6),
                         blurRadius: 8,
                       ),
                     ],
@@ -740,8 +739,8 @@ class _CompletionCardState extends State<_CompletionCard>
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            accent.withOpacity(0.30),
-                            accent.withOpacity(0.0),
+                            accent.withValues(alpha: 0.30),
+                            accent.withValues(alpha: 0.0),
                           ],
                         ),
                       ),
@@ -763,7 +762,7 @@ class _CompletionCardState extends State<_CompletionCard>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: accent.withOpacity(0.55),
+                              color: accent.withValues(alpha: 0.55),
                               blurRadius: 38,
                               spreadRadius: 4,
                             ),
@@ -812,7 +811,7 @@ class _CompletionCardState extends State<_CompletionCard>
                             AppTexts.translate(s.body),
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.65),
+                              color: onSurface.withValues(alpha: 0.65),
                               fontSize: 15,
                               height: 1.55,
                             ),
@@ -825,9 +824,9 @@ class _CompletionCardState extends State<_CompletionCard>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: accent.withOpacity(0.14),
+                            color: accent.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: accent.withOpacity(0.45)),
+                            border: Border.all(color: accent.withValues(alpha: 0.45)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -836,15 +835,15 @@ class _CompletionCardState extends State<_CompletionCard>
                               const SizedBox(width: 6),
                               Text(
                                 AppTexts.translate(const <AppLanguage, String>{
-                                  AppLanguage.ru: '+1 УРОК ОСВОЕН',
-                                  AppLanguage.en: '+1 LESSON MASTERED',
-                                  AppLanguage.de: '+1 LEKTION GEMEISTERT',
+                                  AppLanguage.ru: '+1 Урок освоен',
+                                  AppLanguage.en: '+1 Lesson mastered',
+                                  AppLanguage.de: '+1 Lektion Gemeistert',
                                 }),
                                 style: TextStyle(
                                   color: accent,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.6,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                             ],
@@ -888,7 +887,7 @@ class _CompletionCardState extends State<_CompletionCard>
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: accent.withOpacity(opacity),
+              color: accent.withValues(alpha: opacity),
               width: 1.5,
             ),
           ),
@@ -981,15 +980,15 @@ class _LessonTrainerLinkButtonState extends State<_LessonTrainerLinkButton>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                a.withOpacity(0.22),
-                a.withOpacity(0.06),
+                a.withValues(alpha: 0.22),
+                a.withValues(alpha: 0.06),
               ],
             ),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: a.withOpacity(0.82), width: 1.25),
+            border: Border.all(color: a.withValues(alpha: 0.82), width: 1.25),
             boxShadow: [
               BoxShadow(
-                color: a.withOpacity(0.22),
+                color: a.withValues(alpha: 0.22),
                 blurRadius: 22,
                 offset: const Offset(0, 8),
               ),
@@ -1010,7 +1009,7 @@ class _LessonTrainerLinkButtonState extends State<_LessonTrainerLinkButton>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: a.withOpacity(0.45),
+                      color: a.withValues(alpha: 0.45),
                       blurRadius: 14,
                       offset: const Offset(0, 4),
                     ),
@@ -1027,7 +1026,7 @@ class _LessonTrainerLinkButtonState extends State<_LessonTrainerLinkButton>
                     Text(
                       widget.label,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.92),
+                        color: onSurface.withValues(alpha: 0.92),
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         height: 1.25,
@@ -1037,7 +1036,7 @@ class _LessonTrainerLinkButtonState extends State<_LessonTrainerLinkButton>
                     Text(
                       widget.subtitle,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.48),
+                        color: onSurface.withValues(alpha: 0.48),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.15,
@@ -1047,7 +1046,7 @@ class _LessonTrainerLinkButtonState extends State<_LessonTrainerLinkButton>
                 ),
               ),
               Icon(Icons.open_in_new_rounded,
-                  color: a.withOpacity(0.92), size: 20),
+                  color: a.withValues(alpha: 0.92), size: 20),
             ],
           ),
         ),
@@ -1135,14 +1134,14 @@ class _LessonContinueButtonState extends State<_LessonContinueButton>
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  widget.accent.withOpacity(0.92),
+                  widget.accent.withValues(alpha: 0.92),
                   widget.accent,
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(
-                  color: widget.accent.withOpacity(0.50),
+                  color: widget.accent.withValues(alpha: 0.50),
                   blurRadius: 24,
                   spreadRadius: 0,
                   offset: const Offset(0, 8),
@@ -1158,7 +1157,7 @@ class _LessonContinueButtonState extends State<_LessonContinueButton>
                     color: Colors.black,
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 2.6,
+                    letterSpacing: 0.3,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1195,7 +1194,7 @@ class _AuraBgPainter extends CustomPainter {
       ..shader = ui.Gradient.radial(
         center,
         radius,
-        [accent.withOpacity(0.07), accent.withOpacity(0.0)],
+        [accent.withValues(alpha: 0.07), accent.withValues(alpha: 0.0)],
       );
     canvas.drawRect(Offset.zero & size, paint);
   }

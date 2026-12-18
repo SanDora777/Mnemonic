@@ -220,10 +220,10 @@ class QuestState {
   }
 
   static QuestState initial() => QuestState(
-        dailyQuests: [],
-        dailyStatuses: [],
-        weeklyQuests: [],
-        weeklyStatuses: [],
+        dailyQuests: const [],
+        dailyStatuses: const [],
+        weeklyQuests: const [],
+        weeklyStatuses: const [],
         personalQuests: const [],
         personalStatuses: const [],
         lastDailyReset: DateTime.fromMillisecondsSinceEpoch(0),

@@ -1,3 +1,3 @@
-import 'recovered_app.dart' as recovered_app;
+import 'package:mnemonika/app/app.dart' as app;
 
-Future<void> main() => recovered_app.main();
+Future<void> main() => app.main();

@@ -1,4 +1,8 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'package:mnemonika/trainer/face_catalog_service.dart';
+import 'package:mnemonika/app/app.dart';
 
 class MnemonicFaceRecallScreen extends StatefulWidget {
   final List<String> rawPeopleData;
@@ -117,14 +121,14 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: surface.withOpacity(0.92),
+        color: surface.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: onSurface.withOpacity(0.12)),
+        border: Border.all(color: onSurface.withValues(alpha: 0.12)),
       ),
       child: Text(
         '#${index + 1}',
         style: TextStyle(
-          color: onSurface.withOpacity(0.68),
+          color: onSurface.withValues(alpha: 0.68),
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
@@ -155,7 +159,7 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: palette.border.withOpacity(0.35)),
+                border: Border.all(color: palette.border.withValues(alpha: 0.35)),
               ),
               child: Column(
                 children: [
@@ -167,7 +171,7 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
                   Text(
                     '${AppTexts.get('memorization_label')}: ${memSec.toStringAsFixed(1)} ${AppTexts.get('seconds_short')} · ${AppTexts.get('recall_label')}: ${recallSec.toStringAsFixed(1)} ${AppTexts.get('seconds_short')} · XP +${widget.xpEarned}',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: onSurface.withOpacity(0.65), fontSize: 12),
+                    style: TextStyle(color: onSurface.withValues(alpha: 0.65), fontSize: 12),
                   ),
                 ],
               ),
@@ -196,10 +200,10 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isCorrect
-                          ? const Color(0xFF00E676)
+                          ? AppColors.success
                           : isWrong
-                              ? const Color(0xFFFF1744)
-                              : palette.border.withOpacity(0.35),
+                              ? AppColors.error
+                              : palette.border.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
@@ -209,13 +213,13 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
                         height: 64,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: palette.border.withOpacity(0.25)),
+                          border: Border.all(color: palette.border.withValues(alpha: 0.25)),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Image(
                           image: _faceProviders[personIndex],
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Icon(Icons.person, color: onSurface.withOpacity(0.3)),
+                          errorBuilder: (_, __, ___) => Icon(Icons.person, color: onSurface.withValues(alpha: 0.3)),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -246,7 +250,7 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
                               decoration: InputDecoration(
                                 isDense: true,
                                 hintText: AppTexts.get('enter_name_hint'),
-                                hintStyle: TextStyle(color: onSurface.withOpacity(0.35), fontSize: 13),
+                                hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.35), fontSize: 13),
                                 border: InputBorder.none,
                               ),
                             ),
@@ -254,7 +258,7 @@ class _MnemonicFaceRecallScreenState extends State<MnemonicFaceRecallScreen> {
                               Text(
                                 '${AppTexts.get('correct_answer_prefix')}: ${person.name}',
                                 style: TextStyle(
-                                  color: isWrong ? const Color(0xFF00E676) : onSurface.withOpacity(0.45),
+                                  color: isWrong ? AppColors.success : onSurface.withValues(alpha: 0.45),
                                   fontSize: 11,
                                 ),
                               ),

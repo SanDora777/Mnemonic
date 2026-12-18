@@ -1,4 +1,7 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class MnemonicMatrixRecallScreen extends StatefulWidget {
   final List<String> correctData;
@@ -31,7 +34,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
       final initial = i < widget.initialSelections.length ? widget.initialSelections[i].trim() : '';
       return initial.isEmpty ? null : initial;
     });
-    // ??????????? ????? ??? ?????? ??????????
+    // Фокус клавиатуры для ввода с физической клавиатуры
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!widget.isResultsMode) {
         _keyboardFocusNode.requestFocus();
@@ -92,14 +95,14 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: BoxDecoration(
-        color: surface.withOpacity(0.9),
+        color: surface.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: onSurface.withOpacity(0.12)),
+        border: Border.all(color: onSurface.withValues(alpha: 0.12)),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: onSurface.withOpacity(0.68),
+          color: onSurface.withValues(alpha: 0.68),
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
         ),
@@ -118,13 +121,13 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
       onKeyEvent: (event) {
          if (event is KeyDownEvent) {
            final char = event.logicalKey.keyLabel;
-           // ????????? ??????? ???? ? Numpad
+           // Принимаем цифры с основной клавиатуры и Numpad
            bool isDigit = RegExp(r'^[0-9]$').hasMatch(char) || 
                           (event.logicalKey.keyId >= LogicalKeyboardKey.numpad0.keyId && 
                            event.logicalKey.keyId <= LogicalKeyboardKey.numpad9.keyId);
            
            if (isDigit) {
-             // ????????? ????? ?? keyLabel ??? ?? Numpad ????????
+             // Извлекаем цифру из keyLabel или из названия клавиши Numpad
              final digit = char.length == 1 ? char : char.replaceAll(RegExp(r'[^0-9]'), '');
              if (digit.isNotEmpty) _onDigitInput(digit);
            } else if (event.logicalKey == LogicalKeyboardKey.backspace || event.logicalKey == LogicalKeyboardKey.delete) {
@@ -149,7 +152,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: palette.border.withOpacity(0.3)),
+              border: Border.all(color: palette.border.withValues(alpha: 0.3)),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -177,9 +180,9 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
                     final isWrong = widget.isResultsMode && !isCorrect;
                     final rowNum = index ~/ 6;
 
-                    Color borderColor = isFocused ? appAccentColor.value : palette.border.withOpacity(0.2);
-                    if (isCorrect) borderColor = const Color(0xFF00E676);
-                    if (isWrong) borderColor = const Color(0xFFFF1744);
+                    Color borderColor = isFocused ? appAccentColor.value : palette.border.withValues(alpha: 0.2);
+                    if (isCorrect) borderColor = AppColors.success;
+                    if (isWrong) borderColor = AppColors.error;
 
                     return Stack(
                       clipBehavior: Clip.none,
@@ -206,7 +209,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             decoration: BoxDecoration(
-                              color: isFocused ? appAccentColor.value.withOpacity(0.1) : palette.card,
+                              color: isFocused ? appAccentColor.value.withValues(alpha: 0.1) : palette.card,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: borderColor, width: isFocused ? 2 : 1),
                             ),
@@ -235,7 +238,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
           ),
           if (!widget.isResultsMode) ...[
             const SizedBox(height: 20),
-            // ??????????
+            // Клавиатура
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Wrap(
@@ -251,7 +254,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
                       decoration: BoxDecoration(
                         color: palette.surface,
                         shape: BoxShape.circle,
-                        border: Border.all(color: palette.border.withOpacity(0.3)),
+                        border: Border.all(color: palette.border.withValues(alpha: 0.3)),
                       ),
                       child: Center(child: Text(d, style: TextStyle(color: onSurface, fontSize: 18))),
                     ),
@@ -265,9 +268,9 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
                       decoration: BoxDecoration(
                         color: palette.surface,
                         shape: BoxShape.circle,
-                        border: Border.all(color: palette.border.withOpacity(0.3)),
+                        border: Border.all(color: palette.border.withValues(alpha: 0.3)),
                       ),
-                      child: Icon(Icons.backspace_outlined, color: onSurface.withOpacity(0.5), size: 18),
+                      child: Icon(Icons.backspace_outlined, color: onSurface.withValues(alpha: 0.5), size: 18),
                     ),
                   )
                 ),
@@ -326,9 +329,9 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              userVal.isEmpty ? '�' : userVal,
+              userVal.isEmpty ? '—' : userVal,
               style: const TextStyle(
-                color: Color(0xFFFF1744),
+                color: AppColors.error,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 height: 1.05,
@@ -338,7 +341,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
             Text(
               expected,
               style: const TextStyle(
-                color: Color(0xFF00E676),
+                color: AppColors.success,
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 height: 1.05,
@@ -373,7 +376,7 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
             'total': n.toString(),
           }),
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -391,10 +394,10 @@ class _MnemonicMatrixRecallScreenState extends State<MnemonicMatrixRecallScreen>
           color: appAccentColor.value,
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
-            BoxShadow(color: appAccentColor.value.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 5))
+            BoxShadow(color: appAccentColor.value.withValues(alpha: 0.3), blurRadius: 15, offset: const Offset(0, 5))
           ],
         ),
-        child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 2, fontSize: 14)),
+        child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 0.3, fontSize: 14)),
       ),
     );
   }

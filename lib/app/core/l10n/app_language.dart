@@ -1,4 +1,4 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
 
 enum AppLanguage { ru, en, de }
 

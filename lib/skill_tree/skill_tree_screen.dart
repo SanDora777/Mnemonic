@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/core/ui_feedback.dart';
 import '../premium/premium_screen.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -37,7 +37,6 @@ import '../premium/premium_service.dart';
 import 'academy_curriculum.dart';
 import 'academy_editor_screen.dart';
 import 'academy_remote_service.dart';
-import 'academy_section_layout.dart';
 import 'academy_icon_registry.dart';
 import 'custom_academy_lesson_screen.dart';
 
@@ -1127,7 +1126,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 18),
                 decoration: BoxDecoration(
-                  color: onSurface.withOpacity(0.18),
+                  color: onSurface.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1138,11 +1137,11 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                   shape: BoxShape.circle,
                   color: palette.card,
                   border:
-                      Border.all(color: onSurface.withOpacity(0.15), width: 1),
+                      Border.all(color: onSurface.withValues(alpha: 0.15), width: 1),
                 ),
                 child: Icon(
                   Icons.lock_outline_rounded,
-                  color: onSurface.withOpacity(0.55),
+                  color: onSurface.withValues(alpha: 0.55),
                   size: 26,
                 ),
               ),
@@ -1168,7 +1167,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                 ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.55),
+                  color: onSurface.withValues(alpha: 0.55),
                   fontSize: 13,
                   height: 1.4,
                 ),
@@ -1379,12 +1378,12 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
           margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
           decoration: BoxDecoration(
-            color: palette.surface.withOpacity(0.92),
+            color: palette.surface.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: accent.withOpacity(0.25)),
+            border: Border.all(color: accent.withValues(alpha: 0.25)),
             boxShadow: [
               BoxShadow(
-                color: accent.withOpacity(0.16),
+                color: accent.withValues(alpha: 0.16),
                 blurRadius: 28,
                 spreadRadius: 1,
               ),
@@ -1424,7 +1423,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                               : 'Ein wichtiger Schritt auf deinem Weg. Starte die Lektion und gehe weiter.',
                         ),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.62),
+                    color: onSurface.withValues(alpha: 0.62),
                     fontSize: 13,
                     height: 1.45,
                   ),
@@ -1454,8 +1453,8 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accent,
                       foregroundColor: palette.background,
-                      disabledBackgroundColor: onSurface.withOpacity(0.12),
-                      disabledForegroundColor: onSurface.withOpacity(0.4),
+                      disabledBackgroundColor: onSurface.withValues(alpha: 0.12),
+                      disabledForegroundColor: onSurface.withValues(alpha: 0.4),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -1511,7 +1510,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 18),
                 decoration: BoxDecoration(
-                  color: onSurface.withOpacity(0.18),
+                  color: onSurface.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1522,11 +1521,11 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                   shape: BoxShape.circle,
                   color: palette.card,
                   border:
-                      Border.all(color: onSurface.withOpacity(0.15), width: 1),
+                      Border.all(color: onSurface.withValues(alpha: 0.15), width: 1),
                 ),
                 child: Icon(
                   Icons.lock_outline_rounded,
-                  color: onSurface.withOpacity(0.55),
+                  color: onSurface.withValues(alpha: 0.55),
                   size: 26,
                 ),
               ),
@@ -1549,7 +1548,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                 ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.55),
+                  color: onSurface.withValues(alpha: 0.55),
                   fontSize: 13,
                   height: 1.4,
                 ),
@@ -1559,22 +1558,22 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.10),
+                  color: accent.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: accent.withOpacity(0.25)),
+                  border: Border.all(color: accent.withValues(alpha: 0.25)),
                 ),
                 child: Center(
                   child: Text(
                     _localized(
-                      ru: 'СКОРО',
-                      en: 'COMING SOON',
-                      de: 'BALD',
+                      ru: 'Скоро',
+                      en: 'Coming soon',
+                      de: 'Bald',
                     ),
                     style: TextStyle(
                       color: accent,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 2.4,
+                      letterSpacing: 0.3,
                     ),
                   ),
                 ),
@@ -1618,7 +1617,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: onSurface.withOpacity(0.7),
+              color: onSurface.withValues(alpha: 0.7),
               size: 20,
             ),
             onPressed: () => Navigator.pop(context),
@@ -1629,7 +1628,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
               color: onSurface,
               fontSize: 14,
               fontWeight: FontWeight.w900,
-              letterSpacing: 3,
+              letterSpacing: 0.3,
             ),
           ),
           centerTitle: true,
@@ -1647,7 +1646,7 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: onSurface.withOpacity(0.7),
+            color: onSurface.withValues(alpha: 0.7),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -1658,14 +1657,14 @@ class _SkillTreeScreenState extends State<SkillTreeScreen>
             color: onSurface,
             fontSize: 14,
             fontWeight: FontWeight.w900,
-            letterSpacing: 3,
+            letterSpacing: 0.3,
           ),
         ),
         centerTitle: true,
         actions: [
           if (AppCreator.isCurrentUser)
             IconButton(
-              icon: Icon(Icons.edit_note_rounded, color: onSurface.withOpacity(0.75)),
+              icon: Icon(Icons.edit_note_rounded, color: onSurface.withValues(alpha: 0.75)),
               tooltip: AppTexts.translate(const <AppLanguage, String>{
                 AppLanguage.ru: 'Редактор',
                 AppLanguage.en: 'Editor',
@@ -1835,7 +1834,7 @@ class _Header extends StatelessWidget {
               de: 'Ein ruhiger Pfad von oben nach unten — für langfristiges Lernen',
             ),
             style: TextStyle(
-              color: onSurface.withOpacity(0.45),
+              color: onSurface.withValues(alpha: 0.45),
               fontSize: 13,
               letterSpacing: 0.6,
             ),
@@ -1858,7 +1857,7 @@ class _Header extends StatelessWidget {
                   de: '$completed / $total Lektionen abgeschlossen',
                 ),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.55),
+                  color: onSurface.withValues(alpha: 0.55),
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.2,
@@ -1911,7 +1910,7 @@ class _ProgressBar extends StatelessWidget {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.06),
+                      color: onSurface.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -1922,14 +1921,14 @@ class _ProgressBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            accent.withOpacity(0.55),
+                            accent.withValues(alpha: 0.55),
                             accent,
                           ],
                         ),
                         borderRadius: BorderRadius.circular(99),
                         boxShadow: [
                           BoxShadow(
-                            color: accent.withOpacity(0.45),
+                            color: accent.withValues(alpha: 0.45),
                             blurRadius: 12,
                             spreadRadius: 0.5,
                           ),
@@ -1947,7 +1946,7 @@ class _ProgressBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(99),
                       child: Container(
                         width: (w * value).clamp(0.0, w),
-                        color: onSurface.withOpacity(hi),
+                        color: onSurface.withValues(alpha: hi),
                       ),
                     ),
                   ),
@@ -1986,9 +1985,9 @@ class _AcademyBackdropPainter extends CustomPainter {
         center,
         radius,
         [
-          Color.lerp(accent, secondary, 0.35)!.withOpacity(0.06),
-          accent.withOpacity(0.025),
-          background.withOpacity(0),
+          Color.lerp(accent, secondary, 0.35)!.withValues(alpha: 0.06),
+          accent.withValues(alpha: 0.025),
+          background.withValues(alpha: 0),
         ],
         const [0.0, 0.42, 1.0],
       );
@@ -2013,7 +2012,7 @@ class _AcademyConnector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = scheme.outline.withOpacity(0.16);
+    final line = scheme.outline.withValues(alpha: 0.16);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -2026,10 +2025,10 @@ class _AcademyConnector extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accent.withOpacity(0.32),
+                color: accent.withValues(alpha: 0.32),
                 boxShadow: [
                   BoxShadow(
-                    color: accent.withOpacity(0.18),
+                    color: accent.withValues(alpha: 0.18),
                     blurRadius: 10,
                   ),
                 ],
@@ -2060,7 +2059,7 @@ class _AcademyPlaceholderBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.schedule_rounded,
-              size: 20, color: accent.withOpacity(0.75)),
+              size: 20, color: accent.withValues(alpha: 0.75)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -2070,7 +2069,7 @@ class _AcademyPlaceholderBody extends StatelessWidget {
                 de: 'Weitere Übungen erscheinen hier.',
               ),
               style: TextStyle(
-                color: scheme.onSurface.withOpacity(0.52),
+                color: scheme.onSurface.withValues(alpha: 0.52),
                 fontSize: 14,
                 height: 1.45,
               ),
@@ -2104,7 +2103,7 @@ class _InlineSectionProgress extends StatelessWidget {
       return Text(
         _localized(ru: 'Скоро', en: 'Soon', de: 'Bald'),
         style: TextStyle(
-          color: onSurface.withOpacity(0.45),
+          color: onSurface.withValues(alpha: 0.45),
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
@@ -2120,7 +2119,7 @@ class _InlineSectionProgress extends StatelessWidget {
             de: '$done / $total Lektionen',
           ),
           style: TextStyle(
-            color: onSurface.withOpacity(0.5),
+            color: onSurface.withValues(alpha: 0.5),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -2138,7 +2137,7 @@ class _InlineSectionProgress extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    ColoredBox(color: onSurface.withOpacity(0.07)),
+                    ColoredBox(color: onSurface.withValues(alpha: 0.07)),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: FractionallySizedBox(
@@ -2147,7 +2146,7 @@ class _InlineSectionProgress extends StatelessWidget {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                accent.withOpacity(0.55),
+                                accent.withValues(alpha: 0.55),
                                 accent,
                               ],
                             ),
@@ -2184,10 +2183,10 @@ class _AcademySectionLeading extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: accent.withOpacity(0.11),
-        border: Border.all(color: accent.withOpacity(0.32)),
+        color: accent.withValues(alpha: 0.11),
+        border: Border.all(color: accent.withValues(alpha: 0.32)),
         boxShadow: [
-          BoxShadow(color: accent.withOpacity(0.1), blurRadius: 14),
+          BoxShadow(color: accent.withValues(alpha: 0.1), blurRadius: 14),
         ],
       ),
       child: Icon(icon, color: accent, size: 24),
@@ -2214,7 +2213,7 @@ class _AcademyLessonGroupHeader extends StatelessWidget {
           width: 3,
           height: 18,
           decoration: BoxDecoration(
-            color: accent.withOpacity(0.75),
+            color: accent.withValues(alpha: 0.75),
             borderRadius: BorderRadius.circular(99),
           ),
         ),
@@ -2223,7 +2222,7 @@ class _AcademyLessonGroupHeader extends StatelessWidget {
           child: Text(
             title.toUpperCase(),
             style: TextStyle(
-              color: scheme.onSurface.withOpacity(0.58),
+              color: scheme.onSurface.withValues(alpha: 0.58),
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.1,
@@ -2281,8 +2280,8 @@ class _AcademySectionCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                scheme.surface.withOpacity(0.5),
-                scheme.surface.withOpacity(0.34),
+                scheme.surface.withValues(alpha: 0.5),
+                scheme.surface.withValues(alpha: 0.34),
               ],
             ),
             border: Border.all(
@@ -2291,16 +2290,16 @@ class _AcademySectionCard extends StatelessWidget {
                     accent,
                     locked ? 0.05 : (expanded ? 0.42 : 0.1),
                   )!
-                  .withOpacity(locked ? 0.22 : (expanded ? 0.5 : 0.28)),
+                  .withValues(alpha: locked ? 0.22 : (expanded ? 0.5 : 0.28)),
             ),
             boxShadow: [
               BoxShadow(
-                color: accent.withOpacity(0.06 + (expanded ? 0.05 : 0)),
+                color: accent.withValues(alpha: 0.06 + (expanded ? 0.05 : 0)),
                 blurRadius: 22 + (expanded ? 10 : 0),
                 offset: const Offset(0, 12),
               ),
               BoxShadow(
-                color: scheme.shadow.withOpacity(0.05),
+                color: scheme.shadow.withValues(alpha: 0.05),
                 blurRadius: 1,
                 offset: const Offset(0, 1),
               ),
@@ -2347,7 +2346,7 @@ class _AcademySectionCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 13,
                                   height: 1.35,
-                                  color: scheme.onSurface.withOpacity(0.55),
+                                  color: scheme.onSurface.withValues(alpha: 0.55),
                                 ),
                               ),
                               const SizedBox(height: 12),
@@ -2365,7 +2364,7 @@ class _AcademySectionCard extends StatelessWidget {
                         if (locked)
                           Icon(
                             Icons.lock_outline_rounded,
-                            color: scheme.onSurface.withOpacity(0.4),
+                            color: scheme.onSurface.withValues(alpha: 0.4),
                             size: 22,
                           )
                         else
@@ -2375,7 +2374,7 @@ class _AcademySectionCard extends StatelessWidget {
                             curve: Curves.easeOutCubic,
                             child: Icon(
                               Icons.expand_more_rounded,
-                              color: scheme.onSurface.withOpacity(0.45),
+                              color: scheme.onSurface.withValues(alpha: 0.45),
                               size: 26,
                             ),
                           ),
@@ -2398,7 +2397,7 @@ class _AcademySectionCard extends StatelessWidget {
                                   const EdgeInsets.symmetric(horizontal: 14),
                               child: Divider(
                                 height: 1,
-                                color: scheme.outline.withOpacity(0.12),
+                                color: scheme.outline.withValues(alpha: 0.12),
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -2471,10 +2470,10 @@ class _AcademyLessonTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: premiumVisual
-                      ? accent.withOpacity(0.42 + 0.28 * breath)
+                      ? accent.withValues(alpha: 0.42 + 0.28 * breath)
                       : isCurrent && !locked && !done
-                          ? accent.withOpacity(0.38 + 0.22 * breath)
-                          : scheme.outline.withOpacity(locked ? 0.12 : 0.2),
+                          ? accent.withValues(alpha: 0.38 + 0.22 * breath)
+                          : scheme.outline.withValues(alpha: locked ? 0.12 : 0.2),
                   width: premiumVisual || (isCurrent && !locked && !done)
                       ? 1.15
                       : 1,
@@ -2484,25 +2483,25 @@ class _AcademyLessonTile extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          accent.withOpacity(0.14 + premiumPulse),
-                          accentDeep.withOpacity(0.06 + premiumPulse * 0.5),
+                          accent.withValues(alpha: 0.14 + premiumPulse),
+                          accentDeep.withValues(alpha: 0.06 + premiumPulse * 0.5),
                         ],
                       )
                     : null,
                 color: premiumVisual
                     ? null
                     : isCurrent && !locked && !done
-                        ? accent.withOpacity(0.06 + pulse)
-                        : scheme.surface.withOpacity(locked ? 0.28 : 0.5),
+                        ? accent.withValues(alpha: 0.06 + pulse)
+                        : scheme.surface.withValues(alpha: locked ? 0.28 : 0.5),
                 boxShadow: premiumVisual
                     ? [
                         BoxShadow(
-                          color: accent.withOpacity(0.22 + 0.18 * breath),
+                          color: accent.withValues(alpha: 0.22 + 0.18 * breath),
                           blurRadius: 18 + 6 * breath,
                           spreadRadius: 0.5,
                         ),
                         BoxShadow(
-                          color: accentDeep.withOpacity(0.08 + 0.06 * breath),
+                          color: accentDeep.withValues(alpha: 0.08 + 0.06 * breath),
                           blurRadius: 28,
                           spreadRadius: 1,
                         ),
@@ -2510,7 +2509,7 @@ class _AcademyLessonTile extends StatelessWidget {
                     : isCurrent && !locked && !done
                         ? [
                             BoxShadow(
-                              color: accent.withOpacity(0.12 + 0.1 * breath),
+                              color: accent.withValues(alpha: 0.12 + 0.1 * breath),
                               blurRadius: 16,
                               spreadRadius: 0,
                             ),
@@ -2530,16 +2529,16 @@ class _AcademyLessonTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: done
-                        ? accent.withOpacity(0.2)
+                        ? accent.withValues(alpha: 0.2)
                         : premiumVisual
-                            ? accent.withOpacity(0.16)
-                            : scheme.surface.withOpacity(0.95),
+                            ? accent.withValues(alpha: 0.16)
+                            : scheme.surface.withValues(alpha: 0.95),
                     border: Border.all(
                       color: done
-                          ? accent.withOpacity(0.75)
+                          ? accent.withValues(alpha: 0.75)
                           : premiumVisual
-                              ? accent.withOpacity(0.55)
-                              : accent.withOpacity(locked ? 0.15 : 0.35),
+                              ? accent.withValues(alpha: 0.55)
+                              : accent.withValues(alpha: locked ? 0.15 : 0.35),
                     ),
                   ),
                   child: Icon(
@@ -2556,7 +2555,7 @@ class _AcademyLessonTile extends StatelessWidget {
                         : premiumVisual
                             ? accentDeep
                             : locked
-                                ? onSurface.withOpacity(0.42)
+                                ? onSurface.withValues(alpha: 0.42)
                                 : accent,
                   ),
                 ),
@@ -2575,10 +2574,10 @@ class _AcademyLessonTile extends StatelessWidget {
                         fontSize: 15,
                         height: 1.25,
                         color: locked
-                            ? onSurface.withOpacity(0.4)
+                            ? onSurface.withValues(alpha: 0.4)
                             : premiumVisual
-                                ? onSurface.withOpacity(0.88)
-                                : onSurface.withOpacity(0.92),
+                                ? onSurface.withValues(alpha: 0.88)
+                                : onSurface.withValues(alpha: 0.92),
                       ),
                     ),
                     if (premiumVisual) ...[
@@ -2593,7 +2592,7 @@ class _AcademyLessonTile extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
-                          color: accent.withOpacity(0.92),
+                          color: accent.withValues(alpha: 0.92),
                         ),
                       ),
                     ],
@@ -2605,8 +2604,8 @@ class _AcademyLessonTile extends StatelessWidget {
                     ? Icons.lock_rounded
                     : Icons.chevron_right_rounded,
                 color: premiumVisual
-                    ? accent.withOpacity(0.75)
-                    : onSurface.withOpacity(locked ? 0.18 : 0.34),
+                    ? accent.withValues(alpha: 0.75)
+                    : onSurface.withValues(alpha: locked ? 0.18 : 0.34),
                 size: premiumVisual ? 18 : 24,
               ),
             ],
@@ -2639,7 +2638,7 @@ class _LessonPlaceholderScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.close_rounded,
-              color: onSurface.withOpacity(0.7), size: 22),
+              color: onSurface.withValues(alpha: 0.7), size: 22),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -2657,10 +2656,10 @@ class _LessonPlaceholderScreen extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: palette.card,
                     border:
-                        Border.all(color: accent.withOpacity(0.85), width: 1.4),
+                        Border.all(color: accent.withValues(alpha: 0.85), width: 1.4),
                     boxShadow: [
                       BoxShadow(
-                        color: accent.withOpacity(0.35),
+                        color: accent.withValues(alpha: 0.35),
                         blurRadius: 22,
                         spreadRadius: 0.5,
                       ),
@@ -2688,7 +2687,7 @@ class _LessonPlaceholderScreen extends StatelessWidget {
                   ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.45),
+                    color: onSurface.withValues(alpha: 0.45),
                     fontSize: 13,
                     letterSpacing: 0.6,
                   ),

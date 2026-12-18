@@ -1,6 +1,11 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:math';
+import 'dart:async';
+import 'package:mnemonika/app_creator.dart';
+import 'package:mnemonika/facts/facts_repository.dart';
+import 'package:mnemonika/app/app.dart';
 
-String _difficultyLabel(FactDifficulty value) {
+String difficultyLabel(FactDifficulty value) {
   switch (value) {
     case FactDifficulty.easy:
       return 'Easy';
@@ -13,7 +18,7 @@ String _difficultyLabel(FactDifficulty value) {
   }
 }
 
-String _categoryLabel(FactCategory value) {
+String categoryLabel(FactCategory value) {
   switch (value) {
     case FactCategory.science:
       return 'Science';
@@ -138,20 +143,20 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
         backgroundColor: Colors.transparent,
         title: Text(
           _t(const {
-            AppLanguage.ru: 'РЕДАКТОР ФАКТОВ',
-            AppLanguage.en: 'FACTS EDITOR',
-            AppLanguage.de: 'FAKTEN-EDITOR',
+            AppLanguage.ru: 'Редактор фактов',
+            AppLanguage.en: 'Facts editor',
+            AppLanguage.de: 'Fakten-Editor',
           }),
           style: TextStyle(
             color: onSurface,
             fontSize: 13,
-            letterSpacing: 2.2,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w800,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh_rounded, color: onSurface.withOpacity(0.7)),
+            icon: Icon(Icons.refresh_rounded, color: onSurface.withValues(alpha: 0.7)),
             onPressed: _reload,
           ),
         ],
@@ -191,7 +196,7 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                       AppLanguage.en: 'Loading facts...',
                       AppLanguage.de: 'Fakten werden geladen...',
                     }),
-                    style: TextStyle(color: onSurface.withOpacity(0.65)),
+                    style: TextStyle(color: onSurface.withValues(alpha: 0.65)),
                   ),
                 ],
               ),
@@ -204,7 +209,7 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline_rounded, color: onSurface.withOpacity(0.65), size: 36),
+                    Icon(Icons.error_outline_rounded, color: onSurface.withValues(alpha: 0.65), size: 36),
                     const SizedBox(height: 12),
                     Text(
                       _t(const {
@@ -213,13 +218,13 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                         AppLanguage.de: 'Fakten konnten nicht geladen werden.',
                       }),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: onSurface.withOpacity(0.85), fontSize: 14),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.85), fontSize: 14),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '${snap.error}',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 11),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 11),
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
@@ -243,7 +248,7 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.fact_check_outlined, color: onSurface.withOpacity(0.45), size: 36),
+                    Icon(Icons.fact_check_outlined, color: onSurface.withValues(alpha: 0.45), size: 36),
                     const SizedBox(height: 12),
                     Text(
                       _t(const {
@@ -252,7 +257,7 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                         AppLanguage.de: 'Noch keine Fakten. „Neuer Fakt“ tippen.',
                       }),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: onSurface.withOpacity(0.7)),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.7)),
                     ),
                   ],
                 ),
@@ -283,8 +288,8 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: accent.withOpacity(0.14),
-                            border: Border.all(color: accent.withOpacity(0.35)),
+                            color: accent.withValues(alpha: 0.14),
+                            border: Border.all(color: accent.withValues(alpha: 0.35)),
                           ),
                           child: Text(
                             '${item.sortOrder}',
@@ -314,19 +319,19 @@ class _FactsEditorScreenState extends State<FactsEditorScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${_difficultyLabel(item.difficulty)} · ${_categoryLabel(item.category)} · $questionCount ${_t(const {
+                                '${difficultyLabel(item.difficulty)} · ${categoryLabel(item.category)} · $questionCount ${_t(const {
                                   AppLanguage.ru: 'вопрос(ов)',
                                   AppLanguage.en: 'question(s)',
                                   AppLanguage.de: 'Frage(n)',
                                 })}',
-                                style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 11),
+                                style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 11),
                               ),
                             ],
                           ),
                         ),
                         IconButton(
                           icon: Icon(Icons.delete_outline,
-                              color: onSurface.withOpacity(0.55)),
+                              color: onSurface.withValues(alpha: 0.55)),
                           onPressed: () => _confirmDelete(item),
                         ),
                       ],
@@ -521,9 +526,9 @@ class _FactEditorPageState extends State<_FactEditorPage> {
                   )
                 : Text(
                     _t(const {
-                      AppLanguage.ru: 'СОХРАНИТЬ',
-                      AppLanguage.en: 'SAVE',
-                      AppLanguage.de: 'SPEICHERN',
+                      AppLanguage.ru: 'Сохранить',
+                      AppLanguage.en: 'Save',
+                      AppLanguage.de: 'Speichern',
                     }),
                     style: TextStyle(
                       color: accent,
@@ -544,9 +549,9 @@ class _FactEditorPageState extends State<_FactEditorPage> {
           _buildMetadataPickers(palette, onSurface, accent),
           const SizedBox(height: 16),
           _sectionTitle(_t(const {
-            AppLanguage.ru: 'ФАКТ',
-            AppLanguage.en: 'FACT',
-            AppLanguage.de: 'FAKT',
+            AppLanguage.ru: 'Факт',
+            AppLanguage.en: 'Fact',
+            AppLanguage.de: 'Fakt',
           }), onSurface),
           const SizedBox(height: 6),
           _buildFactField(palette, onSurface, accent),
@@ -556,9 +561,9 @@ class _FactEditorPageState extends State<_FactEditorPage> {
               Expanded(
                 child: _sectionTitle(
                   _t(const {
-                    AppLanguage.ru: 'ВОПРОСЫ',
-                    AppLanguage.en: 'QUESTIONS',
-                    AppLanguage.de: 'FRAGEN',
+                    AppLanguage.ru: 'Вопросы',
+                    AppLanguage.en: 'Questions',
+                    AppLanguage.de: 'Fragen',
                   }),
                   onSurface,
                 ),
@@ -591,10 +596,10 @@ class _FactEditorPageState extends State<_FactEditorPage> {
     return Text(
       label,
       style: TextStyle(
-        color: onSurface.withOpacity(0.5),
+        color: onSurface.withValues(alpha: 0.5),
         fontSize: 11,
         fontWeight: FontWeight.w800,
-        letterSpacing: 2.2,
+        letterSpacing: 0.3,
       ),
     );
   }
@@ -604,7 +609,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.4)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.4)),
       ),
       padding: const EdgeInsets.all(4),
       child: Row(
@@ -620,7 +625,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     color: _activeLang == lang
-                        ? accent.withOpacity(0.18)
+                        ? accent.withValues(alpha: 0.18)
                         : Colors.transparent,
                   ),
                   child: Center(
@@ -629,7 +634,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
                       style: TextStyle(
                         color: _activeLang == lang
                             ? accent
-                            : onSurface.withOpacity(0.55),
+                            : onSurface.withValues(alpha: 0.55),
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                       ),
@@ -652,7 +657,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
             AppLanguage.en: 'Order',
             AppLanguage.de: 'Reihenfolge',
           }),
-          style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 12),
         ),
         const Spacer(),
         IconButton(
@@ -685,7 +690,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
               AppLanguage.en: 'Level',
               AppLanguage.de: 'Level',
             }),
-            value: _difficultyLabel(_difficulty),
+            value: difficultyLabel(_difficulty),
             onSurface: onSurface,
             accent: accent,
             onTap: () => _pickDifficulty(onSurface, accent),
@@ -699,7 +704,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
               AppLanguage.en: 'Category',
               AppLanguage.de: 'Kategorie',
             }),
-            value: _categoryLabel(_category),
+            value: categoryLabel(_category),
             onSurface: onSurface,
             accent: accent,
             onTap: () => _pickCategory(onSurface, accent),
@@ -723,7 +728,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
         decoration: BoxDecoration(
           color: appPalette.value.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: appPalette.value.border.withOpacity(0.4)),
+          border: Border.all(color: appPalette.value.border.withValues(alpha: 0.4)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -731,10 +736,10 @@ class _FactEditorPageState extends State<_FactEditorPage> {
             Text(
               label.toUpperCase(),
               style: TextStyle(
-                color: onSurface.withOpacity(0.45),
+                color: onSurface.withValues(alpha: 0.45),
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 1.4,
+                letterSpacing: 0.3,
               ),
             ),
             const SizedBox(height: 6),
@@ -763,7 +768,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
         children: [
           for (final value in FactDifficulty.values)
             ListTile(
-              title: Text(_difficultyLabel(value), style: TextStyle(color: onSurface)),
+              title: Text(difficultyLabel(value), style: TextStyle(color: onSurface)),
               trailing: value == _difficulty ? Icon(Icons.check_rounded, color: accent) : null,
               onTap: () => Navigator.pop(ctx, value),
             ),
@@ -786,7 +791,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
         children: [
           for (final value in FactCategory.values)
             ListTile(
-              title: Text(_categoryLabel(value), style: TextStyle(color: onSurface)),
+              title: Text(categoryLabel(value), style: TextStyle(color: onSurface)),
               trailing: value == _category ? Icon(Icons.check_rounded, color: accent) : null,
               onTap: () => Navigator.pop(ctx, value),
             ),
@@ -807,10 +812,10 @@ class _FactEditorPageState extends State<_FactEditorPage> {
             Text(
               title.toUpperCase(),
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 2,
+                letterSpacing: 0.3,
               ),
             ),
             const SizedBox(height: 8),
@@ -835,14 +840,14 @@ class _FactEditorPageState extends State<_FactEditorPage> {
           AppLanguage.en: 'The fact text (correct answer)',
           AppLanguage.de: 'Faktentext (richtige Antwort)',
         }),
-        hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+        hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.border.withOpacity(0.4)),
+          borderSide: BorderSide(color: palette.border.withValues(alpha: 0.4)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: palette.border.withOpacity(0.4)),
+          borderSide: BorderSide(color: palette.border.withValues(alpha: 0.4)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -859,7 +864,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border.withOpacity(0.4)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -872,7 +877,7 @@ class _FactEditorPageState extends State<_FactEditorPage> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withOpacity(0.14),
+                  color: accent.withValues(alpha: 0.14),
                 ),
                 child: Text(
                   '${index + 1}',
@@ -887,12 +892,12 @@ class _FactEditorPageState extends State<_FactEditorPage> {
                     AppLanguage.en: 'Question',
                     AppLanguage.de: 'Frage',
                   }),
-                  style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 12),
                 ),
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline, size: 20),
-                color: onSurface.withOpacity(0.6),
+                color: onSurface.withValues(alpha: 0.6),
                 onPressed: () => _removeQuestion(index),
               ),
             ],
@@ -909,11 +914,11 @@ class _FactEditorPageState extends State<_FactEditorPage> {
                 AppLanguage.en: 'Question text',
                 AppLanguage.de: 'Fragentext',
               }),
-              hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+              hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
               isDense: true,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: palette.border.withOpacity(0.4)),
+                borderSide: BorderSide(color: palette.border.withValues(alpha: 0.4)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),

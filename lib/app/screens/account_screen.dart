@@ -1,4 +1,13 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:async';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/profile/advanced_profile_screen.dart';
+import 'package:mnemonika/app_creator.dart';
+import 'package:mnemonika/widgets/creator_badge.dart';
+import 'package:mnemonika/app/app.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -37,12 +46,12 @@ class _AccountScreenState extends State<AccountScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.6), size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.6), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           AppTexts.get('account'),
-          style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3),
+          style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.3),
         ),
         centerTitle: true,
       ),
@@ -105,7 +114,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: palette.border.withOpacity(0.35)),
+                      border: Border.all(color: palette.border.withValues(alpha: 0.35)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,14 +123,14 @@ class _AccountScreenState extends State<AccountScreen> {
                           children: [
                             CircleAvatar(
                               radius: 34,
-                              backgroundColor: appAccentColor.value.withOpacity(0.18),
+                              backgroundColor: appAccentColor.value.withValues(alpha: 0.18),
                               backgroundImage: photoBytes != null
                                   ? MemoryImage(photoBytes)
                                   : (photoUrl != null && photoUrl.isNotEmpty
                                       ? NetworkImage(photoUrl) as ImageProvider<Object>
                                       : null),
                               child: (photoBytes == null && (photoUrl == null || photoUrl.isEmpty))
-                                  ? Icon(Icons.person_rounded, size: 34, color: onSurface.withOpacity(0.8))
+                                  ? Icon(Icons.person_rounded, size: 34, color: onSurface.withValues(alpha: 0.8))
                                   : null,
                             ),
                             const SizedBox(width: 14),
@@ -146,7 +155,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                         : 'Не подключено',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+                                    style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -170,7 +179,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         const SizedBox(height: 16),
                         Text(
                           AppTexts.get('account_name_label'),
-                          style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 10),
                         TextField(
@@ -178,16 +187,16 @@ class _AccountScreenState extends State<AccountScreen> {
                           style: TextStyle(color: onSurface),
                           decoration: InputDecoration(
                             hintText: AppTexts.get('account_name_hint'),
-                            hintStyle: TextStyle(color: onSurface.withOpacity(0.35)),
+                            hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.35)),
                             filled: true,
                             fillColor: palette.background,
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(color: palette.border.withOpacity(0.45)),
+                              borderSide: BorderSide(color: palette.border.withValues(alpha: 0.45)),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(color: appAccentColor.value.withOpacity(0.5)),
+                              borderSide: BorderSide(color: appAccentColor.value.withValues(alpha: 0.5)),
                             ),
                           ),
                         ),
@@ -216,7 +225,7 @@ class _AccountScreenState extends State<AccountScreen> {
                         const SizedBox(height: 16),
                         Text(
                           AppTexts.get('account_about_label'),
-                          style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 10),
                         TextField(
@@ -226,16 +235,16 @@ class _AccountScreenState extends State<AccountScreen> {
                           style: TextStyle(color: onSurface),
                           decoration: InputDecoration(
                             hintText: AppTexts.get('account_about_hint'),
-                            hintStyle: TextStyle(color: onSurface.withOpacity(0.35)),
+                            hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.35)),
                             filled: true,
                             fillColor: palette.background,
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(color: palette.border.withOpacity(0.45)),
+                              borderSide: BorderSide(color: palette.border.withValues(alpha: 0.45)),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(color: appAccentColor.value.withOpacity(0.5)),
+                              borderSide: BorderSide(color: appAccentColor.value.withValues(alpha: 0.5)),
                             ),
                           ),
                         ),
@@ -264,9 +273,9 @@ class _AccountScreenState extends State<AccountScreen> {
                           ),
                           subtitle: Text(
                             AppTexts.get('account_share_results_desc'),
-                            style: TextStyle(color: onSurface.withOpacity(0.5), fontSize: 11),
+                            style: TextStyle(color: onSurface.withValues(alpha: 0.5), fontSize: 11),
                           ),
-                          activeColor: appAccentColor.value,
+                          activeThumbColor: appAccentColor.value,
                           contentPadding: EdgeInsets.zero,
                         ),
                       ],
@@ -278,7 +287,7 @@ class _AccountScreenState extends State<AccountScreen> {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: palette.border.withOpacity(0.35)),
+                      border: Border.all(color: palette.border.withValues(alpha: 0.35)),
                     ),
                     child: _smallActionButton(
                       context,
@@ -308,16 +317,16 @@ class _AccountScreenState extends State<AccountScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: onTap == null ? appPalette.value.border.withOpacity(0.35) : appAccentColor.value.withOpacity(0.15),
+          color: onTap == null ? appPalette.value.border.withValues(alpha: 0.35) : appAccentColor.value.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: onTap == null ? appPalette.value.border.withOpacity(0.5) : appAccentColor.value.withOpacity(0.4),
+            color: onTap == null ? appPalette.value.border.withValues(alpha: 0.5) : appAccentColor.value.withValues(alpha: 0.4),
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: onTap == null ? onSurface.withOpacity(0.5) : onSurface,
+            color: onTap == null ? onSurface.withValues(alpha: 0.5) : onSurface,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
@@ -353,7 +362,7 @@ class _AccountScreenState extends State<AccountScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withOpacity(0.35)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,8 +374,8 @@ class _AccountScreenState extends State<AccountScreen> {
                 height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withOpacity(0.14),
-                  border: Border.all(color: accent.withOpacity(0.35)),
+                  color: accent.withValues(alpha: 0.14),
+                  border: Border.all(color: accent.withValues(alpha: 0.35)),
                 ),
                 child: Icon(
                   signedIn ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
@@ -394,7 +403,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.55),
+                        color: onSurface.withValues(alpha: 0.55),
                         fontSize: 11.5,
                       ),
                     ),
@@ -439,7 +448,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           await runCloudAuthAction(
                             context,
                             () => CloudSyncService.instance.resendEmailVerification(
-                              lang: _authLangCode(),
+                              lang: authLangCode(),
                             ),
                           );
                         },

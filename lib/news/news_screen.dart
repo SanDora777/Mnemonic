@@ -7,7 +7,7 @@ import '../app/core/ui_feedback.dart';
 import '../app_creator.dart';
 import '../cloud/cloud_sync_service.dart';
 import '../duels/duel_auth_sheet.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show appPalette, appAccentColor, appLanguage, AppLanguage, AppPalette, initializeFirebaseSafely;
 import '../widgets/creator_badge.dart';
 import 'news_service.dart';
@@ -141,13 +141,13 @@ class _NewsScreenState extends State<NewsScreen> {
 
   Widget _buildBody(Color onSurface, Color accent, AppPalette palette) {
     if (_loading) {
-      return Center(child: CircularProgressIndicator(color: accent.withOpacity(0.7)));
+      return Center(child: CircularProgressIndicator(color: accent.withValues(alpha: 0.7)));
     }
     if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: onSurface.withOpacity(0.7))),
+          child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: onSurface.withValues(alpha: 0.7))),
         ),
       );
     }
@@ -159,7 +159,7 @@ class _NewsScreenState extends State<NewsScreen> {
             AppLanguage.en: 'No news yet',
             AppLanguage.de: 'Noch keine Neuigkeiten',
           }),
-          style: TextStyle(color: onSurface.withOpacity(0.42), fontSize: 13),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.42), fontSize: 13),
         ),
       );
     }
@@ -210,17 +210,17 @@ class _NewsScreenState extends State<NewsScreen> {
         backgroundColor: palette.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.7), size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.7), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           _t(const {
-            AppLanguage.ru: 'НОВОСТИ',
-            AppLanguage.en: 'NEWS',
-            AppLanguage.de: 'NEUIGKEITEN',
+            AppLanguage.ru: 'Новости',
+            AppLanguage.en: 'News',
+            AppLanguage.de: 'Neuigkeiten',
           }),
           style: TextStyle(
-            color: onSurface.withOpacity(0.92),
+            color: onSurface.withValues(alpha: 0.92),
             fontSize: 16,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.4,
@@ -271,7 +271,7 @@ class _NewsPostCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withOpacity(0.28)),
+        border: Border.all(color: accent.withValues(alpha: 0.28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,7 +283,7 @@ class _NewsPostCard extends StatelessWidget {
                 child: Text(
                   post.title,
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.92),
+                    color: onSurface.withValues(alpha: 0.92),
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -293,7 +293,7 @@ class _NewsPostCard extends StatelessWidget {
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  icon: Icon(Icons.delete_outline_rounded, size: 20, color: onSurface.withOpacity(0.4)),
+                  icon: Icon(Icons.delete_outline_rounded, size: 20, color: onSurface.withValues(alpha: 0.4)),
                   onPressed: onDelete,
                 ),
             ],
@@ -303,13 +303,13 @@ class _NewsPostCard extends StatelessWidget {
             children: [
               Text(
                 _formatDate(post.publishedAtMs),
-                style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11),
               ),
               if (post.authorName.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Text(
                   post.authorName,
-                  style: TextStyle(color: accent.withOpacity(0.7), fontSize: 11),
+                  style: TextStyle(color: accent.withValues(alpha: 0.7), fontSize: 11),
                 ),
               ],
               if (post.authorUid.isNotEmpty &&
@@ -337,7 +337,7 @@ class _NewsPostCard extends StatelessWidget {
             Text(
               post.body,
               style: TextStyle(
-                color: onSurface.withOpacity(0.78),
+                color: onSurface.withValues(alpha: 0.78),
                 fontSize: 13,
                 height: 1.45,
               ),
@@ -451,7 +451,7 @@ class _NewsComposeSheetState extends State<_NewsComposeSheet> {
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: accent.withOpacity(0.35)),
+          border: Border.all(color: accent.withValues(alpha: 0.35)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -465,7 +465,7 @@ class _NewsComposeSheetState extends State<_NewsComposeSheet> {
                   AppLanguage.de: 'Neuer Beitrag',
                 }),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.9),
+                  color: onSurface.withValues(alpha: 0.9),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),

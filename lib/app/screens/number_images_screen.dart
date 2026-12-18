@@ -1,4 +1,9 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:mnemonika/number_codes/number_pair_screens.dart'
+    show NumberPairCodesScreen, NumberTripleCodesScreen;
+import 'package:mnemonika/card_codes/card_codes_screens.dart' show CardCodesScreen;
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class NumberImagesScreen extends StatelessWidget {
   const NumberImagesScreen({super.key});
@@ -13,8 +18,8 @@ class NumberImagesScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.6), size: 20), onPressed: () => Navigator.pop(context)),
-        title: Text(AppTexts.get('number_images_labels_title'), style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3)),
+        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.6), size: 20), onPressed: () => Navigator.pop(context)),
+        title: Text(AppTexts.get('number_images_labels_title'), style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.3)),
         centerTitle: true,
       ),
       body: Padding(
@@ -57,7 +62,7 @@ class NumberImagesScreen extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 24),
-        decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: palette.border.withOpacity(0.3))),
+        decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: palette.border.withValues(alpha: 0.3))),
         child: Center(child: Text(label, style: TextStyle(color: onSurface, fontSize: 20, fontWeight: FontWeight.w200, letterSpacing: 4))),
       ),
     );
@@ -118,8 +123,8 @@ class NumberImagesListScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.6), size: 20), onPressed: () => Navigator.pop(context)),
-        title: const Text("0 - 9", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3)),
+        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.6), size: 20), onPressed: () => Navigator.pop(context)),
+        title: const Text("0 - 9", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.3)),
         centerTitle: true,
       ),
       body: ListView.separated(
@@ -129,7 +134,7 @@ class NumberImagesListScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: palette.border.withOpacity(0.2))),
+            decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: palette.border.withValues(alpha: 0.2))),
             child: Row(
               children: [
                 Text("$index", style: TextStyle(color: appAccentColor.value, fontSize: 24, fontWeight: FontWeight.bold)),

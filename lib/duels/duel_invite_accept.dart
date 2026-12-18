@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../chat/global_chat_service.dart';
 import '../cloud/cloud_sync_service.dart';
-import '../recovered_app.dart' show AppLanguage, appLanguage, initializeFirebaseSafely;
+import 'package:mnemonika/app/app.dart' show AppLanguage, appLanguage, initializeFirebaseSafely;
 import 'duel_auth_sheet.dart';
 import 'duel_screens.dart';
 import 'duel_service.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show appPalette, appAccentColor, appLanguage, AppLanguage;
+import 'package:mnemonika/app/app.dart' show appPalette, appAccentColor, appLanguage, AppLanguage;
 import '../chat/global_chat_screen.dart';
 import 'news_screen.dart';
 import 'news_service.dart';
@@ -55,21 +55,21 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: selected ? accent.withOpacity(0.18) : Colors.transparent,
+                color: selected ? accent.withValues(alpha: 0.18) : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: selected ? accent.withOpacity(0.55) : onSurface.withOpacity(0.12),
+                  color: selected ? accent.withValues(alpha: 0.55) : onSurface.withValues(alpha: 0.12),
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 17, color: selected ? accent : onSurface.withOpacity(0.55)),
+                  Icon(icon, size: 17, color: selected ? accent : onSurface.withValues(alpha: 0.55)),
                   const SizedBox(width: 6),
                   Text(
                     label,
                     style: TextStyle(
-                      color: selected ? accent : onSurface.withOpacity(0.62),
+                      color: selected ? accent : onSurface.withValues(alpha: 0.62),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
@@ -110,17 +110,17 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> {
         backgroundColor: palette.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.7), size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.7), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           _t(const {
-            AppLanguage.ru: 'СООБЩЕСТВО',
-            AppLanguage.en: 'COMMUNITY',
-            AppLanguage.de: 'COMMUNITY',
+            AppLanguage.ru: 'Сообщество',
+            AppLanguage.en: 'Community',
+            AppLanguage.de: 'Community',
           }),
           style: TextStyle(
-            color: onSurface.withOpacity(0.92),
+            color: onSurface.withValues(alpha: 0.92),
             fontSize: 16,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.4,
@@ -138,8 +138,8 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> {
                     _tabChip(
                       label: _t(const {
                         AppLanguage.ru: 'ЧАТ',
-                        AppLanguage.en: 'CHAT',
-                        AppLanguage.de: 'CHAT',
+                        AppLanguage.en: 'Chat',
+                        AppLanguage.de: 'Chat',
                       }),
                       icon: Icons.forum_rounded,
                       tab: CommunityTab.chat,
@@ -150,9 +150,9 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> {
                     const SizedBox(width: 10),
                     _tabChip(
                       label: _t(const {
-                        AppLanguage.ru: 'НОВОСТИ',
-                        AppLanguage.en: 'NEWS',
-                        AppLanguage.de: 'NEWS',
+                        AppLanguage.ru: 'Новости',
+                        AppLanguage.en: 'News',
+                        AppLanguage.de: 'News',
                       }),
                       icon: Icons.newspaper_rounded,
                       tab: CommunityTab.news,
@@ -170,7 +170,7 @@ class _CommunityHubScreenState extends State<CommunityHubScreen> {
       body: IndexedStack(
         index: _tab == CommunityTab.chat ? 0 : 1,
         children: [
-          GlobalChatScreen(embedded: true),
+          const GlobalChatScreen(embedded: true),
           NewsScreen(
             embedded: true,
             onOpened: () => NewsService.instance.markAllRead(),

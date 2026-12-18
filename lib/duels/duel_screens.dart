@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
 import '../cloud/cloud_sync_service.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         appPalette,
         appAccentColor,
@@ -48,7 +48,7 @@ void _showSnack(BuildContext context, String message) {
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: appPalette.value.border.withOpacity(0.5)),
+        side: BorderSide(color: appPalette.value.border.withValues(alpha: 0.5)),
       ),
     ),
   );
@@ -249,15 +249,15 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                 const SizedBox(height: 22),
                 Text(
                   _t(const {
-                    AppLanguage.ru: 'У ТЕБЯ ЕСТЬ КОД?',
-                    AppLanguage.en: 'HAVE A CODE?',
-                    AppLanguage.de: 'EINEN CODE?',
+                    AppLanguage.ru: 'У тебя есть код?',
+                    AppLanguage.en: 'Have a code?',
+                    AppLanguage.de: 'Einen Code?',
                   }),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.45),
+                    color: onSurface.withValues(alpha: 0.45),
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
+                    letterSpacing: 0.3,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -296,11 +296,11 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                accent.withOpacity(0.10 + 0.04 * t),
-                accent.withOpacity(0.02),
+                accent.withValues(alpha: 0.10 + 0.04 * t),
+                accent.withValues(alpha: 0.02),
               ],
             ),
-            border: Border.all(color: accent.withOpacity(0.25 + 0.10 * t)),
+            border: Border.all(color: accent.withValues(alpha: 0.25 + 0.10 * t)),
           ),
           child: Row(
             children: [
@@ -309,8 +309,8 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                 height: 54,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withOpacity(0.16),
-                  border: Border.all(color: accent.withOpacity(0.45)),
+                  color: accent.withValues(alpha: 0.16),
+                  border: Border.all(color: accent.withValues(alpha: 0.45)),
                 ),
                 child: Icon(Icons.flash_on_rounded, color: accent, size: 26),
               ),
@@ -326,7 +326,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                         AppLanguage.de: '1-gegen-1 Duell',
                       }),
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.95),
+                        color: onSurface.withValues(alpha: 0.95),
                         fontSize: 20,
                         fontWeight: FontWeight.w500,
                       ),
@@ -357,9 +357,9 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
           padding: const EdgeInsets.symmetric(vertical: 20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(colors: [accent.withOpacity(0.96), accent]),
+            gradient: LinearGradient(colors: [accent.withValues(alpha: 0.96), accent]),
             boxShadow: [
-              BoxShadow(color: accent.withOpacity(0.32), blurRadius: 20, spreadRadius: 1),
+              BoxShadow(color: accent.withValues(alpha: 0.32), blurRadius: 20, spreadRadius: 1),
             ],
           ),
           child: Row(
@@ -371,7 +371,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.black.withOpacity(0.65),
+                  color: Colors.black.withValues(alpha: 0.65),
                 ),
                 child: Icon(icon, color: Colors.white, size: 18),
               ),
@@ -379,7 +379,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
               Text(
                 label.toUpperCase(),
                 style: TextStyle(
-                  color: Colors.black.withOpacity(0.85),
+                  color: Colors.black.withValues(alpha: 0.85),
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                   letterSpacing: 1.2,
@@ -409,7 +409,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             color: surface,
-            border: Border.all(color: accent.withOpacity(0.45)),
+            border: Border.all(color: accent.withValues(alpha: 0.45)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -422,7 +422,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                   color: accent,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.3,
                 ),
               ),
             ],
@@ -437,7 +437,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.border.withOpacity(0.5)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
       ),
       child: TextField(
         controller: _codeController,
@@ -447,7 +447,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
         enableSuggestions: false,
         maxLength: 8,
         style: TextStyle(
-          color: onSurface.withOpacity(0.95),
+          color: onSurface.withValues(alpha: 0.95),
           fontSize: 22,
           fontWeight: FontWeight.w600,
           letterSpacing: 8,
@@ -458,7 +458,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
           contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
           hintText: 'XXXXXX',
           hintStyle: TextStyle(
-            color: onSurface.withOpacity(0.25),
+            color: onSurface.withValues(alpha: 0.25),
             fontSize: 22,
             fontWeight: FontWeight.w600,
             letterSpacing: 8,
@@ -478,7 +478,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
   Widget _buildDivider(Color onSurface) {
     return Row(
       children: [
-        Expanded(child: Divider(color: onSurface.withOpacity(0.10), height: 1)),
+        Expanded(child: Divider(color: onSurface.withValues(alpha: 0.10), height: 1)),
         const SizedBox(width: 14),
         Text(
           _t(const {
@@ -487,13 +487,13 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
             AppLanguage.de: 'oder',
           }),
           style: TextStyle(
-            color: onSurface.withOpacity(0.4),
+            color: onSurface.withValues(alpha: 0.4),
             fontSize: 12,
-            letterSpacing: 1.4,
+            letterSpacing: 0.3,
           ),
         ),
         const SizedBox(width: 14),
-        Expanded(child: Divider(color: onSurface.withOpacity(0.10), height: 1)),
+        Expanded(child: Divider(color: onSurface.withValues(alpha: 0.10), height: 1)),
       ],
     );
   }
@@ -521,22 +521,22 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withOpacity(0.4)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             _t(const {
-              AppLanguage.ru: 'КАК ИГРАТЬ',
-              AppLanguage.en: 'HOW TO PLAY',
-              AppLanguage.de: 'SO GEHT\'S',
+              AppLanguage.ru: 'Как играть',
+              AppLanguage.en: 'How to play',
+              AppLanguage.de: 'So Geht\'S',
             }),
             style: TextStyle(
-              color: onSurface.withOpacity(0.45),
+              color: onSurface.withValues(alpha: 0.45),
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              letterSpacing: 2,
+              letterSpacing: 0.3,
             ),
           ),
           const SizedBox(height: 12),
@@ -551,8 +551,8 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                   margin: const EdgeInsets.only(top: 1),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: accent.withOpacity(0.12),
-                    border: Border.all(color: accent.withOpacity(0.45)),
+                    color: accent.withValues(alpha: 0.12),
+                    border: Border.all(color: accent.withValues(alpha: 0.45)),
                   ),
                   child: Text(
                     '${i + 1}',
@@ -568,7 +568,7 @@ class _DuelLobbyScreenState extends State<DuelLobbyScreen> with SingleTickerProv
                   child: Text(
                     items[i],
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.78),
+                      color: onSurface.withValues(alpha: 0.78),
                       fontSize: 13,
                       fontWeight: FontWeight.w300,
                       height: 1.4,
@@ -803,7 +803,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
             AppLanguage.en: 'Leave room?',
             AppLanguage.de: 'Raum verlassen?',
           }),
-          style: TextStyle(color: onSurface.withOpacity(0.92), fontWeight: FontWeight.w600),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.92), fontWeight: FontWeight.w600),
         ),
         content: Text(
           _t(const {
@@ -811,7 +811,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
             AppLanguage.en: 'Your opponent stays in the room. You can rejoin with the code.',
             AppLanguage.de: 'Der Gegner bleibt im Raum. Du kannst mit dem Code wieder beitreten.',
           }),
-          style: TextStyle(color: onSurface.withOpacity(0.65), fontSize: 13),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.65), fontSize: 13),
         ),
         actions: [
           TextButton(
@@ -822,7 +822,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                 AppLanguage.en: 'Stay',
                 AppLanguage.de: 'Bleiben',
               }),
-              style: TextStyle(color: onSurface.withOpacity(0.55)),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.55)),
             ),
           ),
           TextButton(
@@ -987,9 +987,9 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: accent.withOpacity(0.08),
+        color: accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withOpacity(0.35)),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1010,7 +1010,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
           const SizedBox(height: 6),
           Text(
             _suggestionSummary(s),
-            style: TextStyle(color: onSurface.withOpacity(0.72), fontSize: 11.5),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.72), fontSize: 11.5),
           ),
           const SizedBox(height: 10),
           Row(
@@ -1023,7 +1023,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: palette.surface,
-                      border: Border.all(color: palette.border.withOpacity(0.45)),
+                      border: Border.all(color: palette.border.withValues(alpha: 0.45)),
                     ),
                     child: Center(
                       child: Text(
@@ -1032,7 +1032,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                           AppLanguage.en: 'Decline',
                           AppLanguage.de: 'Ablehnen',
                         }),
-                        style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
@@ -1046,7 +1046,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      gradient: LinearGradient(colors: [accent.withOpacity(0.9), accent]),
+                      gradient: LinearGradient(colors: [accent.withValues(alpha: 0.9), accent]),
                     ),
                     child: Center(
                       child: Text(
@@ -1056,7 +1056,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                           AppLanguage.de: 'Annehmen',
                         }),
                         style: TextStyle(
-                          color: Colors.black.withOpacity(0.85),
+                          color: Colors.black.withValues(alpha: 0.85),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1125,14 +1125,14 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border.withOpacity(0.4)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
           SizedBox(
             width: 16,
             height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: accent.withOpacity(0.7)),
+            child: CircularProgressIndicator(strokeWidth: 2, color: accent.withValues(alpha: 0.7)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1142,7 +1142,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                 AppLanguage.en: 'Waiting for host approval…',
                 AppLanguage.de: 'Warte auf Host-Bestätigung…',
               }),
-              style: TextStyle(color: onSurface.withOpacity(0.65), fontSize: 11.5),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.65), fontSize: 11.5),
             ),
           ),
         ],
@@ -1165,7 +1165,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: palette.surface,
-          border: Border.all(color: palette.border.withOpacity(0.45)),
+          border: Border.all(color: palette.border.withValues(alpha: 0.45)),
         ),
         child: Center(
           child: Text(
@@ -1174,7 +1174,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
               AppLanguage.en: 'Waiting for opponent…',
               AppLanguage.de: 'Warte auf Gegner…',
             }),
-            style: TextStyle(color: onSurface.withOpacity(0.6), fontSize: 12, letterSpacing: 0.6),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.6), fontSize: 12, letterSpacing: 0.6),
           ),
         ),
       );
@@ -1185,20 +1185,20 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(colors: [accent.withOpacity(0.96), accent]),
+          gradient: LinearGradient(colors: [accent.withValues(alpha: 0.96), accent]),
         ),
         child: Center(
           child: Text(
             _t(const {
-              AppLanguage.ru: '3 · 2 · 1 · СТАРТ…',
-              AppLanguage.en: '3 · 2 · 1 · START…',
-              AppLanguage.de: '3 · 2 · 1 · START…',
+              AppLanguage.ru: '3 · 2 · 1 · Старт…',
+              AppLanguage.en: '3 · 2 · 1 · Start…',
+              AppLanguage.de: '3 · 2 · 1 · Start…',
             }),
             style: TextStyle(
-              color: Colors.black.withOpacity(0.85),
+              color: Colors.black.withValues(alpha: 0.85),
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
+              letterSpacing: 0.3,
             ),
           ),
         ),
@@ -1207,14 +1207,14 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
 
     final label = iAmReady
         ? _t(const {
-            AppLanguage.ru: 'НЕ ГОТОВ',
-            AppLanguage.en: 'NOT READY',
-            AppLanguage.de: 'NICHT BEREIT',
+            AppLanguage.ru: 'Не готов',
+            AppLanguage.en: 'Not ready',
+            AppLanguage.de: 'Nicht Bereit',
           })
         : _t(const {
-            AppLanguage.ru: 'ГОТОВ',
-            AppLanguage.en: 'READY',
-            AppLanguage.de: 'BEREIT',
+            AppLanguage.ru: 'Готов',
+            AppLanguage.en: 'Ready',
+            AppLanguage.de: 'Bereit',
           });
 
     return _PressableScale(
@@ -1225,21 +1225,21 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
           borderRadius: BorderRadius.circular(20),
           gradient: iAmReady
               ? null
-              : LinearGradient(colors: [accent.withOpacity(0.96), accent]),
+              : LinearGradient(colors: [accent.withValues(alpha: 0.96), accent]),
           color: iAmReady ? palette.surface : null,
-          border: iAmReady ? Border.all(color: accent.withOpacity(0.5)) : null,
+          border: iAmReady ? Border.all(color: accent.withValues(alpha: 0.5)) : null,
           boxShadow: iAmReady
               ? null
-              : [BoxShadow(color: accent.withOpacity(0.3), blurRadius: 16)],
+              : [BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 16)],
         ),
         child: Center(
           child: Text(
             label,
             style: TextStyle(
-              color: iAmReady ? accent : Colors.black.withOpacity(0.85),
+              color: iAmReady ? accent : Colors.black.withValues(alpha: 0.85),
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
+              letterSpacing: 0.3,
             ),
           ),
         ),
@@ -1255,7 +1255,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: accent.withOpacity(0.35)),
+          border: Border.all(color: accent.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
@@ -1263,20 +1263,20 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: accent.withOpacity(0.5)),
-                color: accent.withOpacity(0.08),
+                border: Border.all(color: accent.withValues(alpha: 0.5)),
+                color: accent.withValues(alpha: 0.08),
               ),
               child: Text(
                 _t(const {
                   AppLanguage.ru: 'КОД',
-                  AppLanguage.en: 'CODE',
-                  AppLanguage.de: 'CODE',
+                  AppLanguage.en: 'Code',
+                  AppLanguage.de: 'Code',
                 }),
                 style: TextStyle(
                   color: accent,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.6,
+                  letterSpacing: 0.3,
                 ),
               ),
             ),
@@ -1292,7 +1292,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                 ),
               ),
             ),
-            Icon(Icons.copy_rounded, size: 16, color: onSurface.withOpacity(0.55)),
+            Icon(Icons.copy_rounded, size: 16, color: onSurface.withValues(alpha: 0.55)),
           ],
         ),
       ),
@@ -1315,7 +1315,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withOpacity(0.45)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
@@ -1327,8 +1327,8 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: accent.withOpacity(0.5)),
-                color: accent.withOpacity(0.08),
+                border: Border.all(color: accent.withValues(alpha: 0.5)),
+                color: accent.withValues(alpha: 0.08),
               ),
               child: Text(
                 'VS',
@@ -1336,7 +1336,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                   color: accent,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 2.4,
+                  letterSpacing: 0.3,
                 ),
               ),
             ),
@@ -1398,7 +1398,7 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: filled ? onSurface.withOpacity(0.9) : onSurface.withOpacity(0.45),
+          color: filled ? onSurface.withValues(alpha: 0.9) : onSurface.withValues(alpha: 0.45),
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
@@ -1429,10 +1429,10 @@ class _DuelWaitingScreenState extends State<DuelWaitingScreen>
                     AppLanguage.de: 'Gast',
                   })),
         style: TextStyle(
-          color: isReady ? accent.withOpacity(0.85) : accent.withOpacity(0.55),
+          color: isReady ? accent.withValues(alpha: 0.85) : accent.withValues(alpha: 0.55),
           fontSize: 9,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.4,
+          letterSpacing: 0.3,
         ),
       ),
     ];
@@ -1677,47 +1677,47 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                         borderRadius: BorderRadius.circular(20),
                         gradient: iRematchReady
                             ? null
-                            : LinearGradient(colors: [accent.withOpacity(0.96), accent]),
+                            : LinearGradient(colors: [accent.withValues(alpha: 0.96), accent]),
                         color: iRematchReady ? palette.surface : null,
                         border: iRematchReady
-                            ? Border.all(color: accent.withOpacity(0.5))
+                            ? Border.all(color: accent.withValues(alpha: 0.5))
                             : null,
                         boxShadow: iRematchReady
                             ? null
-                            : [BoxShadow(color: accent.withOpacity(0.28), blurRadius: 14)],
+                            : [BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: 14)],
                       ),
                       child: Center(
                         child: Text(
                           _rematchStarting
                               ? _t(const {
-                                  AppLanguage.ru: 'ПОДГОТОВКА…',
-                                  AppLanguage.en: 'PREPARING…',
-                                  AppLanguage.de: 'VORBEREITUNG…',
+                                  AppLanguage.ru: 'Подготовка…',
+                                  AppLanguage.en: 'Preparing…',
+                                  AppLanguage.de: 'Vorbereitung…',
                                 })
                               : allRematchReady
                                   ? _t(const {
-                                      AppLanguage.ru: 'ЗАПУСК НОВОГО РАУНДА…',
-                                      AppLanguage.en: 'STARTING NEW ROUND…',
-                                      AppLanguage.de: 'NEUE RUNDE STARTET…',
+                                      AppLanguage.ru: 'Запуск нового раунда…',
+                                      AppLanguage.en: 'Starting new round…',
+                                      AppLanguage.de: 'Neue Runde Startet…',
                                     })
                                   : iRematchReady
                                       ? _t(const {
-                                          AppLanguage.ru: 'ЖДЁМ СОПЕРНИКА',
-                                          AppLanguage.en: 'WAITING FOR OPPONENT',
-                                          AppLanguage.de: 'WARTE AUF GEGNER',
+                                          AppLanguage.ru: 'Ждём соперника',
+                                          AppLanguage.en: 'Waiting for opponent',
+                                          AppLanguage.de: 'Warte auf Gegner',
                                         })
                                       : _t(const {
-                                          AppLanguage.ru: 'НОВЫЙ РАУНД',
-                                          AppLanguage.en: 'NEW ROUND',
-                                          AppLanguage.de: 'NEUE RUNDE',
+                                          AppLanguage.ru: 'Новый раунд',
+                                          AppLanguage.en: 'New round',
+                                          AppLanguage.de: 'Neue Runde',
                                         }),
                           style: TextStyle(
                             color: iRematchReady && !allRematchReady
                                 ? accent
-                                : Colors.black.withOpacity(0.85),
+                                : Colors.black.withValues(alpha: 0.85),
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
-                            letterSpacing: 1.4,
+                            letterSpacing: 0.3,
                           ),
                         ),
                       ),
@@ -1731,21 +1731,21 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: accent.withOpacity(0.5)),
+                      border: Border.all(color: accent.withValues(alpha: 0.5)),
                       color: palette.surface,
                     ),
                     child: Center(
                       child: Text(
                         _t(const {
-                          AppLanguage.ru: 'НА ГЛАВНУЮ',
-                          AppLanguage.en: 'GO HOME',
-                          AppLanguage.de: 'STARTSEITE',
+                          AppLanguage.ru: 'На главную',
+                          AppLanguage.en: 'Go home',
+                          AppLanguage.de: 'Startseite',
                         }),
                         style: TextStyle(
                           color: accent,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
-                          letterSpacing: 1.4,
+                          letterSpacing: 0.3,
                         ),
                       ),
                     ),
@@ -1776,7 +1776,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
         AppLanguage.en: 'Waiting for opponent...',
         AppLanguage.de: 'Warte auf Gegnerergebnis...',
       });
-      color = onSurface.withOpacity(0.6);
+      color = onSurface.withValues(alpha: 0.6);
     } else if (isDraw) {
       icon = Icons.balance_rounded;
       title = _t(const {
@@ -1784,7 +1784,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
         AppLanguage.en: 'Draw',
         AppLanguage.de: 'Unentschieden',
       });
-      color = onSurface.withOpacity(0.85);
+      color = onSurface.withValues(alpha: 0.85);
     } else if (amWinner) {
       icon = Icons.emoji_events_rounded;
       title = _t(const {
@@ -1800,7 +1800,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
         AppLanguage.en: 'Defeat',
         AppLanguage.de: 'Niederlage',
       });
-      color = onSurface.withOpacity(0.78);
+      color = onSurface.withValues(alpha: 0.78);
     }
 
     return ScaleTransition(
@@ -1816,9 +1816,9 @@ class _DuelResultScreenState extends State<DuelResultScreen>
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [color.withOpacity(0.16), color.withOpacity(0.04)],
+              colors: [color.withValues(alpha: 0.16), color.withValues(alpha: 0.04)],
             ),
-            border: Border.all(color: color.withOpacity(0.4)),
+            border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Column(
             children: [
@@ -1828,8 +1828,8 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: color.withOpacity(0.16),
-                  border: Border.all(color: color.withOpacity(0.5)),
+                  color: color.withValues(alpha: 0.16),
+                  border: Border.all(color: color.withValues(alpha: 0.5)),
                 ),
                 child: Icon(icon, color: color, size: 28),
               ),
@@ -1867,7 +1867,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.5)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1888,7 +1888,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
               AppLanguage.de: 'richtig',
             })}',
             style: TextStyle(
-              color: onSurface.withOpacity(0.55),
+              color: onSurface.withValues(alpha: 0.55),
               fontSize: 13,
             ),
           ),
@@ -1941,14 +1941,13 @@ class _DuelResultScreenState extends State<DuelResultScreen>
               children: [
                 if (_myRating != null)
                   Text(
-                    _t(const {
+                    '${_t(const {
                       AppLanguage.ru: 'Рейтинг',
                       AppLanguage.en: 'Rating',
                       AppLanguage.de: 'Rating',
-                    }) +
-                        ': $_myRating',
+                    })}: $_myRating',
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.5),
+                      color: onSurface.withValues(alpha: 0.5),
                       fontSize: 11,
                       letterSpacing: 0.4,
                     ),
@@ -1958,16 +1957,16 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: (ratingDelta >= 0 ? accent : onSurface).withOpacity(0.12),
+                      color: (ratingDelta >= 0 ? accent : onSurface).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: (ratingDelta >= 0 ? accent : onSurface).withOpacity(0.35),
+                        color: (ratingDelta >= 0 ? accent : onSurface).withValues(alpha: 0.35),
                       ),
                     ),
                     child: Text(
                       ratingDelta >= 0 ? '+$ratingDelta' : '$ratingDelta',
                       style: TextStyle(
-                        color: ratingDelta >= 0 ? accent : onSurface.withOpacity(0.75),
+                        color: ratingDelta >= 0 ? accent : onSurface.withValues(alpha: 0.75),
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),
@@ -1988,7 +1987,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
         Text(
           label,
           style: TextStyle(
-            color: onSurface.withOpacity(0.42),
+            color: onSurface.withValues(alpha: 0.42),
             fontSize: 9,
             letterSpacing: 0.8,
           ),
@@ -1997,7 +1996,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
         Text(
           value,
           style: TextStyle(
-            color: onSurface.withOpacity(0.9),
+            color: onSurface.withValues(alpha: 0.9),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -2065,7 +2064,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isWinner ? accent.withOpacity(0.6) : palette.border.withOpacity(0.4),
+          color: isWinner ? accent.withValues(alpha: 0.6) : palette.border.withValues(alpha: 0.4),
         ),
       ),
       child: Column(
@@ -2098,7 +2097,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.95),
+                        color: onSurface.withValues(alpha: 0.95),
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -2107,7 +2106,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                       Text(
                         '${lobbyModeLabel(lobbySettings)} · ${task.count}',
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.45),
+                          color: onSurface.withValues(alpha: 0.45),
                           fontSize: 11,
                           letterSpacing: 0.6,
                         ),
@@ -2119,9 +2118,9 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: accent.withOpacity(0.16),
+                    color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: accent.withOpacity(0.5)),
+                    border: Border.all(color: accent.withValues(alpha: 0.5)),
                   ),
                   child: Text(
                     'WIN',
@@ -2129,7 +2128,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
                       color: accent,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
+                      letterSpacing: 0.3,
                     ),
                   ),
                 ),
@@ -2251,7 +2250,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: onSurface.withOpacity(0.04),
+        color: onSurface.withValues(alpha: 0.04),
       ),
       child: Column(
         children: [
@@ -2260,9 +2259,9 @@ class _DuelResultScreenState extends State<DuelResultScreen>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: onSurface.withOpacity(0.45),
+              color: onSurface.withValues(alpha: 0.45),
               fontSize: 9,
-              letterSpacing: 1.2,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -2270,7 +2269,7 @@ class _DuelResultScreenState extends State<DuelResultScreen>
           Text(
             value,
             style: TextStyle(
-              color: onSurface.withOpacity(0.95),
+              color: onSurface.withValues(alpha: 0.95),
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),

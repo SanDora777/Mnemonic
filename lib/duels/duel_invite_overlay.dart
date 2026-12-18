@@ -1,13 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/app_session.dart';
 import '../app/core/ui_feedback.dart';
 import '../chat/global_chat_service.dart';
 import '../cloud/cloud_sync_service.dart';
-import '../recovered_app.dart' show appAccentColor, appLanguage, appPalette, AppLanguage;
+import 'package:mnemonika/app/app.dart' show appAccentColor, appLanguage, appPalette, AppLanguage;
 import 'duel_invite_accept.dart';
 
 String _t(Map<AppLanguage, String> map) =>
@@ -82,10 +81,10 @@ class _DuelInviteGlobalOverlayState extends State<DuelInviteGlobalOverlay> {
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: accent.withOpacity(0.45)),
+          border: Border.all(color: accent.withValues(alpha: 0.45)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.22),
+              color: Colors.black.withValues(alpha: 0.22),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -102,7 +101,7 @@ class _DuelInviteGlobalOverlayState extends State<DuelInviteGlobalOverlay> {
                   AppLanguage.en: '${invite.fromName} invited you to a duel',
                   AppLanguage.de: '${invite.fromName} lädt zum Duell ein',
                 }),
-                style: TextStyle(color: onSurface.withOpacity(0.92), fontSize: 13),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.92), fontSize: 13),
               ),
             ),
             TextButton(
@@ -124,7 +123,7 @@ class _DuelInviteGlobalOverlayState extends State<DuelInviteGlobalOverlay> {
             ),
             IconButton(
               onPressed: () => GlobalChatService.instance.dismissInvite(invite.fromUid),
-              icon: Icon(Icons.close_rounded, size: 18, color: onSurface.withOpacity(0.45)),
+              icon: Icon(Icons.close_rounded, size: 18, color: onSurface.withValues(alpha: 0.45)),
             ),
           ],
         ),

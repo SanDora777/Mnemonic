@@ -1,4 +1,19 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, kReleaseMode, defaultTargetPlatform;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
+import 'package:mnemonika/premium/premium_service.dart';
+import 'package:mnemonika/progress/progress_service.dart';
+import 'package:mnemonika/progress/quest_service.dart';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/profile/profile_session_service.dart';
+import 'package:mnemonika/app/core/keyboard/web_keyboard_manager.dart';
+import 'package:mnemonika/audio/app_background_music.dart';
+import 'package:mnemonika/audio/app_ui_sounds.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,19 +44,19 @@ Future<void> main() async {
   }
   
   // Загрузка темы
-  final idx = prefs.getInt(_kPrefsPaletteIndex) ?? 0;
+  final idx = prefs.getInt(kPrefsPaletteIndex) ?? 0;
   final safeIdx = idx.clamp(0, appPalettes.length - 1);
   appPalette.value = appPalettes[safeIdx];
   appAccentColor.value = appPalettes[safeIdx].accent;
 
   // Загрузка языка
-  final langStr = prefs.getString(_kPrefsLanguage) ?? 'ru';
+  final langStr = prefs.getString(kPrefsLanguage) ?? 'ru';
   appLanguage.value = AppLanguage.values.firstWhere(
     (e) => e.name == langStr, 
     orElse: () => AppLanguage.ru,
   );
-  blackSuitAlwaysWhite.value = prefs.getBool(_kPrefsBlackSuitAlwaysWhite) ?? false;
-  final savedDirection = prefs.getString(_kPrefsNumberDisplayDirection);
+  blackSuitAlwaysWhite.value = prefs.getBool(kPrefsBlackSuitAlwaysWhite) ?? false;
+  final savedDirection = prefs.getString(kPrefsNumberDisplayDirection);
   numberDisplayDirection.value = NumberDisplayDirection.values.firstWhere(
     (e) => e.name == savedDirection,
     orElse: () => NumberDisplayDirection.topToBottom,

@@ -5,14 +5,13 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import 'package:flutter/services.dart';
 
 
 
 import '../cloud/cloud_sync_service.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart' show TrainingMode, appLanguage, AppLanguage;
+import 'package:mnemonika/app/app.dart' show TrainingMode, appLanguage, AppLanguage;
 
 import 'duel_avatar.dart';
 import 'duel_service.dart';
@@ -632,11 +631,11 @@ class DuelTrainerOverlayBar extends StatelessWidget {
 
       decoration: BoxDecoration(
 
-        color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.94),
+        color: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.94),
 
         border: Border(
 
-          bottom: BorderSide(color: onSurface.withOpacity(0.08)),
+          bottom: BorderSide(color: onSurface.withValues(alpha: 0.08)),
 
         ),
 
@@ -644,7 +643,7 @@ class DuelTrainerOverlayBar extends StatelessWidget {
 
           BoxShadow(
 
-            color: accent.withOpacity(0.06),
+            color: accent.withValues(alpha: 0.06),
 
             blurRadius: 12,
 
@@ -708,7 +707,7 @@ class DuelTrainerOverlayBar extends StatelessWidget {
 
                         fontWeight: FontWeight.w800,
 
-                        letterSpacing: 3,
+                        letterSpacing: 0.3,
 
                       ),
 
@@ -770,7 +769,7 @@ class DuelTrainerOverlayBar extends StatelessWidget {
 
               style: TextStyle(
 
-                color: accent.withOpacity(0.85),
+                color: accent.withValues(alpha: 0.85),
 
                 fontSize: 16,
 
@@ -846,7 +845,7 @@ class _OpponentStatusLine extends StatelessWidget {
 
         style: TextStyle(
 
-          color: accent.withOpacity(0.85),
+          color: accent.withValues(alpha: 0.85),
 
           fontSize: 10,
 
@@ -866,7 +865,7 @@ class _OpponentStatusLine extends StatelessWidget {
 
       style: TextStyle(
 
-        color: onSurface.withOpacity(0.5),
+        color: onSurface.withValues(alpha: 0.5),
 
         fontSize: 10,
 
@@ -1080,7 +1079,7 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 
                   accent: accent,
 
-                  border: onSurface.withOpacity(0.2),
+                  border: onSurface.withValues(alpha: 0.2),
 
                   size: 38,
 
@@ -1128,7 +1127,7 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 
           textAlign: alignEnd ? TextAlign.end : TextAlign.start,
 
-          style: TextStyle(fontSize: 10, color: onSurface.withOpacity(0.82)),
+          style: TextStyle(fontSize: 10, color: onSurface.withValues(alpha: 0.82)),
 
         ),
 
@@ -1148,13 +1147,13 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 
       decoration: BoxDecoration(
 
-        color: done ? accent.withOpacity(0.14) : onSurface.withOpacity(0.05),
+        color: done ? accent.withValues(alpha: 0.14) : onSurface.withValues(alpha: 0.05),
 
         borderRadius: BorderRadius.circular(8),
 
         border: Border.all(
 
-          color: done ? accent.withOpacity(0.35) : onSurface.withOpacity(0.1),
+          color: done ? accent.withValues(alpha: 0.35) : onSurface.withValues(alpha: 0.1),
 
         ),
 
@@ -1166,7 +1165,7 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 
         style: TextStyle(
 
-          color: done ? accent : onSurface.withOpacity(0.55),
+          color: done ? accent : onSurface.withValues(alpha: 0.55),
 
           fontSize: 8,
 
@@ -1188,7 +1187,7 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 
     if (done) {
 
-      return _t(ru: 'ГОТОВ', en: 'DONE', de: 'FERTIG');
+      return _t(ru: 'Готов', en: 'Done', de: 'Fertig');
 
     }
 
@@ -1196,15 +1195,15 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 
       case DuelPlayerPhase.memorizing:
 
-        return _t(ru: 'МЕМ', en: 'MEM', de: 'MERK');
+        return _t(ru: 'МЕМ', en: 'MEM', de: 'Merk');
 
       case DuelPlayerPhase.recalling:
 
-        return _t(ru: 'ВВОД', en: 'REC', de: 'ABR');
+        return _t(ru: 'Ввод', en: 'REC', de: 'ABR');
 
       case DuelPlayerPhase.countdown:
 
-        return _t(ru: 'СТАРТ', en: 'GO', de: 'LOS');
+        return _t(ru: 'Старт', en: 'GO', de: 'LOS');
 
       default:
 
@@ -1239,25 +1238,5 @@ class _DuelPlayerStatusChip extends StatelessWidget {
 }
 
 
-
-String _duelOverlayText({required String ru, required String en, required String de}) {
-
-  switch (appLanguage.value) {
-
-    case AppLanguage.ru:
-
-      return ru;
-
-    case AppLanguage.de:
-
-      return de;
-
-    case AppLanguage.en:
-
-      return en;
-
-  }
-
-}
 
 

@@ -1,212 +1,10 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/cloud/email_auth_policy.dart';
+import 'package:mnemonika/app/app.dart';
 
-class AnimatedBackground extends StatefulWidget {
-  const AnimatedBackground({super.key});
-
-  @override
-  State<AnimatedBackground> createState() => _AnimatedBackgroundState();
-}
-
-class _AnimatedBackgroundState extends State<AnimatedBackground>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final List<_NeuralNode> _nearLayer;
-  late final List<_NeuralNode> _farLayer;
-
-  @override
-  void initState() {
-    super.initState();
-    final random = Random(72413);
-    _nearLayer = List.generate(18, (i) => _NeuralNode.random(random, i, 1.0));
-    _farLayer = List.generate(14, (i) => _NeuralNode.random(random, i + 99, 0.65));
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 24),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return CustomPaint(
-          painter: _NeuralBackgroundPainter(
-            t: _controller.value,
-            nearLayer: _nearLayer,
-            farLayer: _farLayer,
-          ),
-          size: Size.infinite,
-        );
-      },
-    );
-  }
-}
-
-class _NeuralNode {
-  final double x;
-  final double y;
-  final double radius;
-  final double drift;
-  final double phaseX;
-  final double phaseY;
-  final double speed;
-  final Color color;
-
-  const _NeuralNode({
-    required this.x,
-    required this.y,
-    required this.radius,
-    required this.drift,
-    required this.phaseX,
-    required this.phaseY,
-    required this.speed,
-    required this.color,
-  });
-
-  factory _NeuralNode.random(Random r, int seed, double scale) {
-    final palette = [
-      const Color(0xFF52C8FF),
-      const Color(0xFF6E7BFF),
-      const Color(0xFF9A6DFF),
-    ];
-    final c = palette[(seed + r.nextInt(999)) % palette.length];
-    return _NeuralNode(
-      x: r.nextDouble(),
-      y: r.nextDouble(),
-      radius: (0.8 + r.nextDouble() * 1.8) * scale,
-      drift: (8 + r.nextDouble() * 18) * scale,
-      phaseX: r.nextDouble() * pi * 2,
-      phaseY: r.nextDouble() * pi * 2,
-      speed: 0.45 + r.nextDouble() * 0.7,
-      color: c,
-    );
-  }
-}
-
-class _NeuralBackgroundPainter extends CustomPainter {
-  final double t;
-  final List<_NeuralNode> nearLayer;
-  final List<_NeuralNode> farLayer;
-
-  _NeuralBackgroundPainter({
-    required this.t,
-    required this.nearLayer,
-    required this.farLayer,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final bg = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color(0xFF05060A),
-          Color(0xFF090B14),
-          Color(0xFF120C1E),
-          Color(0xFF080910),
-        ],
-        stops: [0.0, 0.4, 0.78, 1.0],
-      ).createShader(rect);
-    canvas.drawRect(rect, bg);
-
-    _drawLayer(
-      canvas,
-      size,
-      farLayer,
-      baseOpacity: 0.2,
-      lineThreshold: 108,
-      layerSpeed: 0.65,
-    );
-    _drawLayer(
-      canvas,
-      size,
-      nearLayer,
-      baseOpacity: 0.34,
-      lineThreshold: 132,
-      layerSpeed: 1.0,
-    );
-  }
-
-  void _drawLayer(
-    Canvas canvas,
-    Size size,
-    List<_NeuralNode> nodes, {
-    required double baseOpacity,
-    required double lineThreshold,
-    required double layerSpeed,
-  }) {
-    final points = <Offset>[];
-    final opacities = <double>[];
-
-    final wave = t * pi * 2 * layerSpeed;
-    final parallaxDx = sin(wave * 0.38) * 6 * layerSpeed;
-    final parallaxDy = cos(wave * 0.32) * 5 * layerSpeed;
-
-    for (final n in nodes) {
-      final dx = sin(wave * n.speed + n.phaseX) * n.drift + parallaxDx;
-      final dy = cos(wave * (n.speed * 0.9) + n.phaseY) * n.drift + parallaxDy;
-      final px = n.x * size.width + dx;
-      final py = n.y * size.height + dy;
-      points.add(Offset(px, py));
-      opacities.add(baseOpacity * (0.72 + 0.28 * sin(wave + n.phaseX).abs()));
-    }
-
-    for (int i = 0; i < points.length; i++) {
-      for (int j = i + 1; j < points.length; j++) {
-        final d = (points[i] - points[j]).distance;
-        if (d > lineThreshold) continue;
-        final link = (1 - d / lineThreshold) * 0.85;
-        final pulse = 0.5 + 0.5 * sin(wave * 1.15 + (i * 0.37) + (j * 0.19));
-        final alpha = link * pulse * min(opacities[i], opacities[j]) * 0.7;
-        if (alpha < 0.02) continue;
-        final linePaint = Paint()
-          ..color = const Color(0xFF7DB7FF).withOpacity(alpha)
-          ..strokeWidth = 0.7
-          ..style = PaintingStyle.stroke
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4);
-        canvas.drawLine(points[i], points[j], linePaint);
-      }
-    }
-
-    for (int i = 0; i < points.length; i++) {
-      final n = nodes[i];
-      final p = points[i];
-      final glowPaint = Paint()
-        ..color = n.color.withOpacity(opacities[i] * 0.42)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.5);
-      canvas.drawCircle(p, n.radius * 2.8, glowPaint);
-
-      final corePaint = Paint()
-        ..shader = ui.Gradient.radial(
-          p,
-          n.radius * 1.6,
-          [
-            Colors.white.withOpacity(0.85),
-            n.color.withOpacity(opacities[i] * 0.85),
-            n.color.withOpacity(0),
-          ],
-          const [0.0, 0.55, 1.0],
-        );
-      canvas.drawCircle(p, n.radius * 1.7, corePaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _NeuralBackgroundPainter oldDelegate) {
-    return oldDelegate.t != t;
-  }
-}
-
-String _authLangCode() => appLanguage.value.name;
+String authLangCode() => appLanguage.value.name;
 
 Future<void> runCloudAuthAction(
   BuildContext context,
@@ -255,7 +53,7 @@ Future<void> runCloudAuthAction(
 }
 
 Future<void> showForgotPasswordDialog(BuildContext context, {String? initialEmail}) async {
-  final lang = _authLangCode();
+  final lang = authLangCode();
   final onSurface = Theme.of(context).colorScheme.onSurface;
   final palette = appPalette.value;
   final accent = appAccentColor.value;
@@ -284,7 +82,7 @@ Future<void> showForgotPasswordDialog(BuildContext context, {String? initialEmai
                   : lang == 'de'
                       ? 'Wir senden einen Link zum Zurücksetzen an deine E-Mail.'
                       : 'Отправим ссылку для сброса пароля на твою почту.',
-              style: TextStyle(color: onSurface.withOpacity(0.75), fontSize: 13),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -294,7 +92,7 @@ Future<void> showForgotPasswordDialog(BuildContext context, {String? initialEmai
               decoration: InputDecoration(
                 hintText: 'Email',
                 filled: true,
-                fillColor: palette.background.withOpacity(0.45),
+                fillColor: palette.background.withValues(alpha: 0.45),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -324,7 +122,7 @@ Future<void> showForgotPasswordDialog(BuildContext context, {String? initialEmai
 }
 
 Future<void> showEmailAuthBottomSheet(BuildContext context) async {
-  final lang = _authLangCode();
+  final lang = authLangCode();
   final onSurface = Theme.of(context).colorScheme.onSurface;
   final palette = appPalette.value;
   final accent = appAccentColor.value;
@@ -355,7 +153,7 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: palette.border.withOpacity(0.35)),
+                border: Border.all(color: palette.border.withValues(alpha: 0.35)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -364,7 +162,7 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.2),
+                      color: onSurface.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -380,16 +178,16 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
                       style: TextStyle(color: onSurface),
                       decoration: InputDecoration(
                         hintText: 'Имя аккаунта',
-                        hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+                        hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                         filled: true,
-                        fillColor: palette.background.withOpacity(0.45),
+                        fillColor: palette.background.withValues(alpha: 0.45),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                          borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                          borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                         ),
                       ),
                     ),
@@ -401,16 +199,16 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
                     style: TextStyle(color: onSurface),
                     decoration: InputDecoration(
                       hintText: 'Email',
-                      hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+                      hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                       filled: true,
-                      fillColor: palette.background.withOpacity(0.45),
+                      fillColor: palette.background.withValues(alpha: 0.45),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                        borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                        borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -425,24 +223,24 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
                           : lang == 'de'
                               ? 'Passwort'
                               : 'Пароль',
-                      hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+                      hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                       filled: true,
-                      fillColor: palette.background.withOpacity(0.45),
+                      fillColor: palette.background.withValues(alpha: 0.45),
                       suffixIcon: IconButton(
                         icon: Icon(
                           obscurePass ? Icons.visibility_off : Icons.visibility,
-                          color: onSurface.withOpacity(0.45),
+                          color: onSurface.withValues(alpha: 0.45),
                           size: 20,
                         ),
                         onPressed: () => setLocal(() => obscurePass = !obscurePass),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                        borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                        borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -450,7 +248,7 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
                     const SizedBox(height: 6),
                     Text(
                       EmailAuthPolicy.passwordRequirementsHint(lang),
-                      style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11.5),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11.5),
                     ),
                     const SizedBox(height: 8),
                     TextField(
@@ -463,24 +261,24 @@ Future<void> showEmailAuthBottomSheet(BuildContext context) async {
                             : lang == 'de'
                                 ? 'Passwort bestätigen'
                                 : 'Повтор пароля',
-                        hintStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+                        hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                         filled: true,
-                        fillColor: palette.background.withOpacity(0.45),
+                        fillColor: palette.background.withValues(alpha: 0.45),
                         suffixIcon: IconButton(
                           icon: Icon(
                             obscureConfirm ? Icons.visibility_off : Icons.visibility,
-                            color: onSurface.withOpacity(0.45),
+                            color: onSurface.withValues(alpha: 0.45),
                             size: 20,
                           ),
                           onPressed: () => setLocal(() => obscureConfirm = !obscureConfirm),
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                          borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(color: palette.border.withOpacity(0.3)),
+                          borderSide: BorderSide(color: palette.border.withValues(alpha: 0.3)),
                         ),
                       ),
                     ),
@@ -657,10 +455,10 @@ Future<void> confirmAnonymousSignIn(BuildContext context) async {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accent.withOpacity(0.45)),
+            border: Border.all(color: accent.withValues(alpha: 0.45)),
             boxShadow: [
               BoxShadow(
-                color: accent.withOpacity(0.18),
+                color: accent.withValues(alpha: 0.18),
                 blurRadius: 26,
                 spreadRadius: 1,
               ),
@@ -676,7 +474,7 @@ Future<void> confirmAnonymousSignIn(BuildContext context) async {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: accent.withOpacity(0.14),
+                      color: accent.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(Icons.info_outline_rounded, color: accent, size: 20),
@@ -698,7 +496,7 @@ Future<void> confirmAnonymousSignIn(BuildContext context) async {
               Text(
                 copy.$2,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.78),
+                  color: onSurface.withValues(alpha: 0.78),
                   fontSize: 13,
                   height: 1.35,
                 ),

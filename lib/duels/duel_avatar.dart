@@ -62,9 +62,9 @@ class DuelAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: dim ? border.withOpacity(0.18) : accent.withOpacity(0.16),
+        color: dim ? border.withValues(alpha: 0.18) : accent.withValues(alpha: 0.16),
         border: Border.all(
-          color: dim ? border.withOpacity(0.5) : accent.withOpacity(0.55),
+          color: dim ? border.withValues(alpha: 0.5) : accent.withValues(alpha: 0.55),
           width: 1.4,
         ),
         image: image != null

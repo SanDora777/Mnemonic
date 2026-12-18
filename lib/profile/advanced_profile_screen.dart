@@ -67,7 +67,7 @@ class _AdvancedProfileScreenState extends State<AdvancedProfileScreen> {
     const accentGreen = Color(0xFF35F0A2);
     final level = ProgressService.instance.progress.value.level;
     final xp = ProgressService.instance.progress.value.xp;
-    final username = 'Memory User';
+    const username = 'Memory User';
 
     return Scaffold(
       backgroundColor: bg,
@@ -92,7 +92,7 @@ class _AdvancedProfileScreenState extends State<AdvancedProfileScreen> {
                   decoration: BoxDecoration(
                     color: card,
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Colors.white.withOpacity(0.05)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
                     boxShadow: const [
                       BoxShadow(color: Color(0x3316B8FF), blurRadius: 28, spreadRadius: 0.5),
                     ],
@@ -117,14 +117,14 @@ class _AdvancedProfileScreenState extends State<AdvancedProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            const Text(
                               username,
-                              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               'Level $level  •  XP $xp',
-                              style: TextStyle(color: Colors.white.withOpacity(0.72), fontSize: 13),
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 13),
                             ),
                           ],
                         ),
@@ -196,7 +196,7 @@ class _ModeCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: card,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withOpacity(0.05)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           boxShadow: const [BoxShadow(color: Color(0x2216B8FF), blurRadius: 20)],
         ),
         child: Row(
@@ -207,7 +207,7 @@ class _ModeCard extends StatelessWidget {
               height: 34,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accentBlue.withOpacity(0.12),
+                color: accentBlue.withValues(alpha: 0.12),
               ),
               child: Icon(icon, size: 18, color: accentBlue),
             ),
@@ -243,7 +243,7 @@ class _AnimatedNumberLine extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: TextStyle(color: Colors.white.withOpacity(0.56), fontSize: 12))),
+          Expanded(child: Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.56), fontSize: 12))),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
             duration: const Duration(milliseconds: 420),
@@ -295,7 +295,7 @@ class ModeDetailScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: card,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withOpacity(0.06)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,7 +330,7 @@ class ModeDetailScreen extends StatelessWidget {
                 color: card,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isBest ? const Color(0xFF35F0A2) : Colors.white.withOpacity(0.05),
+                  color: isBest ? const Color(0xFF35F0A2) : Colors.white.withValues(alpha: 0.05),
                 ),
                 boxShadow: isBest ? const [BoxShadow(color: Color(0x2235F0A2), blurRadius: 18)] : null,
               ),
@@ -339,7 +339,7 @@ class ModeDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     '${s.date.day.toString().padLeft(2, '0')}.${s.date.month.toString().padLeft(2, '0')}.${s.date.year} ${s.date.hour.toString().padLeft(2, '0')}:${s.date.minute.toString().padLeft(2, '0')}',
-                    style: TextStyle(color: Colors.white.withOpacity(0.58), fontSize: 11),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.58), fontSize: 11),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -349,7 +349,7 @@ class ModeDetailScreen extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     'Accuracy ${(s.accuracy * 100).toStringAsFixed(1)}% • Speed ${s.speed > 9000 ? '—' : '${s.speed.toStringAsFixed(2)} sec/item'}',
-                    style: TextStyle(color: Colors.white.withOpacity(0.68), fontSize: 11),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.68), fontSize: 11),
                   ),
                 ],
               ),
@@ -369,7 +369,7 @@ class _ScoreChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final axis = Paint()
-      ..color = Colors.white.withOpacity(0.12)
+      ..color = Colors.white.withValues(alpha: 0.12)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), axis);

@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
 import '../cloud/cloud_sync_service.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show appPalette, appAccentColor, appLanguage, AppLanguage, AppPalette;
 import 'duel_service.dart';
 
@@ -83,7 +82,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withOpacity(0.45)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,19 +92,19 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
             child: Row(
               children: [
-                Icon(Icons.chat_bubble_outline_rounded, size: 14, color: accent.withOpacity(0.85)),
+                Icon(Icons.chat_bubble_outline_rounded, size: 14, color: accent.withValues(alpha: 0.85)),
                 const SizedBox(width: 8),
                 Text(
                   _t(const {
                     AppLanguage.ru: 'ЧАТ',
-                    AppLanguage.en: 'CHAT',
-                    AppLanguage.de: 'CHAT',
+                    AppLanguage.en: 'Chat',
+                    AppLanguage.de: 'Chat',
                   }),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.5),
+                    color: onSurface.withValues(alpha: 0.5),
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.6,
+                    letterSpacing: 0.3,
                   ),
                 ),
               ],
@@ -121,7 +120,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
                         AppLanguage.en: 'Say something first',
                         AppLanguage.de: 'Schreib eine Nachricht',
                       }),
-                      style: TextStyle(color: onSurface.withOpacity(0.4), fontSize: 12),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.4), fontSize: 12),
                     ),
                   )
                 : ListView.builder(
@@ -144,13 +143,13 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
                     decoration: BoxDecoration(
                       color: palette.card,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: palette.border.withOpacity(0.4)),
+                      border: Border.all(color: palette.border.withValues(alpha: 0.4)),
                     ),
                     child: TextField(
                       controller: _ctrl,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
-                      style: TextStyle(color: onSurface.withOpacity(0.95), fontSize: 13),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.95), fontSize: 13),
                       maxLength: 240,
                       decoration: InputDecoration(
                         counterText: '',
@@ -162,7 +161,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
                           AppLanguage.en: 'Message...',
                           AppLanguage.de: 'Nachricht...',
                         }),
-                        hintStyle: TextStyle(color: onSurface.withOpacity(0.3), fontSize: 13),
+                        hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.3), fontSize: 13),
                       ),
                     ),
                   ),
@@ -176,8 +175,8 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: accent.withOpacity(0.16),
-                      border: Border.all(color: accent.withOpacity(0.5)),
+                      color: accent.withValues(alpha: 0.16),
+                      border: Border.all(color: accent.withValues(alpha: 0.5)),
                     ),
                     child: Icon(Icons.send_rounded, size: 16, color: accent),
                   ),
@@ -205,7 +204,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
           margin: const EdgeInsets.only(top: 4, bottom: 4),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: mine ? accent.withOpacity(0.18) : palette.card,
+            color: mine ? accent.withValues(alpha: 0.18) : palette.card,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(14),
               topRight: const Radius.circular(14),
@@ -213,7 +212,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
               bottomRight: Radius.circular(mine ? 4 : 14),
             ),
             border: Border.all(
-              color: mine ? accent.withOpacity(0.4) : palette.border.withOpacity(0.4),
+              color: mine ? accent.withValues(alpha: 0.4) : palette.border.withValues(alpha: 0.4),
             ),
           ),
           child: Column(
@@ -224,7 +223,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
                 Text(
                   msg.name,
                   style: TextStyle(
-                    color: accent.withOpacity(0.8),
+                    color: accent.withValues(alpha: 0.8),
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
@@ -233,7 +232,7 @@ class _DuelChatPanelState extends State<DuelChatPanel> {
               Text(
                 msg.text,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.92),
+                  color: onSurface.withValues(alpha: 0.92),
                   fontSize: 13,
                   height: 1.3,
                 ),
