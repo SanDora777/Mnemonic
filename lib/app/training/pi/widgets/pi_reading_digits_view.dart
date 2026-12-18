@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_application_1/trainer/pi/pi_session_builder.dart';
+import 'package:mnemonika/trainer/pi/pi_session_builder.dart';
 
 /// Efficient scrollable π reading view — one [ListView.builder] row per digit block.
 class PiReadingDigitsView extends StatefulWidget {
@@ -80,9 +80,9 @@ class _PiReadingDigitsViewState extends State<PiReadingDigitsView> {
             widget.positionLabel,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: widget.onSurface.withOpacity(0.35),
+              color: widget.onSurface.withValues(alpha: 0.35),
               fontSize: 10,
-              letterSpacing: 2,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -139,7 +139,7 @@ class _DigitBlockTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: highlighted ? accentColor.withOpacity(0.08) : surfaceColor.withOpacity(0.55),
+        color: highlighted ? accentColor.withValues(alpha: 0.08) : surfaceColor.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
@@ -150,8 +150,8 @@ class _DigitBlockTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: highlighted
-                    ? accentColor.withOpacity(0.45)
-                    : borderColor.withOpacity(0.28),
+                    ? accentColor.withValues(alpha: 0.45)
+                    : borderColor.withValues(alpha: 0.28),
               ),
             ),
             child: Row(
@@ -162,7 +162,7 @@ class _DigitBlockTile extends StatelessWidget {
                   child: Text(
                     '#${block.displayDigitNumber}',
                     style: TextStyle(
-                      color: accentColor.withOpacity(0.75),
+                      color: accentColor.withValues(alpha: 0.75),
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
@@ -177,7 +177,7 @@ class _DigitBlockTile extends StatelessWidget {
                       fontWeight: FontWeight.w100,
                       letterSpacing: 6,
                       fontFamily: 'monospace',
-                      color: onSurface.withOpacity(highlighted ? 0.95 : 0.78),
+                      color: onSurface.withValues(alpha: highlighted ? 0.95 : 0.78),
                     ),
                   ),
                 ),
@@ -190,7 +190,7 @@ class _DigitBlockTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.38),
+                        color: onSurface.withValues(alpha: 0.38),
                         fontSize: 9.5,
                         fontStyle: FontStyle.italic,
                       ),

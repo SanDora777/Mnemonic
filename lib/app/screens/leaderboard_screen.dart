@@ -1,4 +1,10 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:math';
+import 'dart:async';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/cloud/leaderboard_service.dart';
+import 'package:mnemonika/cloud/presence_service.dart';
+import 'package:mnemonika/app/app.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -174,7 +180,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                 child: Center(
                                   child: Text(
                                     AppTexts.get('leaderboard_empty'),
-                                    style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 12),
+                                    style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 12),
                                   ),
                                 ),
                               )
@@ -248,20 +254,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _buildLeaderboardErrorState(Color onSurface, Object? error) {
     final errorText = switch (appLanguage.value) {
       AppLanguage.ru =>
-        '?? ??????? ????????? ??????? ???????. ??????? ????????, ???? ? ??????? ? ??????? Firestore.',
+        'Не удалось загрузить таблицу лидеров. Проверьте интернет, вход в аккаунт и правила Firestore.',
       AppLanguage.en =>
         'Failed to load leaderboard. Check internet, account sign-in, and Firestore rules.',
       AppLanguage.de =>
-        'Bestenliste konnte nicht geladen werden. Pr�fe Internet, Anmeldung und Firestore-Regeln.',
+        'Bestenliste konnte nicht geladen werden. Prüfe Internet, Anmeldung und Firestore-Regeln.',
     };
     return Center(
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: appPalette.value.surface.withOpacity(0.9),
+          color: appPalette.value.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: appPalette.value.border.withOpacity(0.4)),
+          border: Border.all(color: appPalette.value.border.withValues(alpha: 0.4)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -270,7 +276,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               errorText,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: onSurface.withOpacity(0.78),
+                color: onSurface.withValues(alpha: 0.78),
                 fontSize: 12.5,
                 height: 1.35,
               ),
@@ -282,7 +288,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: onSurface.withOpacity(0.5),
+                color: onSurface.withValues(alpha: 0.5),
                 fontSize: 10.5,
                 height: 1.25,
               ),
@@ -294,7 +300,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 onPressed: _reloadLeaderboard,
                 child: Text(
                   switch (appLanguage.value) {
-                    AppLanguage.ru => '?????????',
+                    AppLanguage.ru => 'Повторить',
                     AppLanguage.de => 'Erneut laden',
                     AppLanguage.en => 'Retry',
                   },
@@ -311,7 +317,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     Widget tab(String label, _LeaderboardRange value) {
       final active = _range == value;
       return Expanded(
-        child: _TapScale(
+        child: TapScale(
           onTap: () {
             setState(() {
               _range = value;
@@ -329,21 +335,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               gradient: active
                   ? LinearGradient(
                       colors: [
-                        appAccentColor.value.withOpacity(0.28),
-                        const Color(0xFF52C8FF).withOpacity(0.22),
+                        appAccentColor.value.withValues(alpha: 0.28),
+                        AppColors.info.withValues(alpha: 0.22),
                       ],
                     )
                   : null,
               color: active ? null : appPalette.value.surface,
               border: Border.all(
                 color: active
-                    ? appAccentColor.value.withOpacity(0.5)
-                    : appPalette.value.border.withOpacity(0.35),
+                    ? appAccentColor.value.withValues(alpha: 0.5)
+                    : appPalette.value.border.withValues(alpha: 0.35),
               ),
               boxShadow: active
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF52C8FF).withOpacity(0.16),
+                        color: AppColors.info.withValues(alpha: 0.16),
                         blurRadius: 18,
                         spreadRadius: 0.3,
                       ),
@@ -354,7 +360,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: onSurface.withOpacity(active ? 0.96 : 0.6),
+                  color: onSurface.withValues(alpha: active ? 0.96 : 0.6),
                   fontWeight: FontWeight.w700,
                   fontSize: 11,
                   letterSpacing: 0.9,
@@ -417,15 +423,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  base.withOpacity(highlight ? 0.35 : 0.24),
-                  appPalette.value.surface.withOpacity(0.92),
+                  base.withValues(alpha: highlight ? 0.35 : 0.24),
+                  appPalette.value.surface.withValues(alpha: 0.92),
                 ],
               ),
-              border: Border.all(color: base.withOpacity(highlight ? 0.6 : 0.42)),
+              border: Border.all(color: base.withValues(alpha: highlight ? 0.6 : 0.42)),
               boxShadow: highlight
                   ? [
                       BoxShadow(
-                        color: base.withOpacity(0.34),
+                        color: base.withValues(alpha: 0.34),
                         blurRadius: 24,
                         spreadRadius: 1,
                       ),
@@ -450,10 +456,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   center: true,
                 ),
                 const SizedBox(height: 4),
-                _AnimatedScoreText(
+                AnimatedScoreText(
                   value: entry.points,
                   style: TextStyle(
-                    color: base.withOpacity(0.95),
+                    color: base.withValues(alpha: 0.95),
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -472,9 +478,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
       decoration: BoxDecoration(
-        color: appPalette.value.surface.withOpacity(0.9),
+        color: appPalette.value.surface.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.42)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.42)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -498,11 +504,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: appPalette.value.surface.withOpacity(0.9),
-        border: Border.all(color: appAccentColor.value.withOpacity(0.45)),
+        color: appPalette.value.surface.withValues(alpha: 0.9),
+        border: Border.all(color: appAccentColor.value.withValues(alpha: 0.45)),
         boxShadow: [
           BoxShadow(
-            color: appAccentColor.value.withOpacity(0.16),
+            color: appAccentColor.value.withValues(alpha: 0.16),
             blurRadius: 18,
           ),
         ],
@@ -513,9 +519,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           Text(
             'Your rank',
             style: TextStyle(
-              color: onSurface.withOpacity(0.7),
+              color: onSurface.withValues(alpha: 0.7),
               fontSize: 11,
-              letterSpacing: 1.2,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -535,7 +541,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 _LeaderboardAvatar(
                   entry: myEntry,
                   size: 34,
-                  isOnline: myEntry != null && _isOnline(myEntry),
+                  isOnline: _isOnline(myEntry),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -547,7 +553,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              _AnimatedScoreText(
+              AnimatedScoreText(
                 value: myEntry?.points ?? 0,
                 style: TextStyle(
                   color: appAccentColor.value,
@@ -563,8 +569,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: LinearProgressIndicator(
               value: progressToNext,
               minHeight: 6,
-              backgroundColor: onSurface.withOpacity(0.08),
-              valueColor: AlwaysStoppedAnimation(const Color(0xFF52C8FF).withOpacity(0.9)),
+              backgroundColor: onSurface.withValues(alpha: 0.08),
+              valueColor: AlwaysStoppedAnimation(AppColors.info.withValues(alpha: 0.9)),
             ),
           ),
           const SizedBox(height: 6),
@@ -572,7 +578,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             (myIndex <= 0 || myEntry == null)
                 ? 'You are at the top'
                 : '$pointsToNext points to reach next position',
-            style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 11),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 11),
           ),
         ],
       ),
@@ -596,14 +602,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               borderRadius: BorderRadius.circular(14),
               gradient: LinearGradient(
                 colors: [
-                  appAccentColor.value.withOpacity(0.16),
-                  const Color(0xFF52C8FF).withOpacity(0.12),
+                  appAccentColor.value.withValues(alpha: 0.16),
+                  AppColors.info.withValues(alpha: 0.12),
                 ],
               ),
-              border: Border.all(color: appAccentColor.value.withOpacity(0.38)),
+              border: Border.all(color: appAccentColor.value.withValues(alpha: 0.38)),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF52C8FF).withOpacity(0.12),
+                  color: AppColors.info.withValues(alpha: 0.12),
                   blurRadius: 16,
                 ),
               ],
@@ -615,10 +621,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   height: 28,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.08),
-                    border: Border.all(color: appAccentColor.value.withOpacity(0.5)),
+                    color: Colors.white.withValues(alpha: 0.08),
+                    border: Border.all(color: appAccentColor.value.withValues(alpha: 0.5)),
                   ),
-                  child: const Icon(Icons.workspace_premium_rounded, size: 16, color: Color(0xFF52C8FF)),
+                  child: const Icon(Icons.workspace_premium_rounded, size: 16, color: AppColors.info),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -633,7 +639,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             },
                           ),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.86),
+                      color: onSurface.withValues(alpha: 0.86),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -707,8 +713,8 @@ class _LeaderboardAvatar extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: accent.withOpacity(0.12),
-              border: Border.all(color: onSurface.withOpacity(0.14)),
+              color: accent.withValues(alpha: 0.12),
+              border: Border.all(color: onSurface.withValues(alpha: 0.14)),
             ),
             clipBehavior: Clip.antiAlias,
             child: avatarContent,
@@ -723,13 +729,13 @@ class _LeaderboardAvatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: appPalette.value.surface,
-                  border: Border.all(color: accent.withOpacity(0.55)),
+                  border: Border.all(color: accent.withValues(alpha: 0.55)),
                 ),
                 child: Center(
                   child: Text(
                     '$place',
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.9),
+                      color: onSurface.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w800,
                       fontSize: 9,
                     ),
@@ -753,7 +759,7 @@ class _LeaderboardAvatar extends StatelessWidget {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4CD964).withOpacity(0.45),
+                      color: const Color(0xFF4CD964).withValues(alpha: 0.45),
                       blurRadius: 4,
                     ),
                   ],
@@ -770,7 +776,7 @@ class _LeaderboardAvatar extends StatelessWidget {
       child: Text(
         initial,
         style: TextStyle(
-          color: onSurface.withOpacity(0.82),
+          color: onSurface.withValues(alpha: 0.82),
           fontWeight: FontWeight.w700,
           fontSize: size * 0.38,
         ),
@@ -802,7 +808,7 @@ class _LeaderboardNameRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: center ? TextAlign.center : TextAlign.start,
       style: TextStyle(
-        color: onSurface.withOpacity(0.9),
+        color: onSurface.withValues(alpha: 0.9),
         fontSize: fontSize,
         fontWeight: fontWeight,
       ),
@@ -836,7 +842,7 @@ class _LeaderboardRow extends StatelessWidget {
     final accent = appAccentColor.value;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: _TapScale(
+      child: TapScale(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
@@ -844,14 +850,14 @@ class _LeaderboardRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: isMe ? accent.withOpacity(0.12) : appPalette.value.surface.withOpacity(0.7),
+            color: isMe ? accent.withValues(alpha: 0.12) : appPalette.value.surface.withValues(alpha: 0.7),
             border: Border.all(
-              color: isMe ? accent.withOpacity(0.5) : appPalette.value.border.withOpacity(0.25),
+              color: isMe ? accent.withValues(alpha: 0.5) : appPalette.value.border.withValues(alpha: 0.25),
             ),
             boxShadow: isMe
                 ? [
                     BoxShadow(
-                      color: accent.withOpacity(0.18),
+                      color: accent.withValues(alpha: 0.18),
                       blurRadius: 14,
                     ),
                   ]
@@ -864,7 +870,7 @@ class _LeaderboardRow extends StatelessWidget {
                 child: Text(
                   '$rank',
                   style: TextStyle(
-                    color: rank <= 3 ? const Color(0xFF52C8FF) : onSurface.withOpacity(0.6),
+                    color: rank <= 3 ? AppColors.info : onSurface.withValues(alpha: 0.6),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -883,10 +889,10 @@ class _LeaderboardRow extends StatelessWidget {
                   fontWeight: isMe ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
-              _AnimatedScoreText(
+              AnimatedScoreText(
                 value: entry.points,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.95),
+                  color: onSurface.withValues(alpha: 0.95),
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
                 ),

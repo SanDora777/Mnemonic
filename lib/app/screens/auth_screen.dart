@@ -1,4 +1,7 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/app/app.dart';
 
 class AuthScreen extends StatelessWidget {
   const AuthScreen({super.key});
@@ -14,7 +17,6 @@ class AuthScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const IgnorePointer(child: AnimatedBackground()),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -45,9 +47,9 @@ class AuthScreen extends StatelessWidget {
                           width: 86,
                           height: 86,
                           decoration: BoxDecoration(
-                            color: accent.withOpacity(0.12),
+                            color: accent.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: accent.withOpacity(0.4)),
+                            border: Border.all(color: accent.withValues(alpha: 0.4)),
                           ),
                           child: Icon(Icons.psychology_alt_rounded, color: accent, size: 46),
                         ),
@@ -66,7 +68,7 @@ class AuthScreen extends StatelessWidget {
                           AppTexts.get('auth_welcome_subtitle'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: onSurface.withOpacity(0.65),
+                            color: onSurface.withValues(alpha: 0.65),
                             fontSize: 14,
                             height: 1.45,
                           ),
@@ -82,7 +84,7 @@ class AuthScreen extends StatelessWidget {
                         const SizedBox(height: 14),
                         Text(
                           AppTexts.get('auth_or'),
-                          style: TextStyle(color: onSurface.withOpacity(0.35), fontSize: 12),
+                          style: TextStyle(color: onSurface.withValues(alpha: 0.35), fontSize: 12),
                         ),
                         const SizedBox(height: 14),
                         _authButton(
@@ -123,19 +125,19 @@ class AuthScreen extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: outlined ? appPalette.value.surface : accent.withOpacity(0.16),
+          color: outlined ? appPalette.value.surface : accent.withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: outlined ? appPalette.value.border.withOpacity(0.5) : accent.withOpacity(0.45)),
+          border: Border.all(color: outlined ? appPalette.value.border.withValues(alpha: 0.5) : accent.withValues(alpha: 0.45)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: enabled ? onSurface : onSurface.withOpacity(0.35)),
+            Icon(icon, size: 18, color: enabled ? onSurface : onSurface.withValues(alpha: 0.35)),
             const SizedBox(width: 10),
             Text(
               label,
               style: TextStyle(
-                color: enabled ? onSurface : onSurface.withOpacity(0.35),
+                color: enabled ? onSurface : onSurface.withValues(alpha: 0.35),
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),

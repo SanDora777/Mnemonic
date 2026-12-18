@@ -1,16 +1,17 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
 
-class _TapScale extends StatefulWidget {
+class TapScale extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
 
-  const _TapScale({required this.child, this.onTap});
+  const TapScale({super.key, required this.child, this.onTap});
 
   @override
-  State<_TapScale> createState() => _TapScaleState();
+  State<TapScale> createState() => _TapScaleState();
 }
 
-class _TapScaleState extends State<_TapScale> {
+class _TapScaleState extends State<TapScale> {
   double _scale = 1;
 
   @override
@@ -35,20 +36,20 @@ class _TapScaleState extends State<_TapScale> {
   }
 }
 
-class _AnimatedScoreText extends StatefulWidget {
+class AnimatedScoreText extends StatefulWidget {
   final int value;
   final TextStyle style;
 
-  const _AnimatedScoreText({
+  const AnimatedScoreText({super.key, 
     required this.value,
     required this.style,
   });
 
   @override
-  State<_AnimatedScoreText> createState() => _AnimatedScoreTextState();
+  State<AnimatedScoreText> createState() => _AnimatedScoreTextState();
 }
 
-class _AnimatedScoreTextState extends State<_AnimatedScoreText> {
+class _AnimatedScoreTextState extends State<AnimatedScoreText> {
   int _old = 0;
 
   @override
@@ -58,7 +59,7 @@ class _AnimatedScoreTextState extends State<_AnimatedScoreText> {
   }
 
   @override
-  void didUpdateWidget(covariant _AnimatedScoreText oldWidget) {
+  void didUpdateWidget(covariant AnimatedScoreText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
       _old = oldWidget.value;

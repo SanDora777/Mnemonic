@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show LociRoutesScreen, NumberImagesListScreen, TrainingMode, TrainingScreen;
 import 'lesson_framework.dart';
 

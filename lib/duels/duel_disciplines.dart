@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import '../recovered_app.dart' show AppLanguage, AppTexts, appLanguage, loadWordsForLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage, AppTexts, appLanguage, loadWordsForLanguage;
 import '../trainer/face_catalog_service.dart';
 import '../trainer/trainer_limits.dart';
 import 'duel_service.dart';
@@ -620,7 +620,7 @@ Widget buildMemorizeItem({
       return Text(
         item,
         style: TextStyle(
-          color: onSurface.withOpacity(0.95),
+          color: onSurface.withValues(alpha: 0.95),
           fontSize: 32,
           fontWeight: FontWeight.w400,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -632,7 +632,7 @@ Widget buildMemorizeItem({
       return Text(
         item,
         style: TextStyle(
-          color: onSurface.withOpacity(0.95),
+          color: onSurface.withValues(alpha: 0.95),
           fontSize: discipline == DuelDiscipline.binaryTriplets ? 34 : 42,
           fontWeight: FontWeight.w300,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -646,7 +646,7 @@ Widget buildMemorizeItem({
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           color: surface,
-          border: Border.all(color: border.withOpacity(0.45)),
+          border: Border.all(color: border.withValues(alpha: 0.45)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -654,17 +654,17 @@ Widget buildMemorizeItem({
             Text(
               '${index + 1}',
               style: TextStyle(
-                color: accent.withOpacity(0.7),
+                color: accent.withValues(alpha: 0.7),
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
+                letterSpacing: 0.3,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               item,
               style: TextStyle(
-                color: onSurface.withOpacity(0.95),
+                color: onSurface.withValues(alpha: 0.95),
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
               ),
@@ -682,7 +682,7 @@ Widget buildMemorizeItem({
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: const Color(0xFF101317),
-          border: Border.all(color: border.withOpacity(0.6)),
+          border: Border.all(color: border.withValues(alpha: 0.6)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -707,7 +707,7 @@ Widget buildMemorizeItem({
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: surface,
-          border: Border.all(color: border.withOpacity(0.5)),
+          border: Border.all(color: border.withValues(alpha: 0.5)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -720,7 +720,7 @@ Widget buildMemorizeItem({
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.55),
+                  color: Colors.black.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -745,13 +745,13 @@ Widget buildMemorizeItem({
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 color: surface,
-                border: Border.all(color: border.withOpacity(0.5)),
+                border: Border.all(color: border.withValues(alpha: 0.5)),
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.network(
                 face.url,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Icon(Icons.person, size: 60, color: onSurface.withOpacity(0.4)),
+                errorBuilder: (_, __, ___) => Icon(Icons.person, size: 60, color: onSurface.withValues(alpha: 0.4)),
               ),
             ),
             const SizedBox(height: 8),
@@ -760,7 +760,7 @@ Widget buildMemorizeItem({
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: onSurface.withOpacity(0.95),
+                color: onSurface.withValues(alpha: 0.95),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.4,

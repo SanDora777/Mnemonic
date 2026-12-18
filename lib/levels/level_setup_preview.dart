@@ -1,4 +1,4 @@
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show AppLanguage, TrainingMode, appLanguage;
 import 'level_definitions.dart';
 import 'level_i18n.dart';

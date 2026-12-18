@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 
 /// Declarative vertical curriculum for Academy (display order only).
 /// Lesson prerequisites and completion remain in [SkillTreeScreen] logic.

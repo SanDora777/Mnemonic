@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show appAccentColor, appLanguage, AppLanguage;
+import 'package:mnemonika/app/app.dart' show appAccentColor, appLanguage, AppLanguage;
 
 String creatorBadgeLabel(AppLanguage lang) {
   switch (lang) {
@@ -9,7 +9,7 @@ String creatorBadgeLabel(AppLanguage lang) {
     case AppLanguage.de:
       return 'ERSTELLER';
     case AppLanguage.ru:
-      return 'СОЗДАТЕЛЬ';
+      return 'Создатель';
   }
 }
 
@@ -29,11 +29,11 @@ class CreatorBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [accent.withOpacity(0.85), accent],
+          colors: [accent.withValues(alpha: 0.85), accent],
         ),
         borderRadius: BorderRadius.circular(compact ? 8 : 10),
         boxShadow: [
-          BoxShadow(color: accent.withOpacity(0.28), blurRadius: compact ? 4 : 8),
+          BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: compact ? 4 : 8),
         ],
       ),
       child: Row(
@@ -42,13 +42,13 @@ class CreatorBadge extends StatelessWidget {
           Icon(
             Icons.verified_rounded,
             size: compact ? 10 : 12,
-            color: Colors.black.withOpacity(0.82),
+            color: Colors.black.withValues(alpha: 0.82),
           ),
           const SizedBox(width: 3),
           Text(
             label,
             style: TextStyle(
-              color: Colors.black.withOpacity(0.84),
+              color: Colors.black.withValues(alpha: 0.84),
               fontSize: compact ? 8 : 9,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,

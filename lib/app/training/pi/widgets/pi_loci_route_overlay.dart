@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_application_1/trainer/pi/pi_loci_binding_service.dart';
+import 'package:mnemonika/trainer/pi/pi_loci_binding_service.dart';
 
 /// Side overlay: route steps ↔ π digit groups for the active session.
 class PiLociRouteOverlay extends StatelessWidget {
@@ -34,7 +34,7 @@ class PiLociRouteOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: surfaceColor.withOpacity(0.97),
+      color: surfaceColor.withValues(alpha: 0.97),
       elevation: 8,
       shadowColor: Colors.black54,
       child: SafeArea(
@@ -54,7 +54,7 @@ class PiLociRouteOverlay extends StatelessWidget {
                         Text(
                           title,
                           style: TextStyle(
-                            color: onSurface.withOpacity(0.9),
+                            color: onSurface.withValues(alpha: 0.9),
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -65,7 +65,7 @@ class PiLociRouteOverlay extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.45),
+                              color: onSurface.withValues(alpha: 0.45),
                               fontSize: 10,
                             ),
                           ),
@@ -74,13 +74,13 @@ class PiLociRouteOverlay extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: onClose,
-                    icon: Icon(Icons.close_rounded, size: 20, color: onSurface.withOpacity(0.55)),
+                    icon: Icon(Icons.close_rounded, size: 20, color: onSurface.withValues(alpha: 0.55)),
                     visualDensity: VisualDensity.compact,
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: borderColor.withOpacity(0.25)),
+            Divider(height: 1, color: borderColor.withValues(alpha: 0.25)),
             Expanded(
               child: rows.isEmpty
                   ? Center(
@@ -89,7 +89,7 @@ class PiLociRouteOverlay extends StatelessWidget {
                         child: Text(
                           emptyLabel,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 12),
+                          style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 12),
                         ),
                       ),
                     )
@@ -139,7 +139,7 @@ class _RouteRowTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: highlighted ? accentColor.withOpacity(0.1) : Colors.transparent,
+        color: highlighted ? accentColor.withValues(alpha: 0.1) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -150,8 +150,8 @@ class _RouteRowTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: highlighted
-                    ? accentColor.withOpacity(0.5)
-                    : borderColor.withOpacity(0.22),
+                    ? accentColor.withValues(alpha: 0.5)
+                    : borderColor.withValues(alpha: 0.22),
               ),
             ),
             child: Row(
@@ -162,7 +162,7 @@ class _RouteRowTile extends StatelessWidget {
                   child: Text(
                     '${row.stepNumber}',
                     style: TextStyle(
-                      color: accentColor.withOpacity(0.9),
+                      color: accentColor.withValues(alpha: 0.9),
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
@@ -178,7 +178,7 @@ class _RouteRowTile extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.82),
+                          color: onSurface.withValues(alpha: 0.82),
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                         ),
@@ -187,7 +187,7 @@ class _RouteRowTile extends StatelessWidget {
                       Text(
                         'π #${row.displayDigitNumber} · ${row.digits}',
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.38),
+                          color: onSurface.withValues(alpha: 0.38),
                           fontSize: 9.5,
                           fontFamily: 'monospace',
                           letterSpacing: 1,
@@ -197,7 +197,7 @@ class _RouteRowTile extends StatelessWidget {
                   ),
                 ),
                 if (row.isRouteWrap)
-                  Icon(Icons.loop_rounded, size: 14, color: onSurface.withOpacity(0.28)),
+                  Icon(Icons.loop_rounded, size: 14, color: onSurface.withValues(alpha: 0.28)),
               ],
             ),
           ),
@@ -236,10 +236,10 @@ class PiLociOverlayToggle extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? accentColor.withOpacity(0.14) : surfaceColor,
+          color: active ? accentColor.withValues(alpha: 0.14) : surfaceColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: active ? accentColor.withOpacity(0.5) : borderColor.withOpacity(0.35),
+            color: active ? accentColor.withValues(alpha: 0.5) : borderColor.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
@@ -248,13 +248,13 @@ class PiLociOverlayToggle extends StatelessWidget {
             Icon(
               active ? Icons.map_rounded : Icons.map_outlined,
               size: 13,
-              color: accentColor.withOpacity(0.92),
+              color: accentColor.withValues(alpha: 0.92),
             ),
             const SizedBox(width: 4),
             Text(
               label,
               style: TextStyle(
-                color: onSurface.withOpacity(0.62),
+                color: onSurface.withValues(alpha: 0.62),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),

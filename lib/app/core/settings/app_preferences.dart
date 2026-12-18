@@ -1,10 +1,22 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform;
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'dart:async';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/cloud/leaderboard_service.dart';
+import 'package:mnemonika/notifications/smart_notification_service.dart';
+import 'package:mnemonika/firebase_options.dart';
+import 'package:mnemonika/app/app.dart';
 
-const String _kPrefsPaletteIndex = 'app_palette_index';
-const String _kPrefsLanguage = 'app_language';
-const String _kPrefsBlackSuitAlwaysWhite = 'cards_black_suit_always_white';
-const String _kPrefsNumberDisplayDirection = 'number_display_direction_v1';
-const String _kPrefsCardsShuffledDeck = 'cards_shuffled_deck_v1';
+const String kPrefsPaletteIndex = 'app_palette_index_v2';
+const String kPrefsLanguage = 'app_language';
+const String kPrefsBlackSuitAlwaysWhite = 'cards_black_suit_always_white';
+const String kPrefsNumberDisplayDirection = 'number_display_direction_v1';
+const String kPrefsCardsShuffledDeck = 'cards_shuffled_deck_v1';
 
 enum NumberDisplayDirection { topToBottom, leftToRight, bottomToTop }
 
@@ -14,25 +26,25 @@ final ValueNotifier<NumberDisplayDirection> numberDisplayDirection =
 
 Future<void> persistLanguage(AppLanguage lang) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setString(_kPrefsLanguage, lang.name);
+  await prefs.setString(kPrefsLanguage, lang.name);
   unawaited(CloudSyncService.instance.enqueueSync());
 }
 
 Future<void> persistPaletteIndex(int index) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setInt(_kPrefsPaletteIndex, index);
+  await prefs.setInt(kPrefsPaletteIndex, index);
   unawaited(CloudSyncService.instance.enqueueSync());
 }
 
 Future<void> persistBlackSuitAlwaysWhite(bool value) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setBool(_kPrefsBlackSuitAlwaysWhite, value);
+  await prefs.setBool(kPrefsBlackSuitAlwaysWhite, value);
   blackSuitAlwaysWhite.value = value;
 }
 
 Future<void> persistNumberDisplayDirection(NumberDisplayDirection direction) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setString(_kPrefsNumberDisplayDirection, direction.name);
+  await prefs.setString(kPrefsNumberDisplayDirection, direction.name);
   numberDisplayDirection.value = direction;
 }
 

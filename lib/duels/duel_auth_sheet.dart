@@ -3,7 +3,7 @@ import '../app/core/ui_feedback.dart';
 import '../cloud/cloud_sync_service.dart';
 import '../cloud/email_auth_policy.dart';
 import '../cloud/email_verification_screen.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         appPalette,
         appAccentColor,
@@ -23,7 +23,7 @@ Future<bool> showDuelAuthSheet(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.55),
+    barrierColor: Colors.black.withValues(alpha: 0.55),
     builder: (ctx) => const _DuelAuthSheet(),
   );
   return result ?? CloudSyncService.instance.isSignedIn;
@@ -272,7 +272,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: accent.withOpacity(0.45)),
+            border: Border.all(color: accent.withValues(alpha: 0.45)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -280,7 +280,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
             children: [
               Text(title, style: TextStyle(color: onSurface, fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              Text(body, style: TextStyle(color: onSurface.withOpacity(0.78), height: 1.35)),
+              Text(body, style: TextStyle(color: onSurface.withValues(alpha: 0.78), height: 1.35)),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -325,7 +325,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: palette.border.withOpacity(0.45)),
+          border: Border.all(color: palette.border.withValues(alpha: 0.45)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -337,7 +337,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: onSurface.withOpacity(0.15),
+                    color: onSurface.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -351,7 +351,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                 }),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.92),
+                  color: onSurface.withValues(alpha: 0.92),
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
                 ),
@@ -364,7 +364,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                   AppLanguage.de: 'E-Mail oder Gast — Fortschritt wird in der Cloud gespeichert',
                 }),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: onSurface.withOpacity(0.5), fontSize: 12),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.5), fontSize: 12),
               ),
               const SizedBox(height: 18),
               if (CloudSyncService.googleSignInEnabled) ...[
@@ -411,7 +411,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                 obscure: _obscure,
                 trailing: IconButton(
                   icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility,
-                      size: 18, color: onSurface.withOpacity(0.55)),
+                      size: 18, color: onSurface.withValues(alpha: 0.55)),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
                 onSurface: onSurface,
@@ -421,7 +421,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                 const SizedBox(height: 6),
                 Text(
                   EmailAuthPolicy.passwordRequirementsHint(_lang),
-                  style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11),
                 ),
                 const SizedBox(height: 8),
                 _input(
@@ -437,7 +437,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                     icon: Icon(
                       _obscureConfirm ? Icons.visibility_off : Icons.visibility,
                       size: 18,
-                      color: onSurface.withOpacity(0.55),
+                      color: onSurface.withValues(alpha: 0.55),
                     ),
                     onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
                   ),
@@ -458,7 +458,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                         AppLanguage.en: 'Forgot password?',
                         AppLanguage.de: 'Passwort vergessen?',
                       }),
-                      style: TextStyle(color: accent.withOpacity(0.9), fontSize: 12),
+                      style: TextStyle(color: accent.withValues(alpha: 0.9), fontSize: 12),
                     ),
                   ),
                 ),
@@ -476,14 +476,14 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                     ? '...'
                     : (_tab == _AuthTab.signIn
                         ? _t(const {
-                            AppLanguage.ru: 'ВОЙТИ',
-                            AppLanguage.en: 'SIGN IN',
-                            AppLanguage.de: 'ANMELDEN',
+                            AppLanguage.ru: 'Войти',
+                            AppLanguage.en: 'Sign in',
+                            AppLanguage.de: 'Anmelden',
                           })
                         : _t(const {
-                            AppLanguage.ru: 'СОЗДАТЬ АККАУНТ',
-                            AppLanguage.en: 'CREATE ACCOUNT',
-                            AppLanguage.de: 'KONTO ERSTELLEN',
+                            AppLanguage.ru: 'Создать аккаунт',
+                            AppLanguage.en: 'Create account',
+                            AppLanguage.de: 'Konto Erstellen',
                           })),
                 accent: accent,
                 onTap: _busy ? null : _emailAuth,
@@ -498,7 +498,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                       AppLanguage.en: 'Cancel',
                       AppLanguage.de: 'Abbrechen',
                     }),
-                    style: TextStyle(color: onSurface.withOpacity(0.5)),
+                    style: TextStyle(color: onSurface.withValues(alpha: 0.5)),
                   ),
                 ),
               ),
@@ -516,7 +516,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
       height: 52,
       child: OutlinedButton.icon(
         onPressed: _busy ? null : _guestAuth,
-        icon: Icon(Icons.person_outline_rounded, color: onSurface.withOpacity(0.86)),
+        icon: Icon(Icons.person_outline_rounded, color: onSurface.withValues(alpha: 0.86)),
         label: Text(
           _t(const {
             AppLanguage.ru: 'Войти как гость',
@@ -524,14 +524,14 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
             AppLanguage.de: 'Als Gast fortfahren',
           }),
           style: TextStyle(
-            color: onSurface.withOpacity(0.9),
+            color: onSurface.withValues(alpha: 0.9),
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: accent.withOpacity(0.45)),
-          backgroundColor: palette.background.withOpacity(0.3),
+          side: BorderSide(color: accent.withValues(alpha: 0.45)),
+          backgroundColor: palette.background.withValues(alpha: 0.3),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
@@ -547,7 +547,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           color: palette.card,
-          border: Border.all(color: palette.border.withOpacity(0.5)),
+          border: Border.all(color: palette.border.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -577,7 +577,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
                 AppLanguage.de: 'Mit Google fortfahren',
               }),
               style: TextStyle(
-                color: onSurface.withOpacity(0.92),
+                color: onSurface.withValues(alpha: 0.92),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -591,7 +591,7 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
   Widget _divider(Color onSurface) {
     return Row(
       children: [
-        Expanded(child: Divider(color: onSurface.withOpacity(0.10), height: 1)),
+        Expanded(child: Divider(color: onSurface.withValues(alpha: 0.10), height: 1)),
         const SizedBox(width: 10),
         Text(
           _t(const {
@@ -599,10 +599,10 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
             AppLanguage.en: 'or email',
             AppLanguage.de: 'oder E-Mail',
           }),
-          style: TextStyle(color: onSurface.withOpacity(0.4), fontSize: 11, letterSpacing: 1.2),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.4), fontSize: 11, letterSpacing: 0.3),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Divider(color: onSurface.withOpacity(0.10), height: 1)),
+        Expanded(child: Divider(color: onSurface.withValues(alpha: 0.10), height: 1)),
       ],
     );
   }
@@ -625,19 +625,19 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: selected ? accent.withOpacity(0.12) : Colors.transparent,
+              color: selected ? accent.withValues(alpha: 0.12) : Colors.transparent,
               border: Border.all(
-                color: selected ? accent.withOpacity(0.5) : Colors.transparent,
+                color: selected ? accent.withValues(alpha: 0.5) : Colors.transparent,
               ),
             ),
             child: Center(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: selected ? accent : onSurface.withOpacity(0.55),
+                  color: selected ? accent : onSurface.withValues(alpha: 0.55),
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
-                  letterSpacing: 1.4,
+                  letterSpacing: 0.3,
                 ),
               ),
             ),
@@ -656,17 +656,17 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
         children: [
           tab(
             _t(const {
-              AppLanguage.ru: 'ВХОД',
-              AppLanguage.en: 'SIGN IN',
-              AppLanguage.de: 'ANMELDEN',
+              AppLanguage.ru: 'Вход',
+              AppLanguage.en: 'Sign in',
+              AppLanguage.de: 'Anmelden',
             }),
             _AuthTab.signIn,
           ),
           tab(
             _t(const {
-              AppLanguage.ru: 'РЕГИСТРАЦИЯ',
-              AppLanguage.en: 'SIGN UP',
-              AppLanguage.de: 'REGISTRIEREN',
+              AppLanguage.ru: 'Регистрация',
+              AppLanguage.en: 'Sign up',
+              AppLanguage.de: 'Registrieren',
             }),
             _AuthTab.signUp,
           ),
@@ -689,25 +689,25 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
       decoration: BoxDecoration(
         color: palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border.withOpacity(0.45)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
           const SizedBox(width: 12),
-          Icon(icon, size: 16, color: onSurface.withOpacity(0.55)),
+          Icon(icon, size: 16, color: onSurface.withValues(alpha: 0.55)),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
               controller: controller,
               obscureText: obscure,
               keyboardType: keyboardType,
-              style: TextStyle(color: onSurface.withOpacity(0.95), fontSize: 14),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.95), fontSize: 14),
               decoration: InputDecoration(
                 isCollapsed: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 border: InputBorder.none,
                 hintText: hint,
-                hintStyle: TextStyle(color: onSurface.withOpacity(0.3), fontSize: 14),
+                hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.3), fontSize: 14),
               ),
             ),
           ),
@@ -732,19 +732,19 @@ class _DuelAuthSheetState extends State<_DuelAuthSheet> {
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            gradient: LinearGradient(colors: [accent.withOpacity(0.96), accent]),
+            gradient: LinearGradient(colors: [accent.withValues(alpha: 0.96), accent]),
             boxShadow: [
-              BoxShadow(color: accent.withOpacity(0.3), blurRadius: 16),
+              BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 16),
             ],
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: Colors.black.withOpacity(0.85),
+                color: Colors.black.withValues(alpha: 0.85),
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1.4,
+                letterSpacing: 0.3,
               ),
             ),
           ),

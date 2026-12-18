@@ -1,4 +1,4 @@
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 
 /// One lesson group inside an academy block (Firestore-backed).
 class RemoteAcademyLessonGroup {

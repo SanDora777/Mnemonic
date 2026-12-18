@@ -1,4 +1,25 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math';
+import 'dart:async';
+import 'package:mnemonika/progress/progress_service.dart';
+import 'package:mnemonika/profile/profile_session_service.dart';
+import 'package:mnemonika/trainer/trainer_limits.dart' show kTrainerElementCountMax;
+import 'package:mnemonika/trainer/pi_digits_service.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_id.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_scope.dart';
+import 'package:mnemonika/trainer/pi/pi_checkpoint.dart';
+import 'package:mnemonika/trainer/pi/pi_loci_route.dart';
+import 'package:mnemonika/trainer/pi/pi_loci_binding_service.dart';
+import 'package:mnemonika/trainer/pi/pi_session_builder.dart';
+import 'package:mnemonika/trainer/pi/pi_trainer_persistence.dart';
+import 'package:mnemonika/app/training/pi/widgets/pi_checkpoint_panel.dart';
+import 'package:mnemonika/app/training/pi/widgets/pi_loci_route_overlay.dart';
+import 'package:mnemonika/app/training/pi/widgets/pi_reading_digits_view.dart';
+import 'package:mnemonika/number_codes/number_codes_service.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 enum _PiPhase { setup, memorize, recall, done }
 
@@ -53,7 +74,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
   List<FocusNode> _recallFocusNodes = const [];
   final ScrollController _memorizerScrollController = ScrollController();
 
-  final List<_LociRoute> _trainingLociRoutes = <_LociRoute>[];
+  final List<LociRoute> _trainingLociRoutes = <LociRoute>[];
   int _selectedTrainingLociRoute = -1;
   int _lociStartIndex = 0;
   List<String> _attachedLociByElement = <String>[];
@@ -126,9 +147,9 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
       final savedStart = (prefs.getInt(_kStartOffset) ?? mastered).clamp(0, total);
       final digits = (prefs.getInt(_kStandardDigits) ?? 2).clamp(1, 3);
       final useCodes = prefs.getBool(_kUseCodes) ?? false;
-      final savedTotal = (prefs.getInt('$_kTrainingTotalCountPerModePrefsPrefix${TrainingMode.standard.name}') ?? 20)
+      final savedTotal = (prefs.getInt('$kTrainingTotalCountPerModePrefsPrefix${TrainingMode.standard.name}') ?? 20)
           .clamp(1, kTrainerElementCountMax);
-      final savedChunk = (prefs.getInt('$_kTrainingChunkCountPerModePrefsPrefix${TrainingMode.standard.name}') ?? 1)
+      final savedChunk = (prefs.getInt('$kTrainingChunkCountPerModePrefsPrefix${TrainingMode.standard.name}') ?? 1)
           .clamp(1, maxChunkForTrainingMode(TrainingMode.standard));
 
       await _reloadNumberCodes(digits);
@@ -190,11 +211,11 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
     await prefs.setInt(_kLociRouteIndex, _selectedTrainingLociRoute);
     await prefs.setInt(_kLociStartIndex, _lociStartIndex);
     await prefs.setInt(
-      '$_kTrainingTotalCountPerModePrefsPrefix${TrainingMode.standard.name}',
+      '$kTrainingTotalCountPerModePrefsPrefix${TrainingMode.standard.name}',
       _elementCount,
     );
     await prefs.setInt(
-      '$_kTrainingChunkCountPerModePrefsPrefix${TrainingMode.standard.name}',
+      '$kTrainingChunkCountPerModePrefsPrefix${TrainingMode.standard.name}',
       _chunkSize,
     );
   }
@@ -839,7 +860,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Text(_loadError!, textAlign: TextAlign.center, style: TextStyle(color: onSurface.withOpacity(0.75))),
+            child: Text(_loadError!, textAlign: TextAlign.center, style: TextStyle(color: onSurface.withValues(alpha: 0.75))),
           ),
           const SizedBox(height: 10),
           FilledButton(onPressed: _bootstrap, child: Text(_t(const {
@@ -873,9 +894,9 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                 accentColor: accent,
                 onSurface: onSurface,
                 title: _t(const {
-                  AppLanguage.ru: 'ЧЕКПОИНТЫ',
-                  AppLanguage.en: 'CHECKPOINTS',
-                  AppLanguage.de: 'CHECKPOINTS',
+                  AppLanguage.ru: 'Чекпоинты',
+                  AppLanguage.en: 'Checkpoints',
+                  AppLanguage.de: 'Checkpoints',
                 }),
                 saveLabel: _t(const {
                   AppLanguage.ru: '+ Точка',
@@ -915,7 +936,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: palette.border.withOpacity(0.3)),
+          border: Border.all(color: palette.border.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -958,7 +979,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? appAccentColor.value.withOpacity(0.15) : Colors.transparent,
+          color: isSelected ? appAccentColor.value.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
@@ -966,7 +987,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w300,
-            color: isSelected ? appAccentColor.value : onSurface.withOpacity(0.48),
+            color: isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.48),
           ),
         ),
       ),
@@ -984,9 +1005,9 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
       highlightGlobalDigitStart: _startOffset,
       showLoci: _activeTrainingLociRoute() != null,
       positionLabel: _t(const {
-        AppLanguage.ru: 'ПРОКРУТКА · НАЖМИТЕ БЛОК, ЧТОБЫ НАЧАТЬ С ЦИФРЫ',
-        AppLanguage.en: 'SCROLL · TAP A BLOCK TO START FROM THAT DIGIT',
-        AppLanguage.de: 'SCROLLEN · BLOCK TIPPEN FUER STARTZIFFER',
+        AppLanguage.ru: 'Прокрутка · нажмите блок, чтобы начать с цифры',
+        AppLanguage.en: 'Scroll · tap a block to start from that digit',
+        AppLanguage.de: 'Scrollen · Block Tippen Fuer Startziffer',
       }),
       onBlockTap: (block) {
         uiTapClick(UiClickSound.soft);
@@ -1011,15 +1032,15 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.layers_outlined, size: 14, color: onSurface.withOpacity(0.3)),
+                Icon(Icons.layers_outlined, size: 14, color: onSurface.withValues(alpha: 0.3)),
                 const SizedBox(width: 8),
                 Text(
                   AppTexts.get('modes_title'),
                   style: TextStyle(
                     fontSize: 10,
-                    letterSpacing: 2,
+                    letterSpacing: 0.3,
                     fontWeight: FontWeight.bold,
-                    color: onSurface.withOpacity(0.3),
+                    color: onSurface.withValues(alpha: 0.3),
                   ),
                 ),
               ],
@@ -1071,17 +1092,17 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             _t(const {AppLanguage.ru: 'Прогресс', AppLanguage.en: 'Progress', AppLanguage.de: 'Fortschritt'}),
-            style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.3),
           ),
           const SizedBox(height: 8),
-          Text(_progressLine(), style: TextStyle(color: onSurface.withOpacity(0.72), fontSize: 13, height: 1.35)),
+          Text(_progressLine(), style: TextStyle(color: onSurface.withValues(alpha: 0.72), fontSize: 13, height: 1.35)),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1113,7 +1134,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: palette.border.withOpacity(0.3)),
+          border: Border.all(color: palette.border.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1135,7 +1156,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? appAccentColor.value.withOpacity(0.15) : Colors.transparent,
+          color: isSelected ? appAccentColor.value.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
@@ -1143,7 +1164,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w300,
-            color: isSelected ? appAccentColor.value : onSurface.withOpacity(0.48),
+            color: isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.48),
           ),
         ),
       ),
@@ -1157,24 +1178,24 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
       ),
       child: SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: _useNumberCodes && canUse,
         onChanged: canUse ? _setUseNumberCodes : null,
-        activeColor: accent,
+        activeThumbColor: accent,
         title: Text(
           _t(const {
             AppLanguage.ru: 'Коды образов',
             AppLanguage.en: 'Image codes',
             AppLanguage.de: 'Bild-Codes',
           }),
-          style: TextStyle(color: onSurface.withOpacity(0.82), fontSize: 13),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.82), fontSize: 13),
         ),
         subtitle: Text(
           canUse ? _codesToggleHint() : _codesToggleEmptyHint(),
-          style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11),
         ),
       ),
     );
@@ -1226,7 +1247,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
       children: [
         Text(
           _startOffsetSettingTitle(),
-          style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14, color: onSurface.withOpacity(0.62)),
+          style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14, color: onSurface.withValues(alpha: 0.62)),
         ),
         const SizedBox(height: 15),
         Row(
@@ -1280,7 +1301,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
   }) {
     return Column(
       children: [
-        Text(title, style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14, color: onSurface.withOpacity(0.62))),
+        Text(title, style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14, color: onSurface.withValues(alpha: 0.62))),
         const SizedBox(height: 15),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1333,9 +1354,9 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         decoration: BoxDecoration(
           color: appPalette.value.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+          border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
         ),
-        child: Icon(icon, size: 18, color: appAccentColor.value.withOpacity(0.85)),
+        child: Icon(icon, size: 18, color: appAccentColor.value.withValues(alpha: 0.85)),
       ),
     );
   }
@@ -1346,7 +1367,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
     final end = min(start + chunk, _sessionElements.length);
     final totalChunks = (_sessionElements.length / chunk).ceil();
     final canGoBack = _currentChunkIndex > 0;
-    final accentTint = Color.lerp(onSurface, accent, 0.3)!.withOpacity(0.45);
+    final accentTint = Color.lerp(onSurface, accent, 0.3)!.withValues(alpha: 0.45);
     final formattedMemTime = _formatTime(_memorizationElapsedMs);
 
     return ValueListenableBuilder<NumberDisplayDirection>(
@@ -1375,7 +1396,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                         fontWeight: FontWeight.w400,
                         letterSpacing: 4,
                         decoration: TextDecoration.underline,
-                        decorationColor: accentTint.withOpacity(0.35),
+                        decorationColor: accentTint.withValues(alpha: 0.35),
                       ),
                     ),
                   ),
@@ -1409,7 +1430,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
               Text(
                 '${_currentChunkIndex + 1} / $totalChunks',
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.2),
+                  color: onSurface.withValues(alpha: 0.2),
                   fontSize: 12,
                   letterSpacing: 1,
                 ),
@@ -1468,7 +1489,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
               fontSize: horizontal ? 28 : 40,
               fontWeight: FontWeight.w100,
               letterSpacing: horizontal ? 2 : 4,
-              color: onSurface.withOpacity(0.9),
+              color: onSurface.withValues(alpha: 0.9),
             ),
           )
         : Text(
@@ -1477,7 +1498,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
               fontSize: horizontal ? 42 : 80,
               fontWeight: FontWeight.w100,
               letterSpacing: horizontal ? 4 : 8,
-              color: onSurface.withOpacity(0.9),
+              color: onSurface.withValues(alpha: 0.9),
               fontFamily: 'monospace',
             ),
           );
@@ -1487,9 +1508,9 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         Text(
           '#${digitStart + 1}',
           style: TextStyle(
-            color: onSurface.withOpacity(0.28),
+            color: onSurface.withValues(alpha: 0.28),
             fontSize: 9,
-            letterSpacing: 1.2,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -1501,7 +1522,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
             locus,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: appAccentColor.value.withOpacity(0.55),
+              color: appAccentColor.value.withValues(alpha: 0.55),
               fontSize: horizontal ? 9 : 10,
               fontStyle: FontStyle.italic,
             ),
@@ -1530,13 +1551,13 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: accentColor.withOpacity(0.4)),
+                  border: Border.all(color: accentColor.withValues(alpha: 0.4)),
                 ),
                 child: Center(
                   child: Text(
                     text,
                     style: TextStyle(
-                      letterSpacing: 3,
+                      letterSpacing: 0.3,
                       fontSize: 12,
                       color: accentColor,
                       fontWeight: FontWeight.bold,
@@ -1579,7 +1600,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
               Text(
                 formattedRecallTime,
                 style: TextStyle(
-                  color: Color.lerp(onSurface, accent, 0.3)!.withOpacity(0.45),
+                  color: Color.lerp(onSurface, accent, 0.3)!.withValues(alpha: 0.45),
                   fontSize: 18,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 4,
@@ -1594,17 +1615,17 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                   decoration: BoxDecoration(
                     color: appPalette.value.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+                    border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
                   ),
                   child: Row(
                     children: [
                       Icon(Icons.alt_route_rounded,
-                          size: 13, color: appAccentColor.value.withOpacity(0.92)),
+                          size: 13, color: appAccentColor.value.withValues(alpha: 0.92)),
                       const SizedBox(width: 4),
                       Text(
                         'Loci',
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.62),
+                          color: onSurface.withValues(alpha: 0.62),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1627,14 +1648,14 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
           const SizedBox(height: 6),
           Text(
             '$_correctElements / ${_sessionElements.length}',
-            style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 13),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 13),
           ),
           if (_firstWrongElementIndex != null) ...[
             const SizedBox(height: 8),
             Text(
               _firstMistakeWithLocusLabel(_firstWrongElementIndex!),
               textAlign: TextAlign.center,
-              style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
             ),
           ],
         ],
@@ -1706,15 +1727,15 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: appPalette.value.surface.withOpacity(0.9),
+            color: appPalette.value.surface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: onSurface.withOpacity(0.12)),
+            border: Border.all(color: onSurface.withValues(alpha: 0.12)),
           ),
           child: Text(
             '${recallSlot + 1}',
             style: TextStyle(
               fontSize: 9.5,
-              color: onSurface.withOpacity(0.68),
+              color: onSurface.withValues(alpha: 0.68),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1723,11 +1744,11 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
         ValueListenableBuilder<Color>(
           valueListenable: appAccentColor,
           builder: (context, accentColor, _) {
-            Color borderColor = onSurface.withOpacity(0.05);
+            Color borderColor = onSurface.withValues(alpha: 0.05);
             if (isCorrect) {
-              borderColor = const Color(0xFF00E676);
+              borderColor = AppColors.success;
             } else if (isWrong) {
-              borderColor = const Color(0xFFFF1744);
+              borderColor = AppColors.error;
             } else if (dataIndex < _recallFocusNodes.length &&
                 _recallFocusNodes[dataIndex].hasFocus) {
               borderColor = accentColor;
@@ -1803,7 +1824,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
             child: Text(
               expected,
               style: const TextStyle(
-                color: Color(0xFF00E676),
+                color: AppColors.success,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
               ),
@@ -1816,7 +1837,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                 locus,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.42),
+                  color: onSurface.withValues(alpha: 0.42),
                   fontSize: 9,
                   fontStyle: FontStyle.italic,
                 ),
@@ -1862,7 +1883,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
     setState(() {
       _trainingLociRoutes
         ..clear()
-        ..addAll(parsed.map((r) => _LociRoute(name: r.name, loci: r.loci)));
+        ..addAll(parsed.map((r) => LociRoute(name: r.name, loci: r.loci)));
       if (_trainingLociRoutes.isEmpty) {
         _selectedTrainingLociRoute = -1;
         _lociStartIndex = 0;
@@ -1880,7 +1901,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
     });
   }
 
-  _LociRoute? _activeTrainingLociRoute() {
+  LociRoute? _activeTrainingLociRoute() {
     if (_selectedTrainingLociRoute < 0 ||
         _selectedTrainingLociRoute >= _trainingLociRoutes.length) {
       return null;
@@ -1924,20 +1945,20 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasRoute
-                ? appAccentColor.value.withOpacity(0.42)
-                : appPalette.value.border.withOpacity(0.35),
+                ? appAccentColor.value.withValues(alpha: 0.42)
+                : appPalette.value.border.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.alt_route_rounded,
-                size: 14, color: appAccentColor.value.withOpacity(0.92)),
+                size: 14, color: appAccentColor.value.withValues(alpha: 0.92)),
             const SizedBox(width: 6),
             Text(
               hasRoute ? 'Loci #${_lociStartIndex + 1}' : 'Loci',
               style: TextStyle(
-                color: onSurface.withOpacity(0.62),
+                color: onSurface.withValues(alpha: 0.62),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -1976,7 +1997,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                     width: 34,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.18),
+                      color: onSurface.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(100),
                     ),
                   ),
@@ -2002,7 +2023,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                         de: 'Erstelle zuerst eine Route im Loci-Menue.',
                       ),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+                      style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
                     ),
                     const SizedBox(height: 10),
                     TextButton(
@@ -2036,7 +2057,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                               size: 18,
                               color: selected < 0
                                   ? appAccentColor.value
-                                  : onSurface.withOpacity(0.35),
+                                  : onSurface.withValues(alpha: 0.35),
                             ),
                             title: Text(
                               _lociText(
@@ -2045,7 +2066,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                                 de: 'Keine Route',
                               ),
                               style: TextStyle(
-                                color: onSurface.withOpacity(selected < 0 ? 0.92 : 0.72),
+                                color: onSurface.withValues(alpha: selected < 0 ? 0.92 : 0.72),
                                 fontWeight:
                                     selected < 0 ? FontWeight.w600 : FontWeight.w400,
                               ),
@@ -2067,12 +2088,12 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                                 size: 18,
                                 color: active
                                     ? appAccentColor.value
-                                    : onSurface.withOpacity(0.35),
+                                    : onSurface.withValues(alpha: 0.35),
                               ),
                               title: Text(
                                 _trainingLociRoutes[i].name,
                                 style: TextStyle(
-                                  color: onSurface.withOpacity(active ? 0.92 : 0.72),
+                                  color: onSurface.withValues(alpha: active ? 0.92 : 0.72),
                                   fontWeight:
                                       active ? FontWeight.w600 : FontWeight.w400,
                                 ),
@@ -2080,7 +2101,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                               subtitle: Text(
                                 '${_trainingLociRoutes[i].loci.length} loci',
                                 style: TextStyle(
-                                  color: onSurface.withOpacity(0.45),
+                                  color: onSurface.withValues(alpha: 0.45),
                                   fontSize: 11,
                                 ),
                               ),
@@ -2097,7 +2118,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                       const SizedBox(height: 6),
                       Text(
                         '${_lociText(ru: 'Стартовая точка', en: 'Start point', de: 'Startpunkt')}: ${safeStart + 1} - ${loci[safeStart]}',
-                        style: TextStyle(color: onSurface.withOpacity(0.72), fontSize: 12),
+                        style: TextStyle(color: onSurface.withValues(alpha: 0.72), fontSize: 12),
                       ),
                       Slider(
                         value: safeStart.toDouble(),
@@ -2186,7 +2207,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                 width: 34,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: onSurface.withOpacity(0.18),
+                  color: onSurface.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(100),
                 ),
               ),
@@ -2212,14 +2233,14 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                       leading: Text(
                         '${index + 1}',
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.5),
+                          color: onSurface.withValues(alpha: 0.5),
                           fontSize: 12,
                         ),
                       ),
                       title: Text(
                         locus.isEmpty ? '-' : locus,
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.85),
+                          color: onSurface.withValues(alpha: 0.85),
                           fontSize: 13,
                         ),
                       ),
@@ -2228,7 +2249,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                           : Text(
                               digitLabel,
                               style: TextStyle(
-                                color: onSurface.withOpacity(0.45),
+                                color: onSurface.withValues(alpha: 0.45),
                                 fontSize: 11,
                                 fontFamily: 'monospace',
                               ),
@@ -2258,19 +2279,19 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
           decoration: BoxDecoration(
             color: appPalette.value.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+            border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('${accuracy.toStringAsFixed(0)}%', style: TextStyle(color: accent, fontSize: 36, fontWeight: FontWeight.w200)),
-              Text('$_correctElements / $total', style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 14)),
+              Text('$_correctElements / $total', style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 14)),
               if (_firstWrongElementIndex != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   _firstMistakeLabel(_firstWrongElementIndex! + 1),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
                 ),
               ],
               if (perfect) ...[
@@ -2278,7 +2299,7 @@ class _PiTrainerScreenState extends State<PiTrainerScreen> {
                 Text(
                   _savedProgressLabel(),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: accent.withOpacity(0.85), fontSize: 12),
+                  style: TextStyle(color: accent.withValues(alpha: 0.85), fontSize: 12),
                 ),
               ],
               const SizedBox(height: 18),

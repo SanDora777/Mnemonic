@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show AppLanguage, AppTexts, appLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage, AppTexts;
 import 'academy_remote_service.dart';
 import 'academy_training_launcher.dart';
 import 'lesson_framework.dart';

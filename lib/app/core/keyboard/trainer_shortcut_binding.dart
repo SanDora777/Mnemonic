@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'trainer_shortcut_id.dart';
 
 /// Serializable keyboard binding (one trigger key + optional modifiers).
 class TrainerShortcutBinding {

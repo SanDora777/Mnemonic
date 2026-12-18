@@ -46,8 +46,9 @@ class TrainingRecordRules {
     required int totalItems,
     double? storedPercent,
   }) {
-    if (storedPercent != null && storedPercent >= 0)
+    if (storedPercent != null && storedPercent >= 0) {
       return storedPercent.clamp(0, 100);
+    }
     if (totalItems <= 0) return 0;
     return (correctItems / totalItems) * 100.0;
   }

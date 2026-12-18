@@ -10,7 +10,7 @@ import '../progress/progress_service.dart';
 import '../progress/quest_models.dart';
 import '../progress/quest_service.dart';
 import '../profile/profile_session_service.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -23,6 +23,7 @@ import '../training_record_rules.dart';
 import 'card_codes_deck.dart';
 import 'card_codes_service.dart';
 import 'playing_card_face.dart';
+import 'package:mnemonika/app/core/theme/app_tokens.dart';
 
 /// Editor + trainer for custom mnemonic images on playing cards.
 class CardCodesScreen extends StatefulWidget {
@@ -92,7 +93,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
         decoration: BoxDecoration(
           color: palette.background,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: palette.border.withOpacity(0.4)),
+          border: Border.all(color: palette.border.withValues(alpha: 0.4)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -116,7 +117,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(
-                    color: palette.border.withOpacity(0.35),
+                    color: palette.border.withValues(alpha: 0.35),
                   ),
                 ),
               ),
@@ -241,7 +242,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: onSurface.withOpacity(0.6), size: 20),
+              color: onSurface.withValues(alpha: 0.6), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -250,7 +251,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
             color: onSurface,
             fontSize: 14,
             fontWeight: FontWeight.w900,
-            letterSpacing: 2,
+            letterSpacing: 0.3,
           ),
         ),
         centerTitle: true,
@@ -260,7 +261,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
               tooltip: AppTexts.get('card_codes_trainer'),
               onPressed: withUiTap(_openTrainer, sound: UiClickSound.soft),
               icon: Icon(Icons.fitness_center_rounded,
-                  color: accent.withOpacity(0.85), size: 22),
+                  color: accent.withValues(alpha: 0.85), size: 22),
             ),
         ],
       ),
@@ -282,7 +283,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                                 'total': '${CardCodesDeck.codeCount}',
                               }),
                               style: TextStyle(
-                                color: onSurface.withOpacity(0.5),
+                                color: onSurface.withValues(alpha: 0.5),
                                 fontSize: 12,
                               ),
                             ),
@@ -295,10 +296,10 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: accent.withOpacity(0.12),
+                                  color: accent.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(12),
                                   border:
-                                      Border.all(color: accent.withOpacity(0.35)),
+                                      Border.all(color: accent.withValues(alpha: 0.35)),
                                 ),
                                 child: Text(
                                   AppTexts.get('card_codes_trainer'),
@@ -323,8 +324,8 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                           builder: (context, value, _) => LinearProgressIndicator(
                             value: value,
                             minHeight: 5,
-                            backgroundColor: onSurface.withOpacity(0.06),
-                            color: accent.withOpacity(0.75),
+                            backgroundColor: onSurface.withValues(alpha: 0.06),
+                            color: accent.withValues(alpha: 0.75),
                           ),
                         ),
                       ),
@@ -342,11 +343,11 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                       filled: true,
                       fillColor: palette.surface,
                       prefixIcon: Icon(Icons.search_rounded,
-                          size: 20, color: onSurface.withOpacity(0.4)),
+                          size: 20, color: onSurface.withValues(alpha: 0.4)),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide:
-                            BorderSide(color: palette.border.withOpacity(0.3)),
+                            BorderSide(color: palette.border.withValues(alpha: 0.3)),
                       ),
                     ),
                   ),
@@ -363,7 +364,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                         final suit = CardCodesDeck.suits[index];
                         final selected = _selectedSuit == suit;
                         final suitColor = suit == 'h' || suit == 'd'
-                            ? const Color(0xFFFF3B30)
+                            ? AppColors.danger
                             : accent;
                         return GestureDetector(
                           onTap: withUiTap(
@@ -377,13 +378,13 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                                 horizontal: 14, vertical: 9),
                             decoration: BoxDecoration(
                               color: selected
-                                  ? suitColor.withOpacity(0.14)
+                                  ? suitColor.withValues(alpha: 0.14)
                                   : palette.surface,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: selected
-                                    ? suitColor.withOpacity(0.5)
-                                    : palette.border.withOpacity(0.25),
+                                    ? suitColor.withValues(alpha: 0.5)
+                                    : palette.border.withValues(alpha: 0.25),
                               ),
                             ),
                             child: Row(
@@ -402,7 +403,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                                   style: TextStyle(
                                     color: selected
                                         ? suitColor
-                                        : onSurface.withOpacity(0.55),
+                                        : onSurface.withValues(alpha: 0.55),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -446,13 +447,13 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: has
-                                    ? accent.withOpacity(0.45)
-                                    : palette.border.withOpacity(0.22),
+                                    ? accent.withValues(alpha: 0.45)
+                                    : palette.border.withValues(alpha: 0.22),
                               ),
                               boxShadow: has
                                   ? [
                                       BoxShadow(
-                                        color: accent.withOpacity(0.08),
+                                        color: accent.withValues(alpha: 0.08),
                                         blurRadius: 10,
                                         offset: const Offset(0, 4),
                                       ),
@@ -479,7 +480,7 @@ class _CardCodesScreenState extends State<CardCodesScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        color: onSurface.withOpacity(0.72),
+                                        color: onSurface.withValues(alpha: 0.72),
                                         fontSize: 9,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -762,7 +763,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
           style: TextStyle(
             color: onSurface,
             fontSize: 13,
-            letterSpacing: 2,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -803,7 +804,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
         children: [
           Text(
             AppTexts.get('card_codes_count_label'),
-            style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
           ),
           const SizedBox(height: 10),
           Row(
@@ -847,7 +848,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
           const SizedBox(height: 16),
           Text(
             AppTexts.get('card_codes_direction_label'),
-            style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12),
           ),
           const SizedBox(height: 8),
           Row(
@@ -882,12 +883,12 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
             _direction == CardCodesTrainerDirection.forward
                 ? AppTexts.get('card_codes_direction_forward_hint')
                 : AppTexts.get('card_codes_direction_reverse_hint'),
-            style: TextStyle(color: onSurface.withOpacity(0.4), fontSize: 11),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.4), fontSize: 11),
           ),
           const SizedBox(height: 16),
           Text(
             AppTexts.get('card_codes_available', params: {'n': '$_available'}),
-            style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11),
           ),
           const Spacer(),
           FilledButton(
@@ -910,7 +911,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: onSurface.withOpacity(0.06),
+      color: onSurface.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: withUiTap(onTap, sound: UiClickSound.soft),
@@ -918,7 +919,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
         child: SizedBox(
           width: 44,
           height: 44,
-          child: Icon(icon, size: 20, color: onSurface.withOpacity(0.7)),
+          child: Icon(icon, size: 20, color: onSurface.withValues(alpha: 0.7)),
         ),
       ),
     );
@@ -938,19 +939,19 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
           color:
-              selected ? accent.withOpacity(0.14) : onSurface.withOpacity(0.04),
+              selected ? accent.withValues(alpha: 0.14) : onSurface.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
-                ? accent.withOpacity(0.5)
-                : onSurface.withOpacity(0.12),
+                ? accent.withValues(alpha: 0.5)
+                : onSurface.withValues(alpha: 0.12),
           ),
         ),
         child: Text(
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: selected ? accent : onSurface.withOpacity(0.65),
+            color: selected ? accent : onSurface.withValues(alpha: 0.65),
             fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
@@ -979,7 +980,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                     Text(
                       '${_index + 1} / ${_cards.length}',
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.45),
+                        color: onSurface.withValues(alpha: 0.45),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -990,7 +991,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                           ? AppTexts.get('card_codes_direction_reverse_short')
                           : AppTexts.get('card_codes_direction_forward_short'),
                       style: TextStyle(
-                        color: accent.withOpacity(0.65),
+                        color: accent.withValues(alpha: 0.65),
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,
@@ -1005,8 +1006,8 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                     : AppTexts.get('card_codes_hint_image_tooltip'),
                 child: Material(
                   color: _hintVisible
-                      ? accent.withOpacity(0.16)
-                      : onSurface.withOpacity(0.06),
+                      ? accent.withValues(alpha: 0.16)
+                      : onSurface.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     onTap: withUiTap(_toggleHint, sound: UiClickSound.soft),
@@ -1019,7 +1020,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                         size: 22,
                         color: _hintVisible
                             ? accent
-                            : onSurface.withOpacity(0.55),
+                            : onSurface.withValues(alpha: 0.55),
                       ),
                     ),
                   ),
@@ -1037,8 +1038,8 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 4,
-                backgroundColor: onSurface.withOpacity(0.06),
-                color: accent.withOpacity(0.7),
+                backgroundColor: onSurface.withValues(alpha: 0.06),
+                color: accent.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -1071,7 +1072,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                             image,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.9),
+                              color: onSurface.withValues(alpha: 0.9),
                               fontSize: 22,
                               fontWeight: FontWeight.w400,
                             ),
@@ -1093,7 +1094,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                             image,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.9),
+                              color: onSurface.withValues(alpha: 0.9),
                               fontSize: 26,
                               fontWeight: FontWeight.w400,
                             ),
@@ -1112,7 +1113,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                         image,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.9),
+                          color: onSurface.withValues(alpha: 0.9),
                           fontSize: 28,
                           fontWeight: FontWeight.w400,
                         ),
@@ -1151,9 +1152,9 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.12),
+              color: accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: accent.withOpacity(0.4)),
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [
@@ -1166,7 +1167,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                       'prev': '$_prevBest',
                     }),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.88),
+                      color: onSurface.withValues(alpha: 0.88),
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -1194,7 +1195,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
           const SizedBox(height: 16),
           _highlightCard(
             onSurface: onSurface,
-            accent: const Color(0xFFFF3B30),
+            accent: AppColors.danger,
             title: AppTexts.get('card_codes_weak_session'),
             card: slowest.card,
             image: slowest.image,
@@ -1219,7 +1220,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
           Text(
             AppTexts.get('number_pair_weak_overall'),
             style: TextStyle(
-              color: onSurface.withOpacity(0.5),
+              color: onSurface.withValues(alpha: 0.5),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -1240,7 +1241,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
           Text(
             AppTexts.get('number_pair_best_overall'),
             style: TextStyle(
-              color: onSurface.withOpacity(0.5),
+              color: onSurface.withValues(alpha: 0.5),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
@@ -1265,7 +1266,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: palette.border.withOpacity(0.28)),
+              border: Border.all(color: palette.border.withValues(alpha: 0.28)),
             ),
             child: Row(
               children: [
@@ -1282,7 +1283,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.78),
+                      color: onSurface.withValues(alpha: 0.78),
                       fontSize: 13,
                     ),
                   ),
@@ -1290,7 +1291,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
                 Text(
                   _formatMs(row.ms),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.45),
+                    color: onSurface.withValues(alpha: 0.45),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1327,12 +1328,12 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: palette.border.withOpacity(0.28)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.28)),
       ),
       child: Row(
         children: [
           Text(label,
-              style: TextStyle(color: onSurface.withOpacity(0.5), fontSize: 12)),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.5), fontSize: 12)),
           const Spacer(),
           Text(value,
               style: TextStyle(
@@ -1355,7 +1356,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: palette.border.withOpacity(0.22)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.22)),
       ),
       child: Row(
         children: [
@@ -1371,13 +1372,13 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
               image,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: onSurface.withOpacity(0.75), fontSize: 12),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontSize: 12),
             ),
           ),
           Text(
             time,
             style: TextStyle(
-              color: onSurface.withOpacity(0.42),
+              color: onSurface.withValues(alpha: 0.42),
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
@@ -1399,16 +1400,16 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: accent.withOpacity(0.08),
+        color: accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withOpacity(0.28)),
+        border: Border.all(color: accent.withValues(alpha: 0.28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
               style: TextStyle(
-                  color: onSurface.withOpacity(0.55),
+                  color: onSurface.withValues(alpha: 0.55),
                   fontSize: 11,
                   fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
@@ -1424,7 +1425,7 @@ class _CardCodesTrainerScreenState extends State<CardCodesTrainerScreen> {
               Expanded(
                 child: Text(image,
                     style: TextStyle(
-                        color: onSurface.withOpacity(0.85), fontSize: 14)),
+                        color: onSurface.withValues(alpha: 0.85), fontSize: 14)),
               ),
               Text(time,
                   style: TextStyle(

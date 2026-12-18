@@ -1,4 +1,16 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math';
+import 'dart:async';
+import 'dart:ui' as ui;
+import 'package:mnemonika/progress/progress_service.dart';
+import 'package:mnemonika/progress/quest_service.dart';
+import 'package:mnemonika/progress/quest_models.dart';
+import 'package:mnemonika/cloud/leaderboard_service.dart';
+import 'package:mnemonika/profile/profile_session_service.dart';
+import 'package:mnemonika/facts/facts_repository.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 enum _FactsPhase { setup, memorize, recall, done }
 enum _FactsRecallOrder { fromStart, fromEnd }
@@ -423,14 +435,14 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
         backgroundColor: Colors.transparent,
         title: Text(
           _t(const {
-            AppLanguage.ru: 'ФАКТЫ',
-            AppLanguage.en: 'FACTS',
-            AppLanguage.de: 'FAKTEN',
+            AppLanguage.ru: 'Факты',
+            AppLanguage.en: 'Facts',
+            AppLanguage.de: 'Fakten',
           }),
           style: TextStyle(
             color: onSurface,
             fontSize: 13,
-            letterSpacing: 2.4,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -471,7 +483,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
             Text(
               _loadError!,
               textAlign: TextAlign.center,
-              style: TextStyle(color: onSurface.withOpacity(0.75), fontSize: 12),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.75), fontSize: 12),
             ),
             const SizedBox(height: 10),
             FilledButton(
@@ -499,7 +511,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
             AppLanguage.de: 'Noch keine Fakten. Der Creator kann sie im Editor anlegen.',
           }),
           textAlign: TextAlign.center,
-          style: TextStyle(color: onSurface.withOpacity(0.65)),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.65)),
         ),
       );
     }
@@ -517,7 +529,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
             AppLanguage.en: 'Facts',
             AppLanguage.de: 'Fakten',
           })}: $count / ${pool.length}',
-          style: TextStyle(color: onSurface.withOpacity(0.58), fontSize: 12),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.58), fontSize: 12),
         ),
         Slider(
           value: count.toDouble(),
@@ -545,7 +557,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -558,7 +570,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
             children: [
               for (final level in FactDifficulty.values)
                 _chip(
-                  label: _difficultyLabel(level),
+                  label: difficultyLabel(level),
                   selected: _difficulty == level,
                   onTap: () => _setDifficulty(level),
                   onSurface: onSurface,
@@ -573,7 +585,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
             children: [
               for (final category in FactCategory.values)
                 _chip(
-                  label: _categoryLabel(category),
+                  label: categoryLabel(category),
                   selected: _category == category,
                   onTap: () => _setCategory(category),
                   onSurface: onSurface,
@@ -584,9 +596,9 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
           const SizedBox(height: 14),
           _sectionLabel(
             _t(const {
-              AppLanguage.ru: 'ORDER',
-              AppLanguage.en: 'ORDER',
-              AppLanguage.de: 'ORDER',
+              AppLanguage.ru: 'Order',
+              AppLanguage.en: 'Order',
+              AppLanguage.de: 'Order',
             }),
             onSurface,
           ),
@@ -633,10 +645,10 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
     return Text(
       label,
       style: TextStyle(
-        color: onSurface.withOpacity(0.45),
+        color: onSurface.withValues(alpha: 0.45),
         fontSize: 10,
         fontWeight: FontWeight.w800,
-        letterSpacing: 2,
+        letterSpacing: 0.3,
       ),
     );
   }
@@ -655,19 +667,19 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? accent.withOpacity(0.14) : Colors.transparent,
+          color: selected ? accent.withValues(alpha: 0.14) : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected
-                ? accent.withOpacity(0.55)
-                : appPalette.value.border.withOpacity(0.35),
+                ? accent.withValues(alpha: 0.55)
+                : appPalette.value.border.withValues(alpha: 0.35),
           ),
         ),
         child: Text(
           label,
           textAlign: centered ? TextAlign.center : TextAlign.start,
           style: TextStyle(
-            color: selected ? accent : onSurface.withOpacity(0.62),
+            color: selected ? accent : onSurface.withValues(alpha: 0.62),
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
           ),
@@ -764,7 +776,7 @@ class _FactsTrainerScreenState extends State<FactsTrainerScreen> {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          Text(label, style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 12)),
+          Text(label, style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 12)),
           const Spacer(),
           Text(
             value,
@@ -880,7 +892,7 @@ class _FactsRecallScreenState extends State<FactsRecallScreen> {
                   item.prompt.text,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.78),
+                    color: onSurface.withValues(alpha: 0.78),
                     fontSize: 24,
                     height: 1.45,
                     fontWeight: FontWeight.w300,
@@ -908,18 +920,18 @@ class _FactsRecallScreenState extends State<FactsRecallScreen> {
               AppLanguage.en: 'Restore the fact',
               AppLanguage.de: 'Fakt wiederherstellen',
             }),
-            hintStyle: TextStyle(color: onSurface.withOpacity(0.35)),
+            hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.35)),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: appPalette.value.border.withOpacity(0.35)),
+              borderSide: BorderSide(color: appPalette.value.border.withValues(alpha: 0.35)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: appPalette.value.border.withOpacity(0.35)),
+              borderSide: BorderSide(color: appPalette.value.border.withValues(alpha: 0.35)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: appAccentColor.value.withOpacity(0.8)),
+              borderSide: BorderSide(color: appAccentColor.value.withValues(alpha: 0.8)),
             ),
           ),
         ),
@@ -946,7 +958,7 @@ class _FactsRecallScreenState extends State<FactsRecallScreen> {
             }),
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: onSurface.withOpacity(0.62),
+              color: onSurface.withValues(alpha: 0.62),
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
@@ -978,16 +990,16 @@ class _FactsRecallScreenState extends State<FactsRecallScreen> {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: enabled
-                ? appPalette.value.border.withOpacity(0.38)
-                : appPalette.value.border.withOpacity(0.18),
+                ? appPalette.value.border.withValues(alpha: 0.38)
+                : appPalette.value.border.withValues(alpha: 0.18),
           ),
         ),
         child: Icon(
           icon,
           size: 18,
           color: enabled
-              ? Theme.of(context).colorScheme.onSurface.withOpacity(0.7)
-              : Theme.of(context).colorScheme.onSurface.withOpacity(0.22),
+              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)
+              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.22),
         ),
       ),
     );
@@ -1002,7 +1014,7 @@ Widget _trainerCard({Key? key, required Widget child}) {
     decoration: BoxDecoration(
       color: appPalette.value.surface,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+      border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
     ),
     child: child,
   );
@@ -1028,7 +1040,7 @@ Widget _factsTopBar({
               child: LinearProgressIndicator(
                 minHeight: 5,
                 value: progress.clamp(0.0, 1.0).toDouble(),
-                backgroundColor: appPalette.value.border.withOpacity(0.25),
+                backgroundColor: appPalette.value.border.withValues(alpha: 0.25),
                 valueColor: AlwaysStoppedAnimation<Color>(appAccentColor.value),
               ),
             ),
@@ -1051,7 +1063,7 @@ Widget _factsTopBar({
           label,
           textAlign: TextAlign.right,
           style: TextStyle(
-            color: onBackground.withOpacity(0.45),
+            color: onBackground.withValues(alpha: 0.45),
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.1,
@@ -1072,7 +1084,7 @@ Widget _factActionButton({
       style: ElevatedButton.styleFrom(
         backgroundColor: appAccentColor.value,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: appAccentColor.value.withOpacity(0.25),
+        disabledBackgroundColor: appAccentColor.value.withValues(alpha: 0.25),
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),

@@ -2,12 +2,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/core/app_session.dart';
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -597,7 +596,7 @@ class _AssociationTrainerScreenState extends State<AssociationTrainerScreen> {
               appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
-                foregroundColor: onSurf.withOpacity(0.74),
+                foregroundColor: onSurf.withValues(alpha: 0.74),
               ),
               body: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
@@ -673,7 +672,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
             style: TextStyle(
               height: 1.45,
               fontSize: 14.9,
-              color: onSurface.withOpacity(0.73),
+              color: onSurface.withValues(alpha: 0.73),
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -711,9 +710,9 @@ class AssociationTrainerIntroBody extends StatelessWidget {
             }),
             style: TextStyle(
               fontSize: 11,
-              letterSpacing: 1.3,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.w700,
-              color: onSurface.withOpacity(0.48),
+              color: onSurface.withValues(alpha: 0.48),
             ),
           ),
           const SizedBox(height: 8),
@@ -748,7 +747,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
             }),
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              color: accent.withOpacity(0.95),
+              color: accent.withValues(alpha: 0.95),
               fontSize: 13.9,
             ),
           ),
@@ -759,7 +758,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
               AppLanguage.en: 'Level',
               AppLanguage.de: 'Stufe',
             }),
-            style: TextStyle(fontSize: 11, color: onSurface.withOpacity(0.48)),
+            style: TextStyle(fontSize: 11, color: onSurface.withValues(alpha: 0.48)),
           ),
           const SizedBox(height: 8),
           Row(
@@ -807,10 +806,10 @@ class AssociationTrainerIntroBody extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(Icons.favorite_rounded,
-                      size: 14, color: accent.withOpacity(0.95)),
+                      size: 14, color: accent.withValues(alpha: 0.95)),
                   const SizedBox(width: 6),
                   Icon(Icons.favorite_rounded,
-                      size: 14, color: accent.withOpacity(0.95)),
+                      size: 14, color: accent.withValues(alpha: 0.95)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -825,7 +824,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12.2,
                         height: 1.35,
-                        color: onSurface.withOpacity(0.78),
+                        color: onSurface.withValues(alpha: 0.78),
                       ),
                     ),
                   ),
@@ -845,7 +844,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
                       'Mind. 70% in Stufe 1 zur Freischaltung',
                 }),
                 style: TextStyle(
-                    fontSize: 11, color: onSurface.withOpacity(0.45)),
+                    fontSize: 11, color: onSurface.withValues(alpha: 0.45)),
               ),
             ),
           const SizedBox(height: 36),
@@ -880,14 +879,14 @@ class AssociationTrainerIntroBody extends StatelessWidget {
   static Widget _bullet(String t, Color a, Color o) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(children: [
-          Icon(Icons.circle, size: 5, color: a.withOpacity(0.82)),
+          Icon(Icons.circle, size: 5, color: a.withValues(alpha: 0.82)),
           const SizedBox(width: 11),
           Expanded(
               child: Text(t,
                   style: TextStyle(
                       height: 1.38,
                       fontSize: 14,
-                      color: o.withOpacity(0.87)))),
+                      color: o.withValues(alpha: 0.87)))),
         ]),
       );
 
@@ -899,7 +898,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Icon(Icons.auto_awesome,
-                  size: 13, color: a.withOpacity(0.72)),
+                  size: 13, color: a.withValues(alpha: 0.72)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -909,7 +908,7 @@ class AssociationTrainerIntroBody extends StatelessWidget {
                   height: 1.42,
                   fontSize: 13.3,
                   fontStyle: FontStyle.italic,
-                  color: o.withOpacity(0.7),
+                  color: o.withValues(alpha: 0.7),
                 ),
               ),
             ),
@@ -960,10 +959,10 @@ class AssociationTrainerTrainingBody extends StatelessWidget {
           progressLabel,
           textAlign: TextAlign.center,
           style: TextStyle(
-            letterSpacing: 1.55,
+            letterSpacing: 0.3,
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            color: onSurface.withOpacity(0.44),
+            color: onSurface.withValues(alpha: 0.44),
           ),
         ),
         const SizedBox(height: 22),
@@ -979,7 +978,7 @@ class AssociationTrainerTrainingBody extends StatelessWidget {
                     value: math.max(0.002, 1 - frac.toDouble()),
                     strokeWidth: 4.8,
                     color: accent,
-                    backgroundColor: palette.border.withOpacity(0.5),
+                    backgroundColor: palette.border.withValues(alpha: 0.5),
                   ),
                 ),
                 Text(
@@ -987,7 +986,7 @@ class AssociationTrainerTrainingBody extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 29,
                       fontWeight: FontWeight.w200,
-                      color: onSurface.withOpacity(0.9)),
+                      color: onSurface.withValues(alpha: 0.9)),
                 ),
               ],
             ),
@@ -1004,11 +1003,11 @@ class AssociationTrainerTrainingBody extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: palette.border.withOpacity(0.45)),
+              border: Border.all(color: palette.border.withValues(alpha: 0.45)),
               boxShadow: [
                 BoxShadow(
                   blurRadius: 28,
-                  color: accent.withOpacity(0.09),
+                  color: accent.withValues(alpha: 0.09),
                   offset: const Offset(0, 14),
                 ),
               ],
@@ -1020,7 +1019,7 @@ class AssociationTrainerTrainingBody extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.06,
                   fontSize: 22,
-                  color: onSurface.withOpacity(0.96)),
+                  color: onSurface.withValues(alpha: 0.96)),
             ),
           ),
         ),
@@ -1058,7 +1057,7 @@ class AssociationTrainerFailOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.black.withOpacity(0.58),
+      color: Colors.black.withValues(alpha: 0.58),
       child: Center(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 32),
@@ -1066,14 +1065,14 @@ class AssociationTrainerFailOverlay extends StatelessWidget {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: palette.border.withOpacity(0.55)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.55)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Icon(Icons.heart_broken_rounded,
-                  size: 42, color: accent.withOpacity(0.9)),
+                  size: 42, color: accent.withValues(alpha: 0.9)),
               const SizedBox(height: 14),
               Text(
                 _txt({
@@ -1085,7 +1084,7 @@ class AssociationTrainerFailOverlay extends StatelessWidget {
                 style: TextStyle(
                     height: 1.38,
                     fontWeight: FontWeight.w500,
-                    color: onSurface.withOpacity(0.92),
+                    color: onSurface.withValues(alpha: 0.92),
                     fontSize: 17),
               ),
               const SizedBox(height: 22),
@@ -1148,8 +1147,8 @@ class AssociationTrainerRecallBody extends StatelessWidget {
           style: TextStyle(
               fontSize: 11.8,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-              color: onSurface.withOpacity(0.45)),
+              letterSpacing: 0.3,
+              color: onSurface.withValues(alpha: 0.45)),
         ),
         const SizedBox(height: 28),
         Text(
@@ -1163,12 +1162,12 @@ class AssociationTrainerRecallBody extends StatelessWidget {
               fontWeight: FontWeight.w500,
               height: 1.35,
               fontSize: 19,
-              color: onSurface.withOpacity(0.95)),
+              color: onSurface.withValues(alpha: 0.95)),
         ),
         const SizedBox(height: 28),
         ...List.generate(options.length, (i) {
           final label = options[i];
-          Color border = palette.border.withOpacity(0.4);
+          Color border = palette.border.withValues(alpha: 0.4);
           if (reveal) {
             final isCorrectSpot = i == correctIndex;
             final isPicked = pickedIndex == i;
@@ -1189,7 +1188,7 @@ class AssociationTrainerRecallBody extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                     vertical: 16, horizontal: 14),
                 decoration: BoxDecoration(
-                  color: palette.card.withOpacity(0.94),
+                  color: palette.card.withValues(alpha: 0.94),
                   borderRadius: BorderRadius.circular(17),
                   border: Border.all(
                     width: showGlow ? 1.45 : 0.9,
@@ -1204,7 +1203,7 @@ class AssociationTrainerRecallBody extends StatelessWidget {
                                         pickedIndex != correctIndex
                                     ? const Color(0xFFFF5252)
                                     : accent)
-                                .withOpacity(0.22),
+                                .withValues(alpha: 0.22),
                             offset: const Offset(0, 6),
                           ),
                         ],
@@ -1214,7 +1213,7 @@ class AssociationTrainerRecallBody extends StatelessWidget {
                     label,
                     style: TextStyle(
                       fontSize: 14.9,
-                      color: onSurface.withOpacity(0.92),
+                      color: onSurface.withValues(alpha: 0.92),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -1274,7 +1273,7 @@ class AssociationTrainerResultBody extends StatelessWidget {
             AppLanguage.en: 'Response pace:',
             AppLanguage.de: 'Tempo:',
           })} $rhythmRu',
-          style: TextStyle(color: onSurface.withOpacity(0.78)),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.78)),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 28),
@@ -1296,7 +1295,7 @@ class AssociationTrainerResultBody extends StatelessWidget {
               height: 1.5,
               fontSize: 16,
               fontWeight: FontWeight.w400,
-              color: onSurface.withOpacity(0.88)),
+              color: onSurface.withValues(alpha: 0.88)),
           textAlign: TextAlign.center,
         ),
         const Spacer(),
@@ -1400,7 +1399,7 @@ class _HeartState extends State<_Heart>
         final scale = 0.88 + 0.12 * t;
         final opacity = 0.18 + 0.82 * t;
         final col = Color.lerp(
-          widget.accent.withOpacity(0.35),
+          widget.accent.withValues(alpha: 0.35),
           widget.accent,
           t,
         );
@@ -1415,7 +1414,7 @@ class _HeartState extends State<_Heart>
               shadows: t > 0.35
                   ? [
                       Shadow(
-                        color: widget.accent.withOpacity(0.45 * t),
+                        color: widget.accent.withValues(alpha: 0.45 * t),
                         blurRadius: 14,
                       ),
                     ]
@@ -1462,14 +1461,14 @@ class _LvlTile extends StatelessWidget {
           border: Border.all(
             width: active ? 1.45 : 0.92,
             color: faded
-                ? accent.withOpacity(0.2)
+                ? accent.withValues(alpha: 0.2)
                 : active
-                    ? accent.withOpacity(0.7)
-                    : onSurface.withOpacity(0.19),
+                    ? accent.withValues(alpha: 0.7)
+                    : onSurface.withValues(alpha: 0.19),
           ),
-          color: palette.surface.withOpacity(faded ? 0.5 : 0.97),
+          color: palette.surface.withValues(alpha: faded ? 0.5 : 0.97),
           boxShadow: active
-              ? [BoxShadow(color: accent.withOpacity(0.2), blurRadius: 22)]
+              ? [BoxShadow(color: accent.withValues(alpha: 0.2), blurRadius: 22)]
               : null,
         ),
         alignment: Alignment.center,
@@ -1478,7 +1477,7 @@ class _LvlTile extends StatelessWidget {
           children: [
             if (showLockIcon) ...[
               Icon(Icons.lock_rounded,
-                  size: 16, color: onSurface.withOpacity(0.4)),
+                  size: 16, color: onSurface.withValues(alpha: 0.4)),
               const SizedBox(width: 5),
             ],
             Text(
@@ -1486,8 +1485,8 @@ class _LvlTile extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: faded
-                    ? onSurface.withOpacity(0.4)
-                    : onSurface.withOpacity(0.9),
+                    ? onSurface.withValues(alpha: 0.4)
+                    : onSurface.withValues(alpha: 0.9),
               ),
             ),
           ],
@@ -1543,13 +1542,13 @@ class __GlowChipButtonState extends State<_GlowChipButton>
   @override
   Widget build(BuildContext context) {
     final bgCol =
-        widget.subdued ? widget.palette.card : widget.accent.withOpacity(0.96);
+        widget.subdued ? widget.palette.card : widget.accent.withValues(alpha: 0.96);
     final fgCol = widget.subdued
-        ? Colors.white.withOpacity(0.88)
-        : Colors.black.withOpacity(0.8);
+        ? Colors.white.withValues(alpha: 0.88)
+        : Colors.black.withValues(alpha: 0.8);
     final border = Border.all(
         width: widget.subdued ? 0.9 : 0,
-        color: widget.accent.withOpacity(widget.subdued ? 0.43 : 0));
+        color: widget.accent.withValues(alpha: widget.subdued ? 0.43 : 0));
 
     final Animation<double> scaleAnim = Tween<double>(
       begin: 0.96,
@@ -1579,7 +1578,7 @@ class __GlowChipButtonState extends State<_GlowChipButton>
                   : [
                       BoxShadow(
                           blurRadius: 22,
-                          color: widget.accent.withOpacity(0.28),
+                          color: widget.accent.withValues(alpha: 0.28),
                           offset: const Offset(0, 8))
                     ],
             ),

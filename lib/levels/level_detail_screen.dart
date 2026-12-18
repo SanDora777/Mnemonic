@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show AppLanguage, AppPalette, appAccentColor, appPalette;
 import 'level_definitions.dart';
 import 'level_i18n.dart';
@@ -68,7 +67,7 @@ class _LevelDetailScreenState extends State<LevelDetailScreen> {
                         alignment: Alignment.centerLeft,
                         child: IconButton(
                           icon: Icon(Icons.arrow_back_ios_new_rounded,
-                              size: 18, color: onSurface.withOpacity(0.65)),
+                              size: 18, color: onSurface.withValues(alpha: 0.65)),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ),
@@ -80,9 +79,9 @@ class _LevelDetailScreenState extends State<LevelDetailScreen> {
                         }),
                         style: TextStyle(
                           fontSize: 10,
-                          letterSpacing: 3.5,
+                          letterSpacing: 0.3,
                           fontWeight: FontWeight.w800,
-                          color: onSurface.withOpacity(0.45),
+                          color: onSurface.withValues(alpha: 0.45),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -129,7 +128,7 @@ class _LevelDetailScreenState extends State<LevelDetailScreen> {
                         accent: accent,
                       ),
                       const SizedBox(height: 24),
-                      Container(height: 1, color: onSurface.withOpacity(0.08)),
+                      Container(height: 1, color: onSurface.withValues(alpha: 0.08)),
                       const SizedBox(height: 20),
                       Text(
                         levelTxt({
@@ -139,9 +138,9 @@ class _LevelDetailScreenState extends State<LevelDetailScreen> {
                         }),
                         style: TextStyle(
                           fontSize: 10,
-                          letterSpacing: 2,
+                          letterSpacing: 0.3,
                           fontWeight: FontWeight.w700,
-                          color: onSurface.withOpacity(0.38),
+                          color: onSurface.withValues(alpha: 0.38),
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -156,9 +155,9 @@ class _LevelDetailScreenState extends State<LevelDetailScreen> {
                         accent: accent,
                         palette: palette,
                         label: levelTxt({
-                          AppLanguage.ru: 'СТАРТ',
-                          AppLanguage.en: 'START',
-                          AppLanguage.de: 'START',
+                          AppLanguage.ru: 'Старт',
+                          AppLanguage.en: 'Start',
+                          AppLanguage.de: 'Start',
                         }),
                         onTap: () {
                           uiTapClick(UiClickSound.bright);
@@ -202,9 +201,9 @@ class _InfoBlock extends StatelessWidget {
           label.toUpperCase(),
           style: TextStyle(
             fontSize: 9,
-            letterSpacing: 2,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w700,
-            color: onSurface.withOpacity(0.35),
+            color: onSurface.withValues(alpha: 0.35),
           ),
         ),
         const SizedBox(height: 4),
@@ -213,7 +212,7 @@ class _InfoBlock extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: accent.withOpacity(0.92),
+            color: accent.withValues(alpha: 0.92),
           ),
         ),
       ],
@@ -258,13 +257,13 @@ class _StartButtonState extends State<_StartButton> {
           borderRadius: BorderRadius.circular(18),
           gradient: LinearGradient(
             colors: [
-              widget.accent.withOpacity(0.92),
-              widget.accent.withOpacity(0.55),
+              widget.accent.withValues(alpha: 0.92),
+              widget.accent.withValues(alpha: 0.55),
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: widget.accent.withOpacity(0.38),
+              color: widget.accent.withValues(alpha: 0.38),
               blurRadius: 22,
             ),
           ],
@@ -273,9 +272,9 @@ class _StartButtonState extends State<_StartButton> {
         child: Text(
           widget.label,
           style: TextStyle(
-            color: widget.palette.background.withOpacity(0.95),
+            color: widget.palette.background.withValues(alpha: 0.95),
             fontWeight: FontWeight.w800,
-            letterSpacing: 3,
+            letterSpacing: 0.3,
             fontSize: 13,
           ),
         ),

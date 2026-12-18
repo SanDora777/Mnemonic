@@ -1,4 +1,13 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:mnemonika/premium/premium_screen.dart';
+import 'package:mnemonika/notifications/creator_broadcast_service.dart';
+import 'package:mnemonika/notifications/smart_notification_service.dart';
+import 'package:mnemonika/app_creator.dart';
+import 'package:mnemonika/card_codes/card_codes_screens.dart' show CardCodesScreen;
+import 'package:mnemonika/audio/app_background_music.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.focusPremium = false});
@@ -137,12 +146,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 leading: Icon(
                   selected ? Icons.radio_button_checked : Icons.radio_button_off,
                   size: 18,
-                  color: selected ? accent : onSurface.withOpacity(0.35),
+                  color: selected ? accent : onSurface.withValues(alpha: 0.35),
                 ),
                 title: Text(
                   _numberDirectionLabel(value),
                   style: TextStyle(
-                    color: onSurface.withOpacity(selected ? 0.92 : 0.72),
+                    color: onSurface.withValues(alpha: selected ? 0.92 : 0.72),
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -159,7 +168,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: 34,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.18),
+                      color: onSurface.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(100),
                     ),
                   ),
@@ -184,7 +193,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     }),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.5),
+                      color: onSurface.withValues(alpha: 0.5),
                       fontSize: 11.5,
                       height: 1.35,
                     ),
@@ -247,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 elevation: 0,
                 leading: IconButton(
                   icon: Icon(Icons.arrow_back_ios_new_rounded,
-                      color: onSurface.withOpacity(0.65), size: 18),
+                      color: onSurface.withValues(alpha: 0.65), size: 18),
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
@@ -256,7 +265,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: onSurface,
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 3,
+                    letterSpacing: 0.3,
                   ),
                 ),
                 centerTitle: true,
@@ -267,9 +276,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   _sectionLabel(
                     AppTexts.translate({
-                      AppLanguage.ru: 'PREMIUM',
-                      AppLanguage.en: 'PREMIUM',
-                      AppLanguage.de: 'PREMIUM',
+                      AppLanguage.ru: 'Premium',
+                      AppLanguage.en: 'Premium',
+                      AppLanguage.de: 'Premium',
                     }),
                     onSurface,
                   ),
@@ -282,7 +291,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       boxShadow: _premiumHighlight
                           ? [
                               BoxShadow(
-                                color: accent.withOpacity(0.35),
+                                color: accent.withValues(alpha: 0.35),
                                 blurRadius: 18,
                                 spreadRadius: 1,
                               ),
@@ -317,9 +326,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 22),
                   _sectionLabel(
                     AppTexts.translate({
-                      AppLanguage.ru: 'ВНЕШНИЙ ВИД',
-                      AppLanguage.en: 'APPEARANCE',
-                      AppLanguage.de: 'AUSSEHEN',
+                      AppLanguage.ru: 'Внешний вид',
+                      AppLanguage.en: 'Appearance',
+                      AppLanguage.de: 'Aussehen',
                     }),
                     onSurface,
                   ),
@@ -378,9 +387,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 22),
                   _sectionLabel(
                     AppTexts.translate({
-                      AppLanguage.ru: 'ЗВУК И ОБРАТНАЯ СВЯЗЬ',
-                      AppLanguage.en: 'SOUND & FEEDBACK',
-                      AppLanguage.de: 'TON & RÜCKMELDUNG',
+                      AppLanguage.ru: 'Звук и обратная связь',
+                      AppLanguage.en: 'Sound & feedback',
+                      AppLanguage.de: 'Ton & Rückmeldung',
                     }),
                     onSurface,
                   ),
@@ -447,9 +456,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 22),
                     _sectionLabel(
                       AppTexts.translate({
-                        AppLanguage.ru: 'КОНТЕНТ (СОЗДАТЕЛЬ)',
-                        AppLanguage.en: 'CONTENT (CREATOR)',
-                        AppLanguage.de: 'INHALT (CREATOR)',
+                        AppLanguage.ru: 'Контент (создатель)',
+                        AppLanguage.en: 'Content (creator)',
+                        AppLanguage.de: 'Inhalt (Creator)',
                       }),
                       onSurface,
                     ),
@@ -487,9 +496,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 22),
                   _sectionLabel(
                     AppTexts.translate({
-                      AppLanguage.ru: 'УВЕДОМЛЕНИЯ',
-                      AppLanguage.en: 'NOTIFICATIONS',
-                      AppLanguage.de: 'BENACHRICHTIGUNGEN',
+                      AppLanguage.ru: 'Уведомления',
+                      AppLanguage.en: 'Notifications',
+                      AppLanguage.de: 'Benachrichtigungen',
                     }),
                     onSurface,
                   ),
@@ -519,9 +528,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 22),
                   _sectionLabel(
                     AppTexts.translate({
-                      AppLanguage.ru: 'ПАМЯТЬ',
-                      AppLanguage.en: 'MEMORY',
-                      AppLanguage.de: 'GEDÄCHTNIS',
+                      AppLanguage.ru: 'Память',
+                      AppLanguage.en: 'Memory',
+                      AppLanguage.de: 'Gedächtnis',
                     }),
                     onSurface,
                   ),
@@ -586,9 +595,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 22),
                     _sectionLabel(
                       AppTexts.translate({
-                        AppLanguage.ru: 'ИНТЕРФЕЙС',
-                        AppLanguage.en: 'INTERFACE',
-                        AppLanguage.de: 'OBERFLÄCHE',
+                        AppLanguage.ru: 'Интерфейс',
+                        AppLanguage.en: 'Interface',
+                        AppLanguage.de: 'Oberfläche',
                       }),
                       onSurface,
                     ),
@@ -620,9 +629,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 22),
                   _sectionLabel(
                     AppTexts.translate({
-                      AppLanguage.ru: 'АККАУНТ',
-                      AppLanguage.en: 'ACCOUNT',
-                      AppLanguage.de: 'KONTO',
+                      AppLanguage.ru: 'Аккаунт',
+                      AppLanguage.en: 'Account',
+                      AppLanguage.de: 'Konto',
                     }),
                     onSurface,
                   ),
@@ -659,10 +668,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Text(
         text,
         style: TextStyle(
-          color: onSurface.withOpacity(0.45),
+          color: onSurface.withValues(alpha: 0.45),
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          letterSpacing: 2.4,
+          letterSpacing: 0.3,
         ),
       ),
     );
@@ -673,7 +682,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withOpacity(0.4)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -685,7 +694,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.only(left: 62),
       child: Container(
         height: 1,
-        color: palette.border.withOpacity(0.32),
+        color: palette.border.withValues(alpha: 0.32),
       ),
     );
   }
@@ -731,7 +740,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.5),
+                        color: onSurface.withValues(alpha: 0.5),
                         fontSize: 11.5,
                       ),
                     ),
@@ -740,7 +749,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(width: 6),
               Icon(Icons.chevron_right_rounded,
-                  color: onSurface.withOpacity(0.32), size: 20),
+                  color: onSurface.withValues(alpha: 0.32), size: 20),
             ],
           ),
         ),
@@ -791,7 +800,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.5),
+                        color: onSurface.withValues(alpha: 0.5),
                         fontSize: 11.5,
                       ),
                     ),
@@ -818,8 +827,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       height: 36,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: accent.withOpacity(0.14),
-        border: Border.all(color: accent.withOpacity(0.35)),
+        color: accent.withValues(alpha: 0.14),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Icon(icon, color: accent, size: 18),
     );
@@ -833,7 +842,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(
           'Done by ',
           style: TextStyle(
-            color: onSurface.withOpacity(0.4),
+            color: onSurface.withValues(alpha: 0.4),
             fontSize: 11,
             letterSpacing: 0.2,
           ),
@@ -841,7 +850,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(
           'sandora778',
           style: TextStyle(
-            color: onSurface.withOpacity(0.55),
+            color: onSurface.withValues(alpha: 0.55),
             fontSize: 11,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.2,
@@ -911,7 +920,7 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
     final palette = widget.palette;
     final onSurface = widget.onSurface;
     final accent = widget.accent;
-    final fieldBorder = palette.border.withOpacity(0.45);
+    final fieldBorder = palette.border.withValues(alpha: 0.45);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -920,15 +929,15 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
           padding: const EdgeInsets.fromLTRB(8, 14, 8, 10),
           child: Text(
             AppTexts.translate({
-              AppLanguage.ru: 'РАССЫЛКА (СОЗДАТЕЛЬ)',
-              AppLanguage.en: 'BROADCAST (CREATOR)',
-              AppLanguage.de: 'BROADCAST (CREATOR)',
+              AppLanguage.ru: 'Рассылка (создатель)',
+              AppLanguage.en: 'Broadcast (creator)',
+              AppLanguage.de: 'Broadcast (Creator)',
             }),
             style: TextStyle(
-              color: onSurface.withOpacity(0.45),
+              color: onSurface.withValues(alpha: 0.45),
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              letterSpacing: 2.4,
+              letterSpacing: 0.3,
             ),
           ),
         ),
@@ -937,7 +946,7 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: palette.border.withOpacity(0.4)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.4)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -951,7 +960,7 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
                   AppLanguage.de:
                       'Kostenlos über Firestore: Nutzer mit geöffneter App erhalten eine Benachrichtigung. Keine Karte, kein Blaze.',
                 }),
-                style: TextStyle(color: onSurface.withOpacity(0.55), fontSize: 11.5, height: 1.35),
+                style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 11.5, height: 1.35),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -964,7 +973,7 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
                     AppLanguage.en: 'Title',
                     AppLanguage.de: 'Titel',
                   }),
-                  counterStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+                  counterStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: fieldBorder),
@@ -987,7 +996,7 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
                     AppLanguage.en: 'Notification text',
                     AppLanguage.de: 'Benachrichtigungstext',
                   }),
-                  counterStyle: TextStyle(color: onSurface.withOpacity(0.4)),
+                  counterStyle: TextStyle(color: onSurface.withValues(alpha: 0.4)),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: fieldBorder),
@@ -1014,7 +1023,7 @@ class _CreatorBroadcastSectionState extends State<_CreatorBroadcastSection> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       gradient: LinearGradient(
-                        colors: [accent.withOpacity(0.95), accent],
+                        colors: [accent.withValues(alpha: 0.95), accent],
                       ),
                     ),
                     child: Center(
@@ -1079,12 +1088,12 @@ class _CompactToggle extends StatelessWidget {
         height: 24,
         padding: const EdgeInsets.all(2.5),
         decoration: BoxDecoration(
-          color: value ? accent.withOpacity(0.85) : palette.border.withOpacity(0.55),
+          color: value ? accent.withValues(alpha: 0.85) : palette.border.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: value
-                ? accent.withOpacity(0.95)
-                : palette.border.withOpacity(0.7),
+                ? accent.withValues(alpha: 0.95)
+                : palette.border.withValues(alpha: 0.7),
             width: 1,
           ),
         ),
@@ -1100,7 +1109,7 @@ class _CompactToggle extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.18),
+                  color: Colors.black.withValues(alpha: 0.18),
                   blurRadius: 3,
                   offset: const Offset(0, 1),
                 ),

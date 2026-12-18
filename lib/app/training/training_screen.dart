@@ -1,4 +1,40 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math';
+import 'dart:async';
+import 'dart:convert';
+import 'package:mnemonika/progress/progress_service.dart';
+import 'package:mnemonika/progress/quest_service.dart';
+import 'package:mnemonika/progress/quest_models.dart';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/cloud/leaderboard_service.dart';
+import 'package:mnemonika/profile/profile_session_service.dart';
+import 'package:mnemonika/notifications/smart_notification_service.dart';
+import 'package:mnemonika/app/core/app_session.dart';
+import 'package:mnemonika/facts/facts_repository.dart';
+import 'package:mnemonika/duels/duel_screens.dart';
+import 'package:mnemonika/duels/duel_trainer_bridge.dart';
+import 'package:mnemonika/duels/duel_service.dart';
+import 'package:mnemonika/duels/duel_disciplines.dart' show answerMatches, decodeFaceItem, generateLocalDuelItems, duelTrainerMaxChunkOnScreen;
+import 'package:mnemonika/trainer/trainer_limits.dart' show kTrainerElementCountMax;
+import 'package:mnemonika/training_connectivity.dart';
+import 'package:mnemonika/training_history_service.dart';
+import 'package:mnemonika/public_stats_scoring.dart';
+import 'package:mnemonika/training_record_rules.dart';
+import 'package:mnemonika/widgets/playing_card_suit.dart';
+import 'package:mnemonika/levels/level_definitions.dart';
+import 'package:mnemonika/levels/level_detail_screen.dart' show LevelStartResult;
+import 'package:mnemonika/levels/level_trainer_settings.dart';
+import 'package:mnemonika/levels/level_completion_overlay.dart';
+import 'package:mnemonika/levels/level_progress_service.dart';
+import 'package:mnemonika/levels/level_i18n.dart';
+import 'package:mnemonika/levels/levels_path_screen.dart';
+import 'package:mnemonika/trainer/face_catalog_service.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_id.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_scope.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 enum _NumbersSubMode { standard, matrix, pi }
 
@@ -56,7 +92,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   /// Зафиксировано при старте сессии запоминания (не меняется во время прохождения).
   int _activeSessionMemCapSec = 0;
   int _standardDigits = 2;
-  final List<_LociRoute> _trainingLociRoutes = <_LociRoute>[];
+  final List<LociRoute> _trainingLociRoutes = <LociRoute>[];
   int _selectedTrainingLociRoute = -1;
   int _lociStartIndex = 0;
   List<String> _attachedLociByElement = <String>[];
@@ -124,12 +160,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() => _cardsShuffledDeckMode =
-        prefs.getBool(_kPrefsCardsShuffledDeck) ?? false);
+        prefs.getBool(kPrefsCardsShuffledDeck) ?? false);
   }
 
   Future<void> _persistCardsDeckModePref() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_kPrefsCardsShuffledDeck, _cardsShuffledDeckMode);
+    await prefs.setBool(kPrefsCardsShuffledDeck, _cardsShuffledDeckMode);
   }
 
   Future<void> _loadWordsTrainingPrefs() async {
@@ -175,10 +211,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
   }
 
   String _totalCountPrefsKeyForMode(TrainingMode mode) =>
-      '$_kTrainingTotalCountPerModePrefsPrefix${mode.name}';
+      '$kTrainingTotalCountPerModePrefsPrefix${mode.name}';
 
   String _chunkCountPrefsKeyForMode(TrainingMode mode) =>
-      '$_kTrainingChunkCountPerModePrefsPrefix${mode.name}';
+      '$kTrainingChunkCountPerModePrefsPrefix${mode.name}';
 
   int _maxChunkForMode(TrainingMode mode) => maxChunkForTrainingMode(mode);
 
@@ -235,7 +271,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   Future<void> _loadSessionMemCapPref() async {
     final p = await SharedPreferences.getInstance();
-    final raw = p.getInt(_kTrainingSessionMemCapSecPrefsKey);
+    final raw = p.getInt(kTrainingSessionMemCapSecPrefsKey);
     if (!mounted) return;
     final v = raw == null || raw <= 0 ? 0 : raw.clamp(15, 7200);
     setState(() => _sessionMemCapSec = v);
@@ -244,7 +280,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Future<void> _persistSessionMemCapPref() async {
     final p = await SharedPreferences.getInstance();
     await p.setInt(
-      _kTrainingSessionMemCapSecPrefsKey,
+      kTrainingSessionMemCapSecPrefsKey,
       _sessionMemCapSec <= 0 ? 0 : _sessionMemCapSec,
     );
   }
@@ -326,8 +362,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   Future<void> _loadTrainingLociRoutes() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kLociRoutesPrefsKey);
-    final parsed = <_LociRoute>[];
+    final raw = prefs.getString(kLociRoutesPrefsKey);
+    final parsed = <LociRoute>[];
     if (raw != null && raw.trim().isNotEmpty) {
       try {
         final decoded = jsonDecode(raw);
@@ -335,7 +371,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           parsed.addAll(
             decoded
                 .whereType<Map>()
-                .map((e) => _LociRoute.fromJson(Map<String, dynamic>.from(e)))
+                .map((e) => LociRoute.fromJson(Map<String, dynamic>.from(e)))
                 .where((e) => e.name.trim().isNotEmpty && e.loci.isNotEmpty),
           );
         }
@@ -390,7 +426,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
     final accent = appAccentColor.value;
     await showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.45),
+      barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) {
         return Dialog(
           insetPadding: const EdgeInsets.symmetric(horizontal: 28),
@@ -405,18 +441,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: accent.withOpacity(0.08),
+                    color: accent.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.wifi_off_rounded,
-                      size: 32, color: accent.withOpacity(0.88)),
+                      size: 32, color: accent.withValues(alpha: 0.88)),
                 ),
                 const SizedBox(height: 18),
                 Text(
                   AppTexts.get('offline_photo_faces_title'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.94),
+                    color: onSurface.withValues(alpha: 0.94),
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
@@ -427,7 +463,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   AppTexts.get('offline_photo_faces_message'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.62),
+                    color: onSurface.withValues(alpha: 0.62),
                     fontSize: 14,
                     fontWeight: FontWeight.w300,
                     height: 1.45,
@@ -869,10 +905,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
   int _duelRecallDeadlineMs = 0;
   int _preloadedImageCount = 0;
   int _totalImagesToPreload = 0;
-  int _activeImageSlot = 1;
-  int _selectedImageIndex = -1;
-  int _currentPage = 0;
-  final int _slotPage = 0;
 
   List<TextEditingController> _controllers = [];
   List<FocusNode> _focusNodes = [];
@@ -896,7 +928,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
   String _resultComparisonLine = '';
   String _streakLine = '';
   int _xpEarnedLast = 0;
-  bool _perfectMemLast = false;
   String _selectedFaceNamePool = 'ENGNAME';
   AppLanguage _selectedWordsLanguage = AppLanguage.ru;
   final Map<AppLanguage, int> _wordsCountByLanguage = {};
@@ -1057,7 +1088,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       await LevelProgressService.instance.markCompleted(level.id);
       final streak = ProgressService.instance.progress.value.streak;
       final speedBonus = level.isSpeedChallenge && passedTime;
-      final bonusXp = 120;
+      const bonusXp = 120;
       await ProgressService.instance.addXP(bonusXp, countForStreak: false);
       if (mounted) {
         setState(() {
@@ -1203,32 +1234,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
     }
   }
 
-  Future<String> _downloadFaceImageAsBase64(String imageUrl) async {
-    for (int attempt = 0; attempt < 3; attempt++) {
-      try {
-        final uri = Uri.parse(imageUrl);
-        final data = await NetworkAssetBundle(uri).load(uri.toString());
-        final bytes = data.buffer.asUint8List();
-        if (bytes.isNotEmpty) return base64Encode(bytes);
-      } catch (_) {
-        if (attempt < 2) {
-          await Future.delayed(Duration(milliseconds: 120 + (attempt * 180)));
-        }
-      }
-    }
-    return '';
-  }
-
-  String _faceFingerprint(String imageData) {
-    if (imageData.isEmpty) return '';
-    if (imageData.length <= 900) return imageData;
-    final first = imageData.substring(0, 300);
-    final middleStart = (imageData.length ~/ 2) - 150;
-    final middle = imageData.substring(middleStart, middleStart + 300);
-    final last = imageData.substring(imageData.length - 300);
-    return '$first|$middle|$last|${imageData.length}';
-  }
-
   ImageProvider _faceImageProvider(
       ({String name, String imageUrl, String imageData}) person) {
     return faceEntryImageProvider(
@@ -1253,47 +1258,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   String _normalizePersonName(String value) {
     return value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-  }
-
-  List<String> _parseFaceNames(String raw) {
-    String cleanSingleName(String value) {
-      final parts = value.trim().split(RegExp(r'\s+'));
-      final firstToken = parts.isEmpty ? '' : parts.first;
-      final cleaned =
-          firstToken.replaceAll(RegExp(r"[^A-Za-zА-Яа-яЁёÄÖÜäöüẞß'\-]"), '');
-      return cleaned.trim();
-    }
-
-    return raw
-        .split(RegExp(r'[\r\n,;]+'))
-        .map(cleanSingleName)
-        .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList(growable: false)
-      ..shuffle();
-  }
-
-  String _faceNameAssetPath() {
-    switch (_selectedFaceNamePool) {
-      case 'GERNAME':
-        return 'assets/facenames/gername.txt';
-      case 'RUNAME':
-        return 'assets/facenames/runame.txt';
-      case 'RUINTERNATIONAL':
-        return 'assets/facenames/ruinternational name.txt';
-      case 'ENGNAME':
-      default:
-        return 'assets/facenames/engname.txt';
-    }
-  }
-
-  Future<List<String>> _loadFaceNamesForCurrentSelection() async {
-    try {
-      final raw = await rootBundle.loadString(_faceNameAssetPath());
-      return _parseFaceNames(raw);
-    } catch (_) {
-      return const [];
-    }
   }
 
   String _facePoolLabel() {
@@ -1799,16 +1763,16 @@ class _TrainingScreenState extends State<TrainingScreen> {
       _imageProviders =
           _data.map(_decodeFaceEntry).map(_faceImageProvider).toList();
     } else {
-      if (total > _kTrainingImagePoolSize) {
-        total = _kTrainingImagePoolSize;
+      if (total > kTrainingImagePoolSize) {
+        total = kTrainingImagePoolSize;
         _totalCountController.text = total.toString();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(_lociText(
-                ru: 'До $_kTrainingImagePoolSize уникальных картинок без повторов',
-                en: 'Up to $_kTrainingImagePoolSize unique images without repeats',
-                de: 'Bis $_kTrainingImagePoolSize einzigartige Bilder ohne Wiederholungen',
+                ru: 'До $kTrainingImagePoolSize уникальных картинок без повторов',
+                en: 'Up to $kTrainingImagePoolSize unique images without repeats',
+                de: 'Bis $kTrainingImagePoolSize einzigartige Bilder ohne Wiederholungen',
               )),
             ),
           );
@@ -2040,10 +2004,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       if (_selectedMode == TrainingMode.images) {
         _shuffledImageIndices.shuffle();
         _imageAnswerOrder = List<int?>.filled(_data.length, null);
-        _activeImageSlot = 1;
         _slotController.text = '1';
-        _selectedImageIndex = -1;
-        _currentPage = 0;
       } else if (_selectedMode == TrainingMode.faces) {
         _shuffledFaceIndices = List.generate(_data.length, (i) => i)..shuffle();
         for (final c in _controllers) {
@@ -2206,7 +2167,6 @@ class _TrainingScreenState extends State<TrainingScreen> {
       debugPrint('Smart notification sync skipped: $e');
     }
 
-    _perfectMemLast = correctCount >= 10;
     if (_isAcademyLessonRun || _isHistoryReplay || _isDuelRun) {
       _xpEarnedLast = 0;
     } else {
@@ -2319,8 +2279,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
       'avgMemMsPerEl': avgMemMsPerEl,
     };
     historyRaw.insert(0, jsonEncode(entry));
-    if (historyRaw.length > _kMaxHistoryPerMode) {
-      historyRaw.removeRange(_kMaxHistoryPerMode, historyRaw.length);
+    if (historyRaw.length > kMaxHistoryPerMode) {
+      historyRaw.removeRange(kMaxHistoryPerMode, historyRaw.length);
     }
     await prefs.setStringList(historyKey, historyRaw);
 
@@ -2416,9 +2376,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Future<void> _maybePulseElementStatsButton() async {
     if (!mounted || _data.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
-    final shownCount = prefs.getInt(_kElementStatsHintCountPrefsKey) ?? 0;
+    final shownCount = prefs.getInt(kElementStatsHintCountPrefsKey) ?? 0;
     if (shownCount >= 5) return;
-    await prefs.setInt(_kElementStatsHintCountPrefsKey, shownCount + 1);
+    await prefs.setInt(kElementStatsHintCountPrefsKey, shownCount + 1);
     _startElementStatsButtonPulse();
   }
 
@@ -2567,7 +2527,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             if (_isSessionFinalizing && _deferResultsForActiveLevel)
               Positioned.fill(
                 child: ColoredBox(
-                  color: appPalette.value.background.withOpacity(0.92),
+                  color: appPalette.value.background.withValues(alpha: 0.92),
                   child: const Center(
                       child: CircularProgressIndicator(strokeWidth: 2)),
                 ),
@@ -2654,18 +2614,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withOpacity(0.35)),
-        color: accent.withOpacity(0.06),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+        color: accent.withValues(alpha: 0.06),
       ),
       child: Row(
         children: [
-          Icon(Icons.flag_outlined, size: 16, color: accent.withOpacity(0.85)),
+          Icon(Icons.flag_outlined, size: 16, color: accent.withValues(alpha: 0.85)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               '${levelGoalTitle(level)} · ${level.requiredAccuracy.toStringAsFixed(0)}%',
               style: TextStyle(
-                color: onSurface.withOpacity(0.72),
+                color: onSurface.withValues(alpha: 0.72),
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -2680,7 +2640,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               });
             },
             child: Icon(Icons.close_rounded,
-                size: 18, color: onSurface.withOpacity(0.35)),
+                size: 18, color: onSurface.withValues(alpha: 0.35)),
           ),
         ],
       ),
@@ -2697,17 +2657,17 @@ class _TrainingScreenState extends State<TrainingScreen> {
           vertical: compact ? 7 : 8,
         ),
         decoration: BoxDecoration(
-          color: appPalette.value.surface.withOpacity(0.92),
+          color: appPalette.value.surface.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _activeLevelChallenge != null
-                ? appAccentColor.value.withOpacity(0.55)
-                : appPalette.value.border.withOpacity(0.35),
+                ? appAccentColor.value.withValues(alpha: 0.55)
+                : appPalette.value.border.withValues(alpha: 0.35),
           ),
           boxShadow: _activeLevelChallenge != null
               ? [
                   BoxShadow(
-                    color: appAccentColor.value.withOpacity(0.22),
+                    color: appAccentColor.value.withValues(alpha: 0.22),
                     blurRadius: 14,
                   ),
                 ]
@@ -2719,13 +2679,13 @@ class _TrainingScreenState extends State<TrainingScreen> {
             Icon(
               Icons.hub_outlined,
               size: compact ? 13 : 14,
-              color: appAccentColor.value.withOpacity(0.9),
+              color: appAccentColor.value.withValues(alpha: 0.9),
             ),
             const SizedBox(width: 6),
             Text(
-              _lociText(ru: 'УРОВЕНЬ', en: 'LEVEL', de: 'STUFE'),
+              _lociText(ru: 'Уровень', en: 'Level', de: 'Stufe'),
               style: TextStyle(
-                color: onSurface.withOpacity(0.62),
+                color: onSurface.withValues(alpha: 0.62),
                 fontSize: compact ? 10 : 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.6,
@@ -2762,11 +2722,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            _lociText(ru: 'ПРИГОТОВЬСЯ', en: 'GET READY', de: 'BEREIT MACHEN'),
+            _lociText(ru: 'Приготовься', en: 'Get Ready', de: 'Bereit Machen'),
             style: TextStyle(
-              color: onSurface.withOpacity(0.45),
+              color: onSurface.withValues(alpha: 0.45),
               fontSize: 12,
-              letterSpacing: 4,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -2783,9 +2743,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
         decoration: BoxDecoration(
-          color: accent.withOpacity(0.12),
+          color: accent.withValues(alpha: 0.12),
           border: Border(
-            bottom: BorderSide(color: accent.withOpacity(0.35)),
+            bottom: BorderSide(color: accent.withValues(alpha: 0.35)),
           ),
         ),
         child: Row(
@@ -2800,7 +2760,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   de: 'Duell beendet — Antworten unten prüfen',
                 ),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.82),
+                  color: onSurface.withValues(alpha: 0.82),
                   fontSize: 11.5,
                   height: 1.3,
                 ),
@@ -2819,14 +2779,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
               ),
               child: Text(
                 _lociText(
-                  ru: 'ИТОГИ',
-                  en: 'RESULTS',
-                  de: 'ERGEBNIS',
+                  ru: 'Итоги',
+                  en: 'Results',
+                  de: 'Ergebnis',
                 ),
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 11,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.3,
                 ),
               ),
             ),
@@ -2851,9 +2811,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: accent.withOpacity(0.10),
+        color: accent.withValues(alpha: 0.10),
         border: Border(
-          bottom: BorderSide(color: accent.withOpacity(0.28)),
+          bottom: BorderSide(color: accent.withValues(alpha: 0.28)),
         ),
       ),
       child: Row(
@@ -2863,7 +2823,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             height: 14,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: accent.withOpacity(0.9),
+              color: accent.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(width: 10),
@@ -2873,7 +2833,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: onSurface.withOpacity(0.78),
+                color: onSurface.withValues(alpha: 0.78),
                 fontSize: 11.5,
                 height: 1.3,
                 letterSpacing: 0.2,
@@ -2906,14 +2866,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.layers_outlined,
-                      size: 14, color: onSurface.withOpacity(0.3)),
+                      size: 14, color: onSurface.withValues(alpha: 0.3)),
                   const SizedBox(width: 8),
                   Text(AppTexts.get('modes_title'),
                       style: TextStyle(
                           fontSize: 10,
-                          letterSpacing: 2,
+                          letterSpacing: 0.3,
                           fontWeight: FontWeight.bold,
-                          color: onSurface.withOpacity(0.3))),
+                          color: onSurface.withValues(alpha: 0.3))),
                 ],
               ),
               const SizedBox(height: 16),
@@ -2930,14 +2890,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.style_rounded,
-                      size: 14, color: onSurface.withOpacity(0.3)),
+                      size: 14, color: onSurface.withValues(alpha: 0.3)),
                   const SizedBox(width: 8),
                   Text(AppTexts.get('modes_title'),
                       style: TextStyle(
                           fontSize: 10,
-                          letterSpacing: 2,
+                          letterSpacing: 0.3,
                           fontWeight: FontWeight.bold,
-                          color: onSurface.withOpacity(0.3))),
+                          color: onSurface.withValues(alpha: 0.3))),
                 ],
               ),
               const SizedBox(height: 16),
@@ -2951,13 +2911,13 @@ class _TrainingScreenState extends State<TrainingScreen> {
               const SizedBox(height: 12),
               Text(
                 _lociText(
-                  ru: 'Картинки не повторяются, пока не пройдёте весь каталог ($_kTrainingImagePoolSize)',
-                  en: 'Images won\'t repeat until you\'ve seen all $_kTrainingImagePoolSize',
-                  de: 'Bilder wiederholen sich erst nach allen $_kTrainingImagePoolSize',
+                  ru: 'Картинки не повторяются, пока не пройдёте весь каталог ($kTrainingImagePoolSize)',
+                  en: 'Images won\'t repeat until you\'ve seen all $kTrainingImagePoolSize',
+                  de: 'Bilder wiederholen sich erst nach allen $kTrainingImagePoolSize',
                 ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.4),
+                  color: onSurface.withValues(alpha: 0.4),
                   fontSize: 10,
                   height: 1.4,
                   fontStyle: FontStyle.italic,
@@ -2974,7 +2934,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.4),
+                  color: onSurface.withValues(alpha: 0.4),
                   fontSize: 10,
                   height: 1.4,
                   fontStyle: FontStyle.italic,
@@ -3049,7 +3009,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: palette.border.withOpacity(0.3)),
+              border: Border.all(color: palette.border.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -3068,7 +3028,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               AppTexts.get('settings_matrix_desc'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: onSurface.withOpacity(0.4),
+                color: onSurface.withValues(alpha: 0.4),
                 fontSize: 10,
                 height: 1.4,
                 fontStyle: FontStyle.italic,
@@ -3086,7 +3046,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               ),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: onSurface.withOpacity(0.4),
+                color: onSurface.withValues(alpha: 0.4),
                 fontSize: 10,
                 height: 1.4,
                 fontStyle: FontStyle.italic,
@@ -3120,9 +3080,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
           ),
           style: TextStyle(
             fontSize: 10,
-            letterSpacing: 1.4,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.bold,
-            color: onSurface.withOpacity(0.35),
+            color: onSurface.withValues(alpha: 0.35),
           ),
         ),
         const SizedBox(height: 10),
@@ -3131,7 +3091,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: palette.border.withOpacity(0.3)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.3)),
           ),
           child: Wrap(
             alignment: WrapAlignment.center,
@@ -3152,7 +3112,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           ),
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: onSurface.withOpacity(0.4),
+            color: onSurface.withValues(alpha: 0.4),
             fontSize: 10,
             height: 1.4,
             fontStyle: FontStyle.italic,
@@ -3181,7 +3141,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? appAccentColor.value.withOpacity(0.15)
+              ? appAccentColor.value.withValues(alpha: 0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
@@ -3192,7 +3152,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w300,
             color: isSelected
                 ? appAccentColor.value
-                : onSurface.withOpacity(0.48),
+                : onSurface.withValues(alpha: 0.48),
           ),
         ),
       ),
@@ -3209,7 +3169,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: palette.border.withOpacity(0.3)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -3226,7 +3186,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             AppTexts.get('settings_cards_deck_desc'),
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: onSurface.withOpacity(0.4),
+              color: onSurface.withValues(alpha: 0.4),
               fontSize: 10,
               height: 1.4,
               fontStyle: FontStyle.italic,
@@ -3253,7 +3213,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? appAccentColor.value.withOpacity(0.15)
+              ? appAccentColor.value.withValues(alpha: 0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
@@ -3263,7 +3223,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w200,
             color:
-                isSelected ? appAccentColor.value : onSurface.withOpacity(0.4),
+                isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.4),
           ),
         ),
       ),
@@ -3279,9 +3239,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
           'Диапазон чисел',
           style: TextStyle(
               fontSize: 10,
-              letterSpacing: 1.4,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.bold,
-              color: onSurface.withOpacity(0.35)),
+              color: onSurface.withValues(alpha: 0.35)),
         ),
         const SizedBox(height: 10),
         Container(
@@ -3289,7 +3249,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: palette.border.withOpacity(0.3)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -3317,7 +3277,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? appAccentColor.value.withOpacity(0.15)
+              ? appAccentColor.value.withValues(alpha: 0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
@@ -3327,7 +3287,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w300,
             color:
-                isSelected ? appAccentColor.value : onSurface.withOpacity(0.48),
+                isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.48),
           ),
         ),
       ),
@@ -3341,18 +3301,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: appAccentColor.value.withOpacity(0.42)),
+        border: Border.all(color: appAccentColor.value.withValues(alpha: 0.42)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.style_rounded,
-              size: 14, color: appAccentColor.value.withOpacity(0.92)),
+              size: 14, color: appAccentColor.value.withValues(alpha: 0.92)),
           const SizedBox(width: 6),
           Text(
             AppTexts.get('mode_cards_deck_sub'),
             style: TextStyle(
-                color: onSurface.withOpacity(0.62),
+                color: onSurface.withValues(alpha: 0.62),
                 fontSize: 11,
                 fontWeight: FontWeight.w600),
           ),
@@ -3376,20 +3336,20 @@ class _TrainingScreenState extends State<TrainingScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasCap
-                ? appAccentColor.value.withOpacity(0.42)
-                : appPalette.value.border.withOpacity(0.35),
+                ? appAccentColor.value.withValues(alpha: 0.42)
+                : appPalette.value.border.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.timer_outlined,
-                size: 14, color: appAccentColor.value.withOpacity(0.92)),
+                size: 14, color: appAccentColor.value.withValues(alpha: 0.92)),
             const SizedBox(width: 6),
             Text(
               _lociText(ru: 'Время', en: 'Time', de: 'Zeit'),
               style: TextStyle(
-                  color: onSurface.withOpacity(0.62),
+                  color: onSurface.withValues(alpha: 0.62),
                   fontSize: 11,
                   fontWeight: FontWeight.w600),
             ),
@@ -3417,7 +3377,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             _lociText(
                 ru: 'Своё время', en: 'Custom duration', de: 'Eigene Dauer'),
             style: TextStyle(
-                color: onSurface.withOpacity(0.92),
+                color: onSurface.withValues(alpha: 0.92),
                 fontSize: 17,
                 fontWeight: FontWeight.w600),
           ),
@@ -3430,14 +3390,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   ru: 'Секунды (15–7200)',
                   en: 'Seconds (15–7200)',
                   de: 'Sekunden (15–7200)'),
-              hintStyle: TextStyle(color: onSurface.withOpacity(0.35)),
+              hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.35)),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: palette.border.withOpacity(0.45)),
+                borderSide: BorderSide(color: palette.border.withValues(alpha: 0.45)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: accent.withOpacity(0.55)),
+                borderSide: BorderSide(color: accent.withValues(alpha: 0.55)),
               ),
             ),
           ),
@@ -3509,7 +3469,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                           width: 36,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: onSurface.withOpacity(0.16),
+                            color: onSurface.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(100),
                           ),
                         ),
@@ -3520,11 +3480,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: accent.withOpacity(0.1),
+                              color: accent.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(Icons.hourglass_top_rounded,
-                                color: accent.withOpacity(0.9), size: 22),
+                                color: accent.withValues(alpha: 0.9), size: 22),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -3539,7 +3499,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 16.5,
-                                    color: onSurface.withOpacity(0.94),
+                                    color: onSurface.withValues(alpha: 0.94),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -3550,7 +3510,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                     de: 'Merkphase; nach Limit oder früher Abfrage werden nur bereits gezeigte Elemente abgefragt.',
                                   ),
                                   style: TextStyle(
-                                      color: onSurface.withOpacity(0.5),
+                                      color: onSurface.withValues(alpha: 0.5),
                                       fontSize: 12.4,
                                       height: 1.4),
                                 ),
@@ -3561,10 +3521,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 12, vertical: 10),
                                     decoration: BoxDecoration(
-                                      color: accent.withOpacity(0.08),
+                                      color: accent.withValues(alpha: 0.08),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                          color: accent.withOpacity(0.22)),
+                                          color: accent.withValues(alpha: 0.22)),
                                     ),
                                     child: Text(
                                       _lociText(
@@ -3573,7 +3533,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                         de: 'Ein neues Limit gilt ab dem nächsten «Start».',
                                       ),
                                       style: TextStyle(
-                                          color: onSurface.withOpacity(0.62),
+                                          color: onSurface.withValues(alpha: 0.62),
                                           fontSize: 11.5,
                                           height: 1.35),
                                     ),
@@ -3587,14 +3547,14 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       const SizedBox(height: 22),
                       Text(
                         _lociText(
-                            ru: 'ЛИМИТ НА ЗАПОМИНАНИЕ',
-                            en: 'MEMORIZATION LIMIT',
-                            de: 'MERK-LIMIT'),
+                            ru: 'Лимит на запоминание',
+                            en: 'Memorization limit',
+                            de: 'Merk-Limit'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: onSurface.withOpacity(0.38),
+                          letterSpacing: 0.3,
+                          color: onSurface.withValues(alpha: 0.38),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -3610,11 +3570,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               syncBoth(() => _sessionMemCapSec = 0);
                               unawaited(_persistSessionMemCapPref());
                             },
-                            selectedColor: accent.withOpacity(0.22),
+                            selectedColor: accent.withValues(alpha: 0.22),
                             labelStyle: TextStyle(
                               color: _sessionMemCapSec <= 0
                                   ? accent
-                                  : onSurface.withOpacity(0.78),
+                                  : onSurface.withValues(alpha: 0.78),
                               fontWeight: FontWeight.w600,
                               fontSize: 12.5,
                             ),
@@ -3627,44 +3587,44 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                 syncBoth(() => _sessionMemCapSec = s);
                                 unawaited(_persistSessionMemCapPref());
                               },
-                              selectedColor: accent.withOpacity(0.22),
+                              selectedColor: accent.withValues(alpha: 0.22),
                               labelStyle: TextStyle(
                                 color: _sessionMemCapSec == s
                                     ? accent
-                                    : onSurface.withOpacity(0.78),
+                                    : onSurface.withValues(alpha: 0.78),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12.5,
                               ),
                             ),
                           ActionChip(
                             avatar: Icon(Icons.edit_outlined,
-                                size: 16, color: accent.withOpacity(0.85)),
+                                size: 16, color: accent.withValues(alpha: 0.85)),
                             label: Text(_lociText(
                                 ru: 'Своё…', en: 'Custom…', de: 'Eigene…')),
                             onPressed: () async {
                               Navigator.pop(ctx);
                               await _showCustomSessionCapDialog();
                             },
-                            backgroundColor: palette.card.withOpacity(0.9),
+                            backgroundColor: palette.card.withValues(alpha: 0.9),
                             labelStyle: TextStyle(
-                                color: onSurface.withOpacity(0.85),
+                                color: onSurface.withValues(alpha: 0.85),
                                 fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
                       const SizedBox(height: 24),
-                      Divider(color: onSurface.withOpacity(0.08), height: 1),
+                      Divider(color: onSurface.withValues(alpha: 0.08), height: 1),
                       const SizedBox(height: 18),
                       Text(
                         _lociText(
-                            ru: 'АВТОПЕРЕЛИСТЫВАНИЕ',
-                            en: 'AUTO-ADVANCE',
-                            de: 'AUTO-WEITER'),
+                            ru: 'Автоперелистывание',
+                            en: 'Auto-advance',
+                            de: 'Auto-Weiter'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: onSurface.withOpacity(0.38),
+                          letterSpacing: 0.3,
+                          color: onSurface.withValues(alpha: 0.38),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -3677,7 +3637,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                             de: 'Timer pro Element',
                           ),
                           style: TextStyle(
-                              color: onSurface.withOpacity(0.9),
+                              color: onSurface.withValues(alpha: 0.9),
                               fontWeight: FontWeight.w600,
                               fontSize: 14),
                         ),
@@ -3688,12 +3648,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
                             de: 'Automatisch zur nächsten Gruppe nach einer Pause.',
                           ),
                           style: TextStyle(
-                              color: onSurface.withOpacity(0.48),
+                              color: onSurface.withValues(alpha: 0.48),
                               fontSize: 12,
                               height: 1.35),
                         ),
                         value: _useMemorizationTimer,
-                        activeTrackColor: accent.withOpacity(0.38),
+                        activeTrackColor: accent.withValues(alpha: 0.38),
                         activeThumbColor: accent,
                         onChanged: (v) =>
                             syncBoth(() => _useMemorizationTimer = v),
@@ -3750,7 +3710,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
     }
   }
 
-  _LociRoute? _activeTrainingLociRoute() {
+  LociRoute? _activeTrainingLociRoute() {
     if (_selectedTrainingLociRoute < 0 ||
         _selectedTrainingLociRoute >= _trainingLociRoutes.length) {
       return null;
@@ -3813,20 +3773,20 @@ class _TrainingScreenState extends State<TrainingScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasRoute
-                ? appAccentColor.value.withOpacity(0.42)
-                : appPalette.value.border.withOpacity(0.35),
+                ? appAccentColor.value.withValues(alpha: 0.42)
+                : appPalette.value.border.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.alt_route_rounded,
-                size: 14, color: appAccentColor.value.withOpacity(0.92)),
+                size: 14, color: appAccentColor.value.withValues(alpha: 0.92)),
             const SizedBox(width: 6),
             Text(
               hasRoute ? 'Loci #${_lociStartIndex + 1}' : 'Loci',
               style: TextStyle(
-                  color: onSurface.withOpacity(0.62),
+                  color: onSurface.withValues(alpha: 0.62),
                   fontSize: 11,
                   fontWeight: FontWeight.w600),
             ),
@@ -3865,7 +3825,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     width: 34,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.18),
+                      color: onSurface.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(100),
                     ),
                   ),
@@ -3891,7 +3851,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       ),
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: onSurface.withOpacity(0.55), fontSize: 12),
+                          color: onSurface.withValues(alpha: 0.55), fontSize: 12),
                     )
                   else ...[
                     SizedBox(
@@ -3908,7 +3868,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               size: 18,
                               color: selected < 0
                                   ? appAccentColor.value
-                                  : onSurface.withOpacity(0.35),
+                                  : onSurface.withValues(alpha: 0.35),
                             ),
                             title: Text(
                               _lociText(
@@ -3918,7 +3878,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               ),
                               style: TextStyle(
                                 color: onSurface
-                                    .withOpacity(selected < 0 ? 0.92 : 0.72),
+                                    .withValues(alpha: selected < 0 ? 0.92 : 0.72),
                                 fontWeight: selected < 0
                                     ? FontWeight.w600
                                     : FontWeight.w400,
@@ -3931,7 +3891,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                 de: 'Training ohne Loci-Zuordnung',
                               ),
                               style: TextStyle(
-                                  color: onSurface.withOpacity(0.45),
+                                  color: onSurface.withValues(alpha: 0.45),
                                   fontSize: 11),
                             ),
                             onTap: () => setLocal(() {
@@ -3951,13 +3911,13 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                 size: 18,
                                 color: active
                                     ? appAccentColor.value
-                                    : onSurface.withOpacity(0.35),
+                                    : onSurface.withValues(alpha: 0.35),
                               ),
                               title: Text(
                                 _trainingLociRoutes[i].name,
                                 style: TextStyle(
                                   color: onSurface
-                                      .withOpacity(active ? 0.92 : 0.72),
+                                      .withValues(alpha: active ? 0.92 : 0.72),
                                   fontWeight: active
                                       ? FontWeight.w600
                                       : FontWeight.w400,
@@ -3966,7 +3926,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               subtitle: Text(
                                 '${_trainingLociRoutes[i].loci.length} loci',
                                 style: TextStyle(
-                                    color: onSurface.withOpacity(0.45),
+                                    color: onSurface.withValues(alpha: 0.45),
                                     fontSize: 11),
                               ),
                               onTap: () => setLocal(() {
@@ -3983,7 +3943,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       Text(
                         '${_lociText(ru: 'Стартовая точка', en: 'Start point', de: 'Startpunkt')}: ${safeStart + 1} - ${loci[safeStart]}',
                         style: TextStyle(
-                            color: onSurface.withOpacity(0.72), fontSize: 12),
+                            color: onSurface.withValues(alpha: 0.72), fontSize: 12),
                       ),
                       Slider(
                         value: safeStart.toDouble(),
@@ -4061,7 +4021,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 width: 34,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: onSurface.withOpacity(0.18),
+                  color: onSurface.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(100),
                 ),
               ),
@@ -4083,12 +4043,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       leading: Text(
                         '${index + 1}',
                         style: TextStyle(
-                            color: onSurface.withOpacity(0.5), fontSize: 12),
+                            color: onSurface.withValues(alpha: 0.5), fontSize: 12),
                       ),
                       title: Text(
                         locus.isEmpty ? '-' : locus,
                         style: TextStyle(
-                            color: onSurface.withOpacity(0.85), fontSize: 13),
+                            color: onSurface.withValues(alpha: 0.85), fontSize: 13),
                       ),
                     );
                   },
@@ -4117,7 +4077,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         ),
         decoration: BoxDecoration(
           color: isSelected
-              ? appAccentColor.value.withOpacity(0.15)
+              ? appAccentColor.value.withValues(alpha: 0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
@@ -4127,7 +4087,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w200,
             color:
-                isSelected ? appAccentColor.value : onSurface.withOpacity(0.4),
+                isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.4),
           ),
         ),
       ),
@@ -4141,7 +4101,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.5)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.5)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -4180,15 +4140,15 @@ class _TrainingScreenState extends State<TrainingScreen> {
         ),
         child: Text(
           AppTexts.translate(const {
-            AppLanguage.ru: 'ФАКТЫ',
-            AppLanguage.en: 'FACTS',
-            AppLanguage.de: 'FAKTEN',
+            AppLanguage.ru: 'Факты',
+            AppLanguage.en: 'Facts',
+            AppLanguage.de: 'Fakten',
           }),
           style: TextStyle(
             fontSize: 9,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w200,
-            color: onSurface.withOpacity(0.52),
+            color: onSurface.withValues(alpha: 0.52),
           ),
         ),
       ),
@@ -4233,7 +4193,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? appAccentColor.value.withOpacity(0.1)
+              ? appAccentColor.value.withValues(alpha: 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
@@ -4244,7 +4204,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w200,
                 color: isSelected
                     ? appAccentColor.value
-                    : onSurface.withOpacity(0.52))),
+                    : onSurface.withValues(alpha: 0.52))),
       ),
     );
   }
@@ -4260,7 +4220,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
           ),
           builder: (context) {
-            final options = const [
+            const options = [
               ('ENGNAME', 'English names'),
               ('GERNAME', 'German names'),
               ('RUNAME', 'Russian names'),
@@ -4275,7 +4235,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     width: 34,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.18),
+                      color: onSurface.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(100),
                     ),
                   ),
@@ -4303,12 +4263,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         size: 18,
                         color: selected
                             ? appAccentColor.value
-                            : onSurface.withOpacity(0.35),
+                            : onSurface.withValues(alpha: 0.35),
                       ),
                       title: Text(
                         label,
                         style: TextStyle(
-                          color: onSurface.withOpacity(selected ? 0.92 : 0.72),
+                          color: onSurface.withValues(alpha: selected ? 0.92 : 0.72),
                           fontWeight:
                               selected ? FontWeight.w600 : FontWeight.w400,
                         ),
@@ -4330,18 +4290,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
         decoration: BoxDecoration(
           color: appPalette.value.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+          border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.badge_outlined,
-                size: 13, color: appAccentColor.value.withOpacity(0.92)),
+                size: 13, color: appAccentColor.value.withValues(alpha: 0.92)),
             const SizedBox(width: 6),
             Text(
               _facePoolLabel(),
               style: TextStyle(
-                  color: onSurface.withOpacity(0.65),
+                  color: onSurface.withValues(alpha: 0.65),
                   fontSize: 10,
                   fontWeight: FontWeight.w600),
             ),
@@ -4361,7 +4321,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             style: TextStyle(
                 fontWeight: FontWeight.w200,
                 fontSize: 14,
-                color: onSurface.withOpacity(0.62))),
+                color: onSurface.withValues(alpha: 0.62))),
         const SizedBox(height: 15),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -4412,8 +4372,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
     required bool isChunk,
     bool persist = true,
   }) {
-    if (controller.text.isEmpty)
+    if (controller.text.isEmpty) {
       return; // Разрешаем временно пустую строку при вводе
+    }
 
     if (controller == _flashSecondsController) {
       double? val = double.tryParse(controller.text);
@@ -4504,28 +4465,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: onSurface.withOpacity(0.05)),
+          border: Border.all(color: onSurface.withValues(alpha: 0.05)),
         ),
-        child: Icon(icon, size: 18, color: onSurface.withOpacity(0.24)),
-      ),
-    );
-  }
-
-  Widget _circleIconButton(IconData icon, VoidCallback onTap) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    return InkWell(
-      onTap: () {
-        uiTapClick(UiClickSound.soft);
-        onTap();
-      },
-      borderRadius: BorderRadius.circular(30),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: onSurface.withOpacity(0.05)),
-        ),
-        child: Icon(icon, size: 18, color: onSurface.withOpacity(0.24)),
+        child: Icon(icon, size: 18, color: onSurface.withValues(alpha: 0.24)),
       ),
     );
   }
@@ -4548,10 +4490,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
               color: palette.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                  color: palette.border.withOpacity(0.4), width: 1.5),
+                  color: palette.border.withValues(alpha: 0.4), width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: 0.15),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -4562,7 +4504,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 Icons.style_outlined,
                 size: 42,
                 color:
-                    Theme.of(context).colorScheme.onSurface.withOpacity(0.22),
+                    Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.22),
               ),
             ),
           );
@@ -4594,10 +4536,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
             color: palette.surface,
             borderRadius: BorderRadius.circular(20),
             border:
-                Border.all(color: palette.border.withOpacity(0.4), width: 1.5),
+                Border.all(color: palette.border.withValues(alpha: 0.4), width: 1.5),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: 0.15),
                   blurRadius: 12,
                   offset: const Offset(0, 6)),
             ],
@@ -4725,7 +4667,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         height: h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: onSurface.withOpacity(0.1)),
+          border: Border.all(color: onSurface.withValues(alpha: 0.1)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Image.network(
@@ -4734,7 +4676,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           cacheWidth: 700,
           errorBuilder: (_, __, ___) => Center(
             child: Icon(Icons.broken_image_outlined,
-                color: onSurface.withOpacity(0.2), size: 42),
+                color: onSurface.withValues(alpha: 0.2), size: 42),
           ),
         ),
       );
@@ -4751,7 +4693,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             height: size,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: onSurface.withOpacity(0.15), width: 2),
+              border: Border.all(color: onSurface.withValues(alpha: 0.15), width: 2),
             ),
             clipBehavior: Clip.antiAlias,
             child: Image(
@@ -4759,7 +4701,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Center(
                 child: Icon(Icons.broken_image_outlined,
-                    color: onSurface.withOpacity(0.2), size: 42),
+                    color: onSurface.withValues(alpha: 0.2), size: 42),
               ),
             ),
           ),
@@ -4772,7 +4714,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 fontSize: wide ? 24 : 32,
                 fontWeight: FontWeight.w300,
                 letterSpacing: 2,
-                color: onSurface.withOpacity(0.92),
+                color: onSurface.withValues(alpha: 0.92),
               ),
             ),
           ],
@@ -4791,7 +4733,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             : (isWords ? 40 : 80),
         fontWeight: FontWeight.w100,
         letterSpacing: horizontal ? 4 : 8,
-        color: onSurface.withOpacity(0.9),
+        color: onSurface.withValues(alpha: 0.9),
       ),
     );
   }
@@ -4799,7 +4741,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   Widget _buildMemorizer({Key? key}) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     final accentTint =
-        Color.lerp(onSurface, appAccentColor.value, 0.3)!.withOpacity(0.45);
+        Color.lerp(onSurface, appAccentColor.value, 0.3)!.withValues(alpha: 0.45);
     int chunkSize = int.tryParse(_chunkSizeController.text) ?? 1;
     if (_selectedMode == TrainingMode.faces) chunkSize = 1;
     int start = _currentChunkIndex * chunkSize;
@@ -4879,7 +4821,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               fontWeight: FontWeight.w400,
                               letterSpacing: 4,
                               decoration: TextDecoration.underline,
-                              decorationColor: accentTint.withOpacity(0.35),
+                              decorationColor: accentTint.withValues(alpha: 0.35),
                             ),
                           ),
                         ],
@@ -4921,7 +4863,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               Text(
                 '${_currentChunkIndex + 1} / $totalChunks',
                 style: TextStyle(
-                    color: onSurface.withOpacity(0.2),
+                    color: onSurface.withValues(alpha: 0.2),
                     fontSize: 12,
                     letterSpacing: 1),
               ),
@@ -4934,13 +4876,13 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     SizedBox(
                       width: 100,
                       child: _buildActionButton(AppTexts.get('back'),
-                          canGoBack ? _previousChunk : () {}),
+                          canGoBack ? _previousChunk : () {}, secondary: true),
                     ),
                     const SizedBox(width: 10),
                     SizedBox(
                       width: 120,
                       child: _buildActionButton(AppTexts.get('first_chunk'),
-                          canGoBack ? _goToFirstChunk : () {}),
+                          canGoBack ? _goToFirstChunk : () {}, secondary: true),
                     ),
                     const SizedBox(width: 10),
                     SizedBox(
@@ -5064,7 +5006,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 formattedRecallTime,
                 style: TextStyle(
                   color: Color.lerp(onSurface, appAccentColor.value, 0.3)!
-                      .withOpacity(0.45),
+                      .withValues(alpha: 0.45),
                   fontSize: 18,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 4,
@@ -5082,18 +5024,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       color: appPalette.value.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: appPalette.value.border.withOpacity(0.35)),
+                          color: appPalette.value.border.withValues(alpha: 0.35)),
                     ),
                     child: Row(
                       children: [
                         Icon(Icons.alt_route_rounded,
                             size: 13,
-                            color: appAccentColor.value.withOpacity(0.92)),
+                            color: appAccentColor.value.withValues(alpha: 0.92)),
                         const SizedBox(width: 4),
                         Text(
                           'Loci',
                           style: TextStyle(
-                              color: onSurface.withOpacity(0.62),
+                              color: onSurface.withValues(alpha: 0.62),
                               fontSize: 11,
                               fontWeight: FontWeight.w600),
                         ),
@@ -5187,7 +5129,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.45)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
@@ -5221,7 +5163,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           ),
           const SizedBox(width: 4),
           Icon(Icons.error_outline_rounded,
-              size: 14, color: onSurface.withOpacity(0.35)),
+              size: 14, color: onSurface.withValues(alpha: 0.35)),
         ],
       ),
     );
@@ -5243,7 +5185,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 color: appPalette.value.background,
                 borderRadius: BorderRadius.circular(24),
                 border:
-                    Border.all(color: appPalette.value.border.withOpacity(0.4)),
+                    Border.all(color: appPalette.value.border.withValues(alpha: 0.4)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -5252,7 +5194,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: onSurface.withOpacity(0.2),
+                      color: onSurface.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -5298,18 +5240,18 @@ class _TrainingScreenState extends State<TrainingScreen> {
               height: 56,
               decoration: BoxDecoration(
                 color: _pulseElementStatsButton
-                    ? appAccentColor.value.withOpacity(0.16)
+                    ? appAccentColor.value.withValues(alpha: 0.16)
                     : appPalette.value.surface,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: appAccentColor.value
-                      .withOpacity(_pulseElementStatsButton ? 0.9 : 0.38),
+                      .withValues(alpha: _pulseElementStatsButton ? 0.9 : 0.38),
                   width: _pulseElementStatsButton ? 1.6 : 1,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: appAccentColor.value
-                        .withOpacity(_pulseElementStatsButton ? 0.32 : 0.12),
+                        .withValues(alpha: _pulseElementStatsButton ? 0.32 : 0.12),
                     blurRadius: _pulseElementStatsButton ? 22 : 14,
                     offset: const Offset(0, 8),
                   ),
@@ -5331,7 +5273,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.55),
+      barrierColor: Colors.black.withValues(alpha: 0.55),
       builder: (sheetContext) {
         return ValueListenableBuilder<AppPalette>(
           valueListenable: appPalette,
@@ -5350,7 +5292,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         color: palette.background,
                         borderRadius: BorderRadius.circular(28),
                         border:
-                            Border.all(color: palette.border.withOpacity(0.45)),
+                            Border.all(color: palette.border.withValues(alpha: 0.45)),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(28),
@@ -5361,7 +5303,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               width: 38,
                               height: 4,
                               decoration: BoxDecoration(
-                                color: onSurface.withOpacity(0.18),
+                                color: onSurface.withValues(alpha: 0.18),
                                 borderRadius: BorderRadius.circular(99),
                               ),
                             ),
@@ -5377,7 +5319,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                     AppTexts.get('element_stats_title'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: onSurface.withOpacity(0.92),
+                                      color: onSurface.withValues(alpha: 0.92),
                                       fontSize: 22,
                                       fontWeight: FontWeight.w300,
                                       letterSpacing: 0.4,
@@ -5388,7 +5330,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                     AppTexts.get('element_stats_subtitle'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: onSurface.withOpacity(0.48),
+                                      color: onSurface.withValues(alpha: 0.48),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -5476,11 +5418,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: accent.withOpacity(0.9), size: 17),
+          Icon(icon, color: accent.withValues(alpha: 0.9), size: 17),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -5488,11 +5430,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
               children: [
                 Text(label,
                     style: TextStyle(
-                        color: onSurface.withOpacity(0.42), fontSize: 10)),
+                        color: onSurface.withValues(alpha: 0.42), fontSize: 10)),
                 const SizedBox(height: 2),
                 Text(value,
                     style: TextStyle(
-                        color: onSurface.withOpacity(0.88),
+                        color: onSurface.withValues(alpha: 0.88),
                         fontSize: 13,
                         fontWeight: FontWeight.w700)),
               ],
@@ -5514,7 +5456,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.32)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.32)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -5542,8 +5484,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         height: 64 * v,
                         decoration: BoxDecoration(
                           color: isCorrect
-                              ? accent.withOpacity(0.72)
-                              : const Color(0xFFFF3B30).withOpacity(0.78),
+                              ? accent.withValues(alpha: 0.72)
+                              : AppColors.danger.withValues(alpha: 0.78),
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -5598,8 +5540,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: correct
-                ? appPalette.value.border.withOpacity(0.34)
-                : const Color(0xFFFF3B30).withOpacity(0.45),
+                ? appPalette.value.border.withValues(alpha: 0.34)
+                : AppColors.danger.withValues(alpha: 0.45),
           ),
         ),
         child: Row(
@@ -5616,20 +5558,20 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: onSurface.withOpacity(0.05),
+                          color: onSurface.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(99),
                         ),
                         child: Text(
                           '#${index + 1}',
                           style: TextStyle(
-                              color: onSurface.withOpacity(0.56),
+                              color: onSurface.withValues(alpha: 0.56),
                               fontSize: 10,
                               fontWeight: FontWeight.w700),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Icon(Icons.timer_outlined,
-                          size: 14, color: accent.withOpacity(0.9)),
+                          size: 14, color: accent.withValues(alpha: 0.9)),
                       const SizedBox(width: 4),
                       Text(
                         time,
@@ -5644,8 +5586,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
                             ? Icons.check_circle_rounded
                             : Icons.error_rounded,
                         color: correct
-                            ? const Color(0xFF00E676)
-                            : const Color(0xFFFF3B30),
+                            ? AppColors.success
+                            : AppColors.danger,
                         size: 17,
                       ),
                     ],
@@ -5656,7 +5598,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: onSurface.withOpacity(0.86),
+                        color: onSurface.withValues(alpha: 0.86),
                         fontSize: 14,
                         fontWeight: FontWeight.w600),
                   ),
@@ -5676,7 +5618,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                               Icon(Icons.alt_route_rounded,
                                   size: 13,
                                   color:
-                                      appAccentColor.value.withOpacity(0.86)),
+                                      appAccentColor.value.withValues(alpha: 0.86)),
                               const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
@@ -5685,9 +5627,9 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: onLocusTap == null
-                                        ? onSurface.withOpacity(0.62)
+                                        ? onSurface.withValues(alpha: 0.62)
                                         : appAccentColor.value
-                                            .withOpacity(0.92),
+                                            .withValues(alpha: 0.92),
                                     fontSize: 11,
                                     fontWeight: onLocusTap == null
                                         ? FontWeight.w400
@@ -5696,7 +5638,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                         ? null
                                         : TextDecoration.underline,
                                     decorationColor:
-                                        appAccentColor.value.withOpacity(0.45),
+                                        appAccentColor.value.withValues(alpha: 0.45),
                                   ),
                                 ),
                               ),
@@ -5704,7 +5646,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                 Icon(Icons.open_in_new_rounded,
                                     size: 12,
                                     color:
-                                        appAccentColor.value.withOpacity(0.7)),
+                                        appAccentColor.value.withValues(alpha: 0.7)),
                             ],
                           ),
                         ),
@@ -5718,7 +5660,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          color: const Color(0xFFFF3B30).withOpacity(0.9),
+                          color: AppColors.danger.withValues(alpha: 0.9),
                           fontSize: 12),
                     ),
                     Text(
@@ -5726,7 +5668,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          color: onSurface.withOpacity(0.48), fontSize: 12),
+                          color: onSurface.withValues(alpha: 0.48), fontSize: 12),
                     ),
                   ],
                 ],
@@ -5750,15 +5692,15 @@ class _TrainingScreenState extends State<TrainingScreen> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
               color: correct
-                  ? accent.withOpacity(0.25)
-                  : const Color(0xFFFF3B30).withOpacity(0.45)),
+                  ? accent.withValues(alpha: 0.25)
+                  : AppColors.danger.withValues(alpha: 0.45)),
         ),
         child: Image.network(
           _data[index],
           fit: BoxFit.cover,
           cacheWidth: 180,
           errorBuilder: (_, __, ___) =>
-              Icon(Icons.image_outlined, color: onSurface.withOpacity(0.24)),
+              Icon(Icons.image_outlined, color: onSurface.withValues(alpha: 0.24)),
         ),
       );
     }
@@ -5773,8 +5715,8 @@ class _TrainingScreenState extends State<TrainingScreen> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
               color: correct
-                  ? accent.withOpacity(0.25)
-                  : const Color(0xFFFF3B30).withOpacity(0.45)),
+                  ? accent.withValues(alpha: 0.25)
+                  : AppColors.danger.withValues(alpha: 0.45)),
         ),
         child: Image(image: _faceImageProviderAt(index), fit: BoxFit.cover),
       );
@@ -5788,13 +5730,13 @@ class _TrainingScreenState extends State<TrainingScreen> {
       height: 58,
       decoration: BoxDecoration(
         color: correct
-            ? accent.withOpacity(0.08)
-            : const Color(0xFFFF3B30).withOpacity(0.08),
+            ? accent.withValues(alpha: 0.08)
+            : AppColors.danger.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
             color: correct
-                ? accent.withOpacity(0.25)
-                : const Color(0xFFFF3B30).withOpacity(0.45)),
+                ? accent.withValues(alpha: 0.25)
+                : AppColors.danger.withValues(alpha: 0.45)),
       ),
       child: Center(
         child: Text(
@@ -5803,7 +5745,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: onSurface.withOpacity(0.9),
+            color: onSurface.withValues(alpha: 0.9),
             fontSize: _selectedMode == TrainingMode.words ? 11 : 16,
             fontWeight: FontWeight.w800,
           ),
@@ -5835,10 +5777,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   String _formatElementTime(int ms) {
     final seconds = ms / 1000.0;
-    if (seconds < 10)
+    if (seconds < 10) {
       return '${seconds.toStringAsFixed(2)} ${AppTexts.get('seconds_short')}';
-    if (seconds < 60)
+    }
+    if (seconds < 60) {
       return '${seconds.toStringAsFixed(1)} ${AppTexts.get('seconds_short')}';
+    }
     final minutes = seconds ~/ 60;
     final rest = (seconds % 60).round().toString().padLeft(2, '0');
     return '$minutes:$rest ${AppTexts.get('seconds_short')}';
@@ -5960,7 +5904,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.5)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -5969,10 +5913,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: appAccentColor.value.withOpacity(0.12),
+                color: appAccentColor.value.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(16),
                 border:
-                    Border.all(color: appAccentColor.value.withOpacity(0.35)),
+                    Border.all(color: appAccentColor.value.withValues(alpha: 0.35)),
               ),
               child: Text(
                 'Perfect',
@@ -5997,7 +5941,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 ? standardNumbersSummary()
                 : '$correctCount / $n ${AppTexts.plural(n, 'plural_element')}',
             style: TextStyle(
-              color: onSurface.withOpacity(0.55),
+              color: onSurface.withValues(alpha: 0.55),
               fontSize: _selectedMode == TrainingMode.standard ? 16 : 13,
               fontWeight: _selectedMode == TrainingMode.standard
                   ? FontWeight.w600
@@ -6009,7 +5953,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: onSurface.withOpacity(0.03),
+                color: onSurface.withValues(alpha: 0.03),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -6040,7 +5984,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                   : '—',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  color: appAccentColor.value.withOpacity(0.95),
+                  color: appAccentColor.value.withValues(alpha: 0.95),
                   fontSize: 14,
                   fontWeight: FontWeight.w500),
             ),
@@ -6052,7 +5996,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       ? '${AppTexts.get('memorization_label')}: ${totalMemSec.toStringAsFixed(2)} ${AppTexts.get('seconds_short')} gesamt'
                       : 'Total ${AppTexts.get('memorization_label').toLowerCase()}: ${totalMemSec.toStringAsFixed(2)} ${AppTexts.get('seconds_short')}',
               style:
-                  TextStyle(color: onSurface.withOpacity(0.45), fontSize: 11),
+                  TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 11),
             ),
           ],
           const SizedBox(height: 12),
@@ -6060,7 +6004,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             _resultComparisonLine,
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: onSurface.withOpacity(0.62), fontSize: 12, height: 1.35),
+                color: onSurface.withValues(alpha: 0.62), fontSize: 12, height: 1.35),
           ),
           if (_streakLine.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -6068,12 +6012,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.local_fire_department_rounded,
-                    size: 16, color: appAccentColor.value.withOpacity(0.85)),
+                    size: 16, color: appAccentColor.value.withValues(alpha: 0.85)),
                 const SizedBox(width: 6),
                 Text(
                   _streakLine,
                   style: TextStyle(
-                      color: onSurface.withOpacity(0.5), fontSize: 11),
+                      color: onSurface.withValues(alpha: 0.5), fontSize: 11),
                 ),
               ],
             ),
@@ -6083,17 +6027,17 @@ class _TrainingScreenState extends State<TrainingScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: appAccentColor.value.withOpacity(0.08),
+                color: appAccentColor.value.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(18),
                 border:
-                    Border.all(color: appAccentColor.value.withOpacity(0.22)),
+                    Border.all(color: appAccentColor.value.withValues(alpha: 0.22)),
               ),
               child: Text(
                 '+ $_xpEarnedLast XP',
                 style: TextStyle(
                   color: appAccentColor.value,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.3,
                   fontSize: 14,
                 ),
               ),
@@ -6124,15 +6068,15 @@ class _TrainingScreenState extends State<TrainingScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: appPalette.value.surface.withOpacity(0.9),
+            color: appPalette.value.surface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: onSurface.withOpacity(0.12)),
+            border: Border.all(color: onSurface.withValues(alpha: 0.12)),
           ),
           child: Text(
             '${recallSlot + 1}',
             style: TextStyle(
               fontSize: 9.5,
-              color: onSurface.withOpacity(0.68),
+              color: onSurface.withValues(alpha: 0.68),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -6141,11 +6085,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
         ValueListenableBuilder<Color>(
             valueListenable: appAccentColor,
             builder: (context, accentColor, _) {
-              Color borderColor = onSurface.withOpacity(0.05);
+              Color borderColor = onSurface.withValues(alpha: 0.05);
               if (isCorrect) {
-                borderColor = const Color(0xFF00E676);
+                borderColor = AppColors.success;
               } else if (isWrong)
-                borderColor = const Color(0xFFFF1744);
+                borderColor = AppColors.error;
               else if (_focusNodes[dataIndex].hasFocus)
                 borderColor = accentColor;
 
@@ -6235,7 +6179,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(_data[dataIndex],
                 style: const TextStyle(
-                    color: Color(0xFF00E676),
+                    color: AppColors.success,
                     fontSize: 11,
                     fontWeight: FontWeight.bold)),
           ),
@@ -6244,39 +6188,31 @@ class _TrainingScreenState extends State<TrainingScreen> {
   }
 
   Widget _buildActionButton(String text, VoidCallback onTap,
-      {double width = 200}) {
+      {double width = 240, bool secondary = false}) {
     return ValueListenableBuilder<Color>(
         valueListenable: appAccentColor,
         builder: (context, accentColor, _) {
           return SizedBox(
             width: width,
-            height: 56,
-            child: Material(
-              color: appPalette.value.surface,
-              borderRadius: BorderRadius.circular(28),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(28),
-                onTap: () {
-                  uiTapClick(UiClickSound.bright);
-                  onTap();
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: accentColor.withOpacity(0.4)),
-                  ),
-                  child: Center(
-                    child: Text(
-                      text,
-                      style: TextStyle(
-                        letterSpacing: 3,
-                        fontSize: 12,
-                        color: accentColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+            height: 52,
+            child: FilledButton(
+              onPressed: () {
+                uiTapClick(UiClickSound.bright);
+                onTap();
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: secondary ? appPalette.value.card : accentColor,
+                foregroundColor: secondary
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Theme.of(context).colorScheme.onPrimary,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
+              ),
+              child: Text(
+                text,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           );
@@ -6290,7 +6226,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     return Material(
       key: key,
-      color: Colors.black.withOpacity(0.78),
+      color: Colors.black.withValues(alpha: 0.78),
       child: SafeArea(
         child: Center(
           child: Padding(
@@ -6302,10 +6238,10 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 color: appPalette.value.surface,
                 borderRadius: BorderRadius.circular(18),
                 border:
-                    Border.all(color: appAccentColor.value.withOpacity(0.45)),
+                    Border.all(color: appAccentColor.value.withValues(alpha: 0.45)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.45),
+                    color: Colors.black.withValues(alpha: 0.45),
                     blurRadius: 22,
                     spreadRadius: 1,
                   )
@@ -6330,7 +6266,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     AppTexts.get('loading_images_desc'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: onSurface.withOpacity(0.72),
+                        color: onSurface.withValues(alpha: 0.72),
                         fontSize: 13,
                         height: 1.35),
                   ),
@@ -6340,7 +6276,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 8,
-                      backgroundColor: onSurface.withOpacity(0.12),
+                      backgroundColor: onSurface.withValues(alpha: 0.12),
                       color: appAccentColor.value,
                     ),
                   ),
@@ -6351,7 +6287,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       'total': _totalImagesToPreload.toString(),
                     }),
                     style: TextStyle(
-                        color: onSurface.withOpacity(0.72), fontSize: 13),
+                        color: onSurface.withValues(alpha: 0.72), fontSize: 13),
                   ),
                 ],
               ),
@@ -6362,31 +6298,22 @@ class _TrainingScreenState extends State<TrainingScreen> {
     );
   }
 
-  void _clearImageSelections() {
-    if (_selectedMode != TrainingMode.images) return;
-    setState(() {
-      _imageAnswerOrder = List<int?>.filled(_data.length, null);
-      _activeImageSlot = 1;
-      _slotController.text = '1';
-    });
-  }
-
   Widget _buildStatRow(
       Color onSurface, String label, String value, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 15, color: appAccentColor.value.withOpacity(0.9)),
+        Icon(icon, size: 15, color: appAccentColor.value.withValues(alpha: 0.9)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             label,
-            style: TextStyle(color: onSurface.withOpacity(0.52), fontSize: 12),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.52), fontSize: 12),
           ),
         ),
         Text(
           value,
           style: TextStyle(
-            color: onSurface.withOpacity(0.88),
+            color: onSurface.withValues(alpha: 0.88),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),

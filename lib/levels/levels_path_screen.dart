@@ -2,10 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show AppPalette, appAccentColor, appPalette;
 import 'level_definitions.dart';
 import 'level_detail_screen.dart';
@@ -93,7 +92,7 @@ class _LevelsPathScreenState extends State<LevelsPathScreen>
                             children: [
                               IconButton(
                                 icon: Icon(Icons.arrow_back_ios_new_rounded,
-                                    size: 18, color: onSurface.withOpacity(0.7)),
+                                    size: 18, color: onSurface.withValues(alpha: 0.7)),
                                 onPressed: () => Navigator.pop(context),
                               ),
                               Expanded(
@@ -102,9 +101,9 @@ class _LevelsPathScreenState extends State<LevelsPathScreen>
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    letterSpacing: 3.2,
+                                    letterSpacing: 0.3,
                                     fontWeight: FontWeight.w800,
-                                    color: onSurface.withOpacity(0.55),
+                                    color: onSurface.withValues(alpha: 0.55),
                                   ),
                                 ),
                               ),
@@ -117,7 +116,7 @@ class _LevelsPathScreenState extends State<LevelsPathScreen>
                               ? Center(
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: accent.withOpacity(0.6),
+                                    color: accent.withValues(alpha: 0.6),
                                   ),
                                 )
                               : ListView(
@@ -225,7 +224,7 @@ class _TierSection extends StatelessWidget {
                   fontSize: 12,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w700,
-                  color: onSurface.withOpacity(0.72),
+                  color: onSurface.withValues(alpha: 0.72),
                 ),
               ),
             ],
@@ -299,7 +298,7 @@ class _LevelNodeRowState extends State<_LevelNodeRow> {
       builder: (context, constraints) {
         final count = widget.levels.length;
         if (count == 0) return const SizedBox.shrink();
-        final nodeSize = 36.0;
+        const nodeSize = 36.0;
         final spacing = count <= 4
             ? (constraints.maxWidth - count * nodeSize) / (count + 1)
             : 12.0;
@@ -357,12 +356,12 @@ class _Connector extends StatelessWidget {
           borderRadius: BorderRadius.circular(2),
           gradient: LinearGradient(
             colors: [
-              lit ? accent.withOpacity(0.75) : accent.withOpacity(0.12),
-              lit ? accent.withOpacity(0.35) : accent.withOpacity(0.08),
+              lit ? accent.withValues(alpha: 0.75) : accent.withValues(alpha: 0.12),
+              lit ? accent.withValues(alpha: 0.35) : accent.withValues(alpha: 0.08),
             ],
           ),
           boxShadow: lit
-              ? [BoxShadow(color: accent.withOpacity(0.35), blurRadius: 8)]
+              ? [BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 8)]
               : null,
         ),
       ),
@@ -441,21 +440,21 @@ class _LevelNodeState extends State<_LevelNode>
             height: 36,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: widget.palette.surface.withOpacity(locked ? 0.4 : 0.95),
+              color: widget.palette.surface.withValues(alpha: locked ? 0.4 : 0.95),
               border: Border.all(
                 width: done || active ? 1.4 : 0.9,
                 color: locked
-                    ? widget.onSurface.withOpacity(0.15)
+                    ? widget.onSurface.withValues(alpha: 0.15)
                     : done
-                        ? widget.accent.withOpacity(0.85)
+                        ? widget.accent.withValues(alpha: 0.85)
                         : active
-                            ? widget.accent.withOpacity(0.55)
-                            : widget.onSurface.withOpacity(0.2),
+                            ? widget.accent.withValues(alpha: 0.55)
+                            : widget.onSurface.withValues(alpha: 0.2),
               ),
               boxShadow: [
                 if (done || active)
                   BoxShadow(
-                    color: widget.accent.withOpacity(glow + (active ? 0.18 : 0.28)),
+                    color: widget.accent.withValues(alpha: glow + (active ? 0.18 : 0.28)),
                     blurRadius: done ? 16 : 10,
                   ),
               ],
@@ -463,16 +462,16 @@ class _LevelNodeState extends State<_LevelNode>
             alignment: Alignment.center,
             child: locked
                 ? Icon(Icons.lock_rounded,
-                    size: 14, color: widget.onSurface.withOpacity(0.28))
+                    size: 14, color: widget.onSurface.withValues(alpha: 0.28))
                 : done
                     ? Icon(Icons.check_rounded,
-                        size: 16, color: widget.accent.withOpacity(0.95))
+                        size: 16, color: widget.accent.withValues(alpha: 0.95))
                     : Text(
                         '${widget.level.displayNumber}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: widget.onSurface.withOpacity(0.85),
+                          color: widget.onSurface.withValues(alpha: 0.85),
                         ),
                       ),
           );
@@ -517,8 +516,8 @@ class _GlowPainter extends CustomPainter {
     final paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          accent.withOpacity(0.14 + 0.04 * math.sin(phase)),
-          accent.withOpacity(0.02),
+          accent.withValues(alpha: 0.14 + 0.04 * math.sin(phase)),
+          accent.withValues(alpha: 0.02),
           Colors.transparent,
         ],
         stops: const [0, 0.45, 1],

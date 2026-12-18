@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show AppLanguage, AppPalette, AppTexts, appLanguage, appPalette;
 
 enum _PremiumPlan { monthly, quarterly }
@@ -127,7 +127,7 @@ class _PremiumScreenState extends State<PremiumScreen>
                                     onPressed: () => Navigator.pop(context),
                                     icon: Icon(
                                       Icons.close_rounded,
-                                      color: onSurface.withOpacity(0.65),
+                                      color: onSurface.withValues(alpha: 0.65),
                                     ),
                                   ),
                                   Expanded(
@@ -136,16 +136,16 @@ class _PremiumScreenState extends State<PremiumScreen>
                                         opacity: titleT,
                                         child: Text(
                                           _t(const {
-                                            AppLanguage.ru: 'PREMIUM',
-                                            AppLanguage.en: 'PREMIUM',
-                                            AppLanguage.de: 'PREMIUM',
+                                            AppLanguage.ru: 'Premium',
+                                            AppLanguage.en: 'Premium',
+                                            AppLanguage.de: 'Premium',
                                           }),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
-                                            color: onSurface.withOpacity(0.85),
+                                            color: onSurface.withValues(alpha: 0.85),
                                             fontSize: 12,
                                             fontWeight: FontWeight.w800,
-                                            letterSpacing: 4,
+                                            letterSpacing: 0.3,
                                           ),
                                         ),
                                       ),
@@ -205,7 +205,7 @@ class _PremiumScreenState extends State<PremiumScreen>
                                               }),
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
-                                                color: onSurface.withOpacity(0.62),
+                                                color: onSurface.withValues(alpha: 0.62),
                                                 fontSize: 14,
                                                 height: 1.45,
                                               ),
@@ -244,10 +244,10 @@ class _PremiumScreenState extends State<PremiumScreen>
                                                 AppLanguage.de: 'Plan wählen',
                                               }),
                                               style: TextStyle(
-                                                color: onSurface.withOpacity(0.55),
+                                                color: onSurface.withValues(alpha: 0.55),
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w700,
-                                                letterSpacing: 1.8,
+                                                letterSpacing: 0.3,
                                               ),
                                             ),
                                             const SizedBox(height: 12),
@@ -363,7 +363,7 @@ class _PremiumScreenState extends State<PremiumScreen>
                                         }),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          color: onSurface.withOpacity(0.38),
+                                          color: onSurface.withValues(alpha: 0.38),
                                           fontSize: 11,
                                           height: 1.4,
                                         ),
@@ -418,12 +418,12 @@ class _HeroCrown extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: accent.withOpacity(0.18 + 0.14 * breath),
+                      color: accent.withValues(alpha: 0.18 + 0.14 * breath),
                       blurRadius: 36 + 12 * breath,
                       spreadRadius: 4,
                     ),
                     BoxShadow(
-                      color: accentDeep.withOpacity(0.1 + 0.08 * breath),
+                      color: accentDeep.withValues(alpha: 0.1 + 0.08 * breath),
                       blurRadius: 64,
                       spreadRadius: 8,
                     ),
@@ -439,12 +439,12 @@ class _HeroCrown extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      accent.withOpacity(0.28 + 0.08 * breath),
-                      accentDeep.withOpacity(0.14 + 0.06 * breath),
+                      accent.withValues(alpha: 0.28 + 0.08 * breath),
+                      accentDeep.withValues(alpha: 0.14 + 0.06 * breath),
                     ],
                   ),
                   border: Border.all(
-                    color: accent.withOpacity(0.55 + 0.2 * breath),
+                    color: accent.withValues(alpha: 0.55 + 0.2 * breath),
                     width: 1.4,
                   ),
                 ),
@@ -529,8 +529,8 @@ class _BenefitsCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            color: palette.surface.withOpacity(0.72),
-            border: Border.all(color: accent.withOpacity(0.22)),
+            color: palette.surface.withValues(alpha: 0.72),
+            border: Border.all(color: accent.withValues(alpha: 0.22)),
           ),
           child: Column(
             children: [
@@ -550,7 +550,7 @@ class _BenefitsCard extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 54),
                     child: Divider(
                       height: 1,
-                      color: onSurface.withOpacity(0.08),
+                      color: onSurface.withValues(alpha: 0.08),
                     ),
                   ),
               ],
@@ -604,11 +604,11 @@ class _BenefitRow extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      accent.withOpacity(0.18 + 0.06 * glow),
-                      accentDeep.withOpacity(0.08 + 0.04 * glow),
+                      accent.withValues(alpha: 0.18 + 0.06 * glow),
+                      accentDeep.withValues(alpha: 0.08 + 0.04 * glow),
                     ],
                   ),
-                  border: Border.all(color: accent.withOpacity(0.28)),
+                  border: Border.all(color: accent.withValues(alpha: 0.28)),
                 ),
                 child: Icon(icon, color: accentDeep, size: 22),
               ),
@@ -620,7 +620,7 @@ class _BenefitRow extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.92),
+                        color: onSurface.withValues(alpha: 0.92),
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -629,7 +629,7 @@ class _BenefitRow extends StatelessWidget {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.55),
+                        color: onSurface.withValues(alpha: 0.55),
                         fontSize: 12.5,
                         height: 1.35,
                       ),
@@ -702,33 +702,33 @@ class _PlanCard extends StatelessWidget {
                         end: Alignment.bottomRight,
                         colors: recommended
                             ? [
-                                accent.withOpacity(0.22 + glow),
-                                accentDeep.withOpacity(0.1 + glow * 0.5),
+                                accent.withValues(alpha: 0.22 + glow),
+                                accentDeep.withValues(alpha: 0.1 + glow * 0.5),
                               ]
                             : [
-                                palette.surface.withOpacity(0.95),
-                                palette.surface.withOpacity(0.82),
+                                palette.surface.withValues(alpha: 0.95),
+                                palette.surface.withValues(alpha: 0.82),
                               ],
                       )
                     : null,
                 color: selected
                     ? null
-                    : palette.surface.withOpacity(recommended ? 0.55 : 0.72),
+                    : palette.surface.withValues(alpha: recommended ? 0.55 : 0.72),
                 border: Border.all(
                   color: selected
-                      ? accent.withOpacity(recommended ? 0.72 + 0.18 * breath : 0.45)
-                      : onSurface.withOpacity(0.12),
+                      ? accent.withValues(alpha: recommended ? 0.72 + 0.18 * breath : 0.45)
+                      : onSurface.withValues(alpha: 0.12),
                   width: selected ? (recommended ? 1.6 : 1.2) : 1,
                 ),
                 boxShadow: selected && recommended
                     ? [
                         BoxShadow(
-                          color: accent.withOpacity(0.22 + 0.16 * breath),
+                          color: accent.withValues(alpha: 0.22 + 0.16 * breath),
                           blurRadius: 22,
                           spreadRadius: 0.5,
                         ),
                         BoxShadow(
-                          color: accentDeep.withOpacity(0.08 + 0.06 * breath),
+                          color: accentDeep.withValues(alpha: 0.08 + 0.06 * breath),
                           blurRadius: 36,
                           offset: const Offset(0, 8),
                         ),
@@ -754,7 +754,7 @@ class _PlanCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(100),
                           boxShadow: [
                             BoxShadow(
-                              color: accent.withOpacity(0.35),
+                              color: accent.withValues(alpha: 0.35),
                               blurRadius: 8,
                             ),
                           ],
@@ -781,7 +781,7 @@ class _PlanCard extends StatelessWidget {
                           border: Border.all(
                             color: selected
                                 ? accentDeep
-                                : onSurface.withOpacity(0.25),
+                                : onSurface.withValues(alpha: 0.25),
                             width: selected ? 6 : 1.5,
                           ),
                         ),
@@ -794,7 +794,7 @@ class _PlanCard extends StatelessWidget {
                             Text(
                               title,
                               style: TextStyle(
-                                color: onSurface.withOpacity(0.88),
+                                color: onSurface.withValues(alpha: 0.88),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -803,7 +803,7 @@ class _PlanCard extends StatelessWidget {
                             Text(
                               period,
                               style: TextStyle(
-                                color: onSurface.withOpacity(0.48),
+                                color: onSurface.withValues(alpha: 0.48),
                                 fontSize: 12,
                               ),
                             ),
@@ -828,7 +828,7 @@ class _PlanCard extends StatelessWidget {
                             Text(
                               badge,
                               style: TextStyle(
-                                color: accentDeep.withOpacity(0.9),
+                                color: accentDeep.withValues(alpha: 0.9),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -892,7 +892,7 @@ class _PurchaseButton extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accent.withOpacity(0.28 + 0.12 * breath),
+                    color: accent.withValues(alpha: 0.28 + 0.12 * breath),
                     blurRadius: 18,
                     offset: const Offset(0, 6),
                   ),
@@ -942,9 +942,9 @@ class _PremiumBackdropPainter extends CustomPainter {
         Offset(cx, cy),
         size.width * (0.55 + 0.08 * breath),
         [
-          accent.withOpacity(0.14 + 0.06 * breath),
-          accentDeep.withOpacity(0.05 + 0.03 * breath),
-          background.withOpacity(0),
+          accent.withValues(alpha: 0.14 + 0.06 * breath),
+          accentDeep.withValues(alpha: 0.05 + 0.03 * breath),
+          background.withValues(alpha: 0),
         ],
         [0.0, 0.45, 1.0],
       );
@@ -960,7 +960,7 @@ class _PremiumBackdropPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(bx, by + 6 * math.sin(phase)),
         r,
-        Paint()..color = accent.withOpacity(alpha),
+        Paint()..color = accent.withValues(alpha: alpha),
       );
     }
   }

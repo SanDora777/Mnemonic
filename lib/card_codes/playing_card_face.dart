@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -141,11 +141,11 @@ class PlayingCardFace extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(width * 0.14),
-        border: Border.all(color: palette.border.withOpacity(0.42), width: 1.4),
+        border: Border.all(color: palette.border.withValues(alpha: 0.42), width: 1.4),
         boxShadow: elevated
             ? [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.14),
+                  color: Colors.black.withValues(alpha: 0.14),
                   blurRadius: width * 0.12,
                   offset: Offset(0, width * 0.06),
                 ),

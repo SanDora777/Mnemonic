@@ -1,4 +1,6 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class LanguageSettingsScreen extends StatelessWidget {
   const LanguageSettingsScreen({super.key});
@@ -16,11 +18,11 @@ class LanguageSettingsScreen extends StatelessWidget {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.6), size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.6), size: 20),
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(AppTexts.get('language'),
-              style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 3)),
+              style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 0.3)),
             centerTitle: true,
           ),
           body: Padding(
@@ -63,9 +65,9 @@ class LanguageSettingsScreen extends StatelessWidget {
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
-          color: isSelected ? appAccentColor.value.withOpacity(0.1) : palette.surface,
+          color: isSelected ? appAccentColor.value.withValues(alpha: 0.1) : palette.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: isSelected ? appAccentColor.value : palette.border.withOpacity(0.3)),
+          border: Border.all(color: isSelected ? appAccentColor.value : palette.border.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [

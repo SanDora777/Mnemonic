@@ -81,8 +81,9 @@ class TrainingHistoryEntry {
 
   static TrainingHistoryEntry fromJson(Map<String, dynamic> raw) {
     List<String> strings(dynamic value) {
-      if (value is List)
+      if (value is List) {
         return value.map((e) => e.toString()).toList(growable: false);
+      }
       return const <String>[];
     }
 
@@ -445,8 +446,9 @@ class TrainingHistoryService {
           bestScore = record.displayScore;
         }
         final avgMem = (m['avgMemMsPerEl'] as num?)?.toInt() ?? 0;
-        if (avgMem > 0 && (bestAvgMs == null || avgMem < bestAvgMs))
+        if (avgMem > 0 && (bestAvgMs == null || avgMem < bestAvgMs)) {
           bestAvgMs = avgMem;
+        }
       } catch (_) {}
     }
     await prefs.setInt('total_games_$modeKey', games);

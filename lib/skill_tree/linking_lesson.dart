@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 import 'lesson_framework.dart';
 
 // Урок «Связка образов»: тексты из linking_lesson_all_languages.txt,

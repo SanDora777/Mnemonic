@@ -1,4 +1,4 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'dart:math';
 
 enum TrainingMode { standard, binary, words, images, cards, faces }
 

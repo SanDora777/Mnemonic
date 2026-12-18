@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'progress/quest_service.dart';
 import 'progress/quest_models.dart';
 import 'progress/progress_service.dart';
 import 'progress/progress_events.dart';
 import 'app/core/ui_feedback.dart';
-import 'recovered_app.dart';
+import 'package:mnemonika/app/app.dart';
 
 class QuestsScreen extends StatefulWidget {
   const QuestsScreen({super.key});
@@ -61,10 +60,10 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accent.withOpacity(0.5), width: 2),
+            border: Border.all(color: accent.withValues(alpha: 0.5), width: 2),
             boxShadow: [
               BoxShadow(
-                color: accent.withOpacity(0.2),
+                color: accent.withValues(alpha: 0.2),
                 blurRadius: 15,
                 offset: const Offset(0, 5),
               ),
@@ -75,7 +74,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.1),
+                  color: accent.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.star_rounded, color: accent, size: 28),
@@ -92,7 +91,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                         color: accent,
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                        letterSpacing: 0.3,
                       ),
                     ),
                     Text(
@@ -180,7 +179,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                               Text(
                                 AppTexts.get('personal_quests_subtitle'),
                                 style: TextStyle(
-                                  color: onSurface.withOpacity(0.38),
+                                  color: onSurface.withValues(alpha: 0.38),
                                   fontSize: 11,
                                   height: 1.4,
                                   fontWeight: FontWeight.w400,
@@ -200,7 +199,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                             );
                           },
                           child: Material(
-                            color: accent.withOpacity(0.12),
+                            color: accent.withValues(alpha: 0.12),
                             shape: const CircleBorder(),
                             child: InkWell(
                               customBorder: const CircleBorder(),
@@ -250,15 +249,15 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                                   width: double.infinity,
                                   padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 18),
                                   decoration: BoxDecoration(
-                                    color: appPalette.value.surface.withOpacity(0.65),
+                                    color: appPalette.value.surface.withValues(alpha: 0.65),
                                     borderRadius: BorderRadius.circular(22),
-                                    border: Border.all(color: accent.withOpacity(0.12)),
+                                    border: Border.all(color: accent.withValues(alpha: 0.12)),
                                   ),
                                   child: Text(
                                     AppTexts.get('personal_goal_add'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: onSurface.withOpacity(0.35),
+                                      color: onSurface.withValues(alpha: 0.35),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                       letterSpacing: 0.3,
@@ -361,7 +360,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withOpacity(0.35),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       builder: (ctx) => _PersonalGoalComposerSheet(accent: accent),
     );
   }
@@ -424,10 +423,10 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
     return Text(
       title,
       style: TextStyle(
-        color: accent.withOpacity(0.7),
+        color: accent.withValues(alpha: 0.7),
         fontSize: 12,
         fontWeight: FontWeight.w900,
-        letterSpacing: 1.5,
+        letterSpacing: 0.3,
       ),
     );
   }
@@ -441,10 +440,10 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
           decoration: BoxDecoration(
             color: appPalette.value.surface,
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: accent.withOpacity(0.15)),
+            border: Border.all(color: accent.withValues(alpha: 0.15)),
             boxShadow: [
               BoxShadow(
-                color: accent.withOpacity(0.05),
+                color: accent.withValues(alpha: 0.05),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -455,7 +454,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.1),
+                  color: accent.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.local_fire_department_rounded, color: accent, size: 40),
@@ -476,7 +475,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                     Text(
                       AppTexts.get('day_streak'),
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.5),
+                        color: onSurface.withValues(alpha: 0.5),
                         fontSize: 14,
                       ),
                     ),
@@ -533,7 +532,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
           color: appPalette.value.surface,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: isCompleted ? accent.withOpacity(0.4) : appPalette.value.border.withOpacity(0.5),
+            color: isCompleted ? accent.withValues(alpha: 0.4) : appPalette.value.border.withValues(alpha: 0.5),
             width: isCompleted ? 2 : 1,
           ),
         ),
@@ -578,11 +577,11 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                     tooltip: AppTexts.get('personal_goal_delete_confirm'),
-                    icon: Icon(Icons.close_rounded, color: onSurface.withOpacity(0.28), size: 20),
+                    icon: Icon(Icons.close_rounded, color: onSurface.withValues(alpha: 0.28), size: 20),
                     onPressed: onRemovePersonal,
                   )
                 else if (!isCompleted)
-                  Icon(Icons.arrow_forward_ios_rounded, color: onSurface.withOpacity(0.2), size: 16),
+                  Icon(Icons.arrow_forward_ios_rounded, color: onSurface.withValues(alpha: 0.2), size: 16),
               ],
             ),
             const SizedBox(height: 20),
@@ -605,13 +604,13 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                         width: (MediaQuery.of(context).size.width - 88) * progress, // Adjusted width
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [accent, accent.withOpacity(0.7)],
+                            colors: [accent, accent.withValues(alpha: 0.7)],
                           ),
                           borderRadius: BorderRadius.circular(6),
                           boxShadow: [
                             if (progress > 0)
                               BoxShadow(
-                                color: accent.withOpacity(0.3),
+                                color: accent.withValues(alpha: 0.3),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -626,7 +625,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
                   Text(
                     '${status.currentValue}/${quest.targetValue}',
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.4),
+                      color: onSurface.withValues(alpha: 0.4),
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -669,7 +668,7 @@ class _QuestsScreenState extends State<QuestsScreen> with SingleTickerProviderSt
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: accent.withOpacity(0.1),
+        color: accent.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(iconData, color: accent, size: 22),
@@ -721,7 +720,7 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: onSurface.withOpacity(0.12),
+                            color: onSurface.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(100),
                           ),
                         ),
@@ -767,10 +766,10 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                       Text(
                         AppTexts.get('personal_goal_sessions_label'),
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.45),
+                          color: onSurface.withValues(alpha: 0.45),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: 1.2,
+                          letterSpacing: 0.3,
                         ),
                       ),
                       SliderTheme(
@@ -785,7 +784,7 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                           max: 12,
                           divisions: 11,
                           activeColor: widget.accent,
-                          inactiveColor: widget.accent.withOpacity(0.15),
+                          inactiveColor: widget.accent.withValues(alpha: 0.15),
                           onChanged: (v) {
                             uiTapClick(UiClickSound.soft);
                             setState(() => _sessions = v);
@@ -805,10 +804,10 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                       Text(
                         AppTexts.get('personal_goal_min_items_label'),
                         style: TextStyle(
-                          color: onSurface.withOpacity(0.45),
+                          color: onSurface.withValues(alpha: 0.45),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          letterSpacing: 1.2,
+                          letterSpacing: 0.3,
                         ),
                       ),
                       SliderTheme(
@@ -823,7 +822,7 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                           max: 100,
                           divisions: 48,
                           activeColor: widget.accent,
-                          inactiveColor: widget.accent.withOpacity(0.15),
+                          inactiveColor: widget.accent.withValues(alpha: 0.15),
                           onChanged: (v) {
                             uiTapClick(UiClickSound.soft);
                             setState(() => _minItems = v);
@@ -852,29 +851,29 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                                   Text(
                                     AppTexts.get('personal_goal_mode_label'),
                                     style: TextStyle(
-                                      color: onSurface.withOpacity(0.45),
+                                      color: onSurface.withValues(alpha: 0.45),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      letterSpacing: 1.2,
+                                      letterSpacing: 0.3,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   DropdownButtonFormField<String>(
-                                    value: _modeId ?? 'numbers',
+                                    initialValue: _modeId ?? 'numbers',
                                     decoration: InputDecoration(
                                       filled: true,
                                       fillColor: palette.background,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        borderSide: BorderSide(color: palette.border.withOpacity(0.35)),
+                                        borderSide: BorderSide(color: palette.border.withValues(alpha: 0.35)),
                                       ),
                                       enabledBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        borderSide: BorderSide(color: palette.border.withOpacity(0.35)),
+                                        borderSide: BorderSide(color: palette.border.withValues(alpha: 0.35)),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(16),
-                                        borderSide: BorderSide(color: widget.accent.withOpacity(0.45)),
+                                        borderSide: BorderSide(color: widget.accent.withValues(alpha: 0.45)),
                                       ),
                                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                     ),
@@ -986,10 +985,10 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: sel ? widget.accent.withOpacity(0.55) : palette.border.withOpacity(0.35),
+                  color: sel ? widget.accent.withValues(alpha: 0.55) : palette.border.withValues(alpha: 0.35),
                   width: sel ? 2 : 1,
                 ),
-                color: sel ? widget.accent.withOpacity(0.07) : palette.background.withOpacity(0.4),
+                color: sel ? widget.accent.withValues(alpha: 0.07) : palette.background.withValues(alpha: 0.4),
               ),
               child: Column(
                 children: [
@@ -999,7 +998,7 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: onSurface.withOpacity(sel ? 0.95 : 0.72),
+                      color: onSurface.withValues(alpha: sel ? 0.95 : 0.72),
                       fontSize: 11,
                       fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
                       height: 1.15,
@@ -1012,7 +1011,7 @@ class _PersonalGoalComposerSheetState extends State<_PersonalGoalComposerSheet> 
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.38),
+                      color: onSurface.withValues(alpha: 0.38),
                       fontSize: 9,
                       fontWeight: FontWeight.w400,
                       height: 1.2,

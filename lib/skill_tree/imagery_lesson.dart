@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 import 'lesson_framework.dart';
 
 // =====================================================================
@@ -332,12 +332,12 @@ class ImageryStrawberryTaskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LessonScreen(
       slides: _kStrawberryTaskSlides,
-      continueLabel: <AppLanguage, String>{
+      continueLabel: const <AppLanguage, String>{
         AppLanguage.ru: 'Дальше',
         AppLanguage.en: 'Continue',
         AppLanguage.de: 'Weiter',
       },
-      finishLabel: <AppLanguage, String>{
+      finishLabel: const <AppLanguage, String>{
         AppLanguage.ru: 'Готово',
         AppLanguage.en: 'Done',
         AppLanguage.de: 'Fertig',

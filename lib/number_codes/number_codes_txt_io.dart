@@ -1,4 +1,4 @@
-import '../recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 import 'number_codes_range.dart';
 
 class NumberCodesTxtParseResult {
@@ -42,13 +42,11 @@ class NumberCodesTxtIO {
   );
 
   static RegExp _lineRe(NumberCodesRange range) => RegExp(
-        r'^\s*(\d{1,' +
-            '${range.digitPadding}' +
-            r'})\s*(?:=\s*|:\s*|\|\s*|\t\s*|-\s+)(.+?)\s*$',
+        r'^\s*(\d{1,' '${range.digitPadding}' r'})\s*(?:=\s*|:\s*|\|\s*|\t\s*|-\s+)(.+?)\s*$',
       );
 
   static RegExp _tabLineRe(NumberCodesRange range) => RegExp(
-        r'^\s*(\d{1,' + '${range.digitPadding}' + r'})\t(.+?)\s*$',
+        r'^\s*(\d{1,' '${range.digitPadding}' r'})\t(.+?)\s*$',
       );
 
   static AppLanguage? _langFromToken(String raw) {

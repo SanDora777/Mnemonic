@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/number_codes/number_codes_range.dart';
-import 'package:flutter_application_1/number_codes/number_codes_txt_io.dart';
-import 'package:flutter_application_1/recovered_app.dart' show AppLanguage;
+import 'package:mnemonika/number_codes/number_codes_range.dart';
+import 'package:mnemonika/number_codes/number_codes_txt_io.dart';
+import 'package:mnemonika/app/app.dart' show AppLanguage;
 
 void main() {
   test('parses single language with equals (00-99)', () {

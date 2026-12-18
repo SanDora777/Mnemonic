@@ -1,4 +1,12 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:math';
+import 'package:mnemonika/app/core/keyboard/web_keyboard_manager.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_id.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_scope.dart';
+import 'package:mnemonika/app/app.dart';
 
 /// Логическая ширина вью на вебе (иногда [MediaQuery] уже, чем окно браузера).
 double webViewportWidth(BuildContext context) {
@@ -53,50 +61,6 @@ double trainerRecallMaxWidth(BuildContext context) {
   return wide ? (width: 108, height: 154) : (width: 140, height: 200);
 }
 
-int imageRecallSourceColumns(double maxWidth) {
-  if (maxWidth >= 900) return 8;
-  if (maxWidth >= 720) return 6;
-  if (maxWidth >= 520) return 5;
-  return 4;
-}
-
-Future<T?> showTrainerAdaptivePicker<T>({
-  required BuildContext context,
-  required WidgetBuilder builder,
-  bool scrollControlled = true,
-}) {
-  if (isTrainerWideLayout(context)) {
-    return showDialog<T>(
-      context: context,
-      builder: (ctx) {
-        final palette = appPalette.value;
-        final size = MediaQuery.sizeOf(ctx);
-        return Dialog(
-          backgroundColor: palette.background,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: min(640.0, size.width * 0.88),
-              maxHeight: size.height * 0.88,
-            ),
-            child: builder(ctx),
-          ),
-        );
-      },
-    );
-  }
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: scrollControlled,
-    backgroundColor: appPalette.value.background,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-    ),
-    builder: builder,
-  );
-}
-
 double webMainMenuMaxWidth(double viewportWidth) {
   if (!kIsWeb || viewportWidth < 520) return double.infinity;
   if (viewportWidth >= 1280) return 720;
@@ -131,17 +95,17 @@ Widget webDesktopShell({required Widget child}) {
 
 BoxDecoration webDesktopPanelDecoration(AppPalette palette, Color accent) {
   return BoxDecoration(
-    color: palette.surface.withOpacity(0.72),
+    color: palette.surface.withValues(alpha: 0.72),
     borderRadius: BorderRadius.circular(32),
-    border: Border.all(color: palette.border.withOpacity(0.5)),
+    border: Border.all(color: palette.border.withValues(alpha: 0.5)),
     boxShadow: [
       BoxShadow(
-        color: accent.withOpacity(0.12),
+        color: accent.withValues(alpha: 0.12),
         blurRadius: 48,
         spreadRadius: 2,
       ),
       BoxShadow(
-        color: Colors.black.withOpacity(0.35),
+        color: Colors.black.withValues(alpha: 0.35),
         blurRadius: 24,
         offset: const Offset(0, 12),
       ),
@@ -208,13 +172,6 @@ bool trainerKeyboardShortcutsEnabled(BuildContext context) {
     return isWebDesktopLayout(context);
   }
   return false;
-}
-
-bool trainerShortcutBlockedByTextField() {
-  final focus = FocusManager.instance.primaryFocus;
-  final ctx = focus?.context;
-  if (ctx == null) return false;
-  return ctx.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
 double webDesktopContentMaxWidth(
@@ -307,14 +264,14 @@ Widget trainerKeyboardHintBar(BuildContext context, {required String text}) {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            color: onSurface.withOpacity(0.06),
+            color: onSurface.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: onSurface.withOpacity(0.1)),
+            border: Border.all(color: onSurface.withValues(alpha: 0.1)),
           ),
           child: Text(
             text,
             style: TextStyle(
-              color: onSurface.withOpacity(0.45),
+              color: onSurface.withValues(alpha: 0.45),
               fontSize: 11,
               letterSpacing: 0.3,
             ),

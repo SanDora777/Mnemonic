@@ -1,4 +1,20 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math';
+import 'dart:async';
+import 'dart:convert';
+import 'package:mnemonika/progress/progress_service.dart';
+import 'package:mnemonika/progress/quest_service.dart';
+import 'package:mnemonika/progress/quest_models.dart';
+import 'package:mnemonika/profile/statistics_screen.dart' show PremiumStatisticsScreen;
+import 'package:mnemonika/quests_screen.dart';
+import 'package:mnemonika/news/community_hub_screen.dart';
+import 'package:mnemonika/news/news_service.dart';
+import 'package:mnemonika/duels/duel_screens.dart';
+import 'package:mnemonika/training_history_service.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class MainMenuScreen extends StatefulWidget {
   const MainMenuScreen({super.key});
@@ -7,9 +23,7 @@ class MainMenuScreen extends StatefulWidget {
   State<MainMenuScreen> createState() => _MainMenuScreenState();
 }
 
-class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStateMixin {
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
+class _MainMenuScreenState extends State<MainMenuScreen> {
   TrainingHistoryEntry? _latestTraining;
   bool _loadingLatestTraining = true;
 
@@ -123,7 +137,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
               decoration: BoxDecoration(
                 color: palette.surface,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: palette.border.withOpacity(0.6)),
+                border: Border.all(color: palette.border.withValues(alpha: 0.6)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -133,7 +147,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: palette.border.withOpacity(0.8),
+                      color: palette.border.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -158,17 +172,17 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                         onPressed: () => setSheetState(() {
                           shownMonth = DateTime(shownMonth.year, shownMonth.month - 1, 1);
                         }),
-                        icon: Icon(Icons.chevron_left_rounded, color: onSurface.withOpacity(0.7)),
+                        icon: Icon(Icons.chevron_left_rounded, color: onSurface.withValues(alpha: 0.7)),
                       ),
                       Text(
                         monthTitle(),
-                        style: TextStyle(color: onSurface.withOpacity(0.85), fontSize: 13),
+                        style: TextStyle(color: onSurface.withValues(alpha: 0.85), fontSize: 13),
                       ),
                       IconButton(
                         onPressed: () => setSheetState(() {
                           shownMonth = DateTime(shownMonth.year, shownMonth.month + 1, 1);
                         }),
-                        icon: Icon(Icons.chevron_right_rounded, color: onSurface.withOpacity(0.7)),
+                        icon: Icon(Icons.chevron_right_rounded, color: onSurface.withValues(alpha: 0.7)),
                       ),
                     ],
                   ),
@@ -181,7 +195,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                             child: Text(
                               wd,
                               style: TextStyle(
-                                color: onSurface.withOpacity(0.42),
+                                color: onSurface.withValues(alpha: 0.42),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -208,17 +222,17 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                       final isActive = days.contains(day);
                       return Container(
                         decoration: BoxDecoration(
-                          color: isActive ? palette.accent.withOpacity(0.17) : palette.card,
+                          color: isActive ? palette.accent.withValues(alpha: 0.17) : palette.card,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isToday ? palette.accent : palette.border.withOpacity(0.45),
+                            color: isToday ? palette.accent : palette.border.withValues(alpha: 0.45),
                           ),
                         ),
                         child: Center(
                           child: Text(
                             '${day.day}',
                             style: TextStyle(
-                              color: isActive ? palette.accent : onSurface.withOpacity(0.75),
+                              color: isActive ? palette.accent : onSurface.withValues(alpha: 0.75),
                               fontSize: 12,
                               fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
                             ),
@@ -235,7 +249,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                       AppLanguage.de: 'Trainiere taeglich, um deine Serie zu halten',
                     }),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.55),
+                      color: onSurface.withValues(alpha: 0.55),
                       fontSize: 12,
                     ),
                   ),
@@ -251,13 +265,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1700),
-    )..repeat(reverse: true);
-    _pulseAnimation = Tween<double>(begin: 0.97, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
     unawaited(_loadLatestTraining());
   }
 
@@ -280,7 +287,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
 
   @override
   void dispose() {
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -349,15 +355,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                   fit: StackFit.expand,
                   children: [
                     ColoredBox(color: palette.background),
-                    if (palette.background.computeLuminance() < 0.5)
-                      IgnorePointer(
-                        child: Opacity(
-                          opacity: 0.16,
-                          child: const AnimatedBackground(),
-                        ),
-                      )
-                    else
-                      IgnorePointer(child: _buildAmbientGlow(accent)),
                     SafeArea(
                       child: Align(
                         alignment: Alignment.topCenter,
@@ -382,7 +379,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                                   _buildLastTrainingCard(onSurface, accent, _latestTraining!),
                                 ],
                                 const SizedBox(height: 22),
-                                _buildPrimaryTrainingGlow(accent, onSurface),
+                                _buildPrimaryTrainingButton(onSurface, accent),
                                 const SizedBox(height: 18),
                                 _buildCommunityHubButton(onSurface, accent),
                                 const SizedBox(height: 22),
@@ -397,9 +394,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                                     AppTexts.get('main_bottom_quote'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: onSurface.withOpacity(0.38),
-                                      fontSize: 10,
-                                      letterSpacing: 2.4,
+                                      color: onSurface.withValues(alpha: 0.35),
+                                      fontSize: 11,
+                                      letterSpacing: 0.3,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -427,22 +424,19 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
       children: [
         _buildXpProgressHeader(onSurface),
         const SizedBox(height: 28),
-        ScaleTransition(
-          scale: _pulseAnimation,
-          child: _buildPrimaryTrainingButton(
+        _buildPrimaryTrainingButton(
             onSurface,
             accent,
             desktop: true,
           ),
-        ),
         const SizedBox(height: 22),
         Text(
           AppTexts.get('main_bottom_quote'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: onSurface.withOpacity(0.2),
+            color: onSurface.withValues(alpha: 0.2),
             fontSize: 10,
-            letterSpacing: 3.2,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -456,7 +450,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
         Expanded(
           child: Container(
             height: 1,
-            color: onSurface.withOpacity(0.08),
+            color: onSurface.withValues(alpha: 0.08),
           ),
         ),
         Padding(
@@ -464,9 +458,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
           child: Text(
             AppTexts.get('main_panel'),
             style: TextStyle(
-              color: onSurface.withOpacity(0.22),
+              color: onSurface.withValues(alpha: 0.22),
               fontSize: 9,
-              letterSpacing: 3.5,
+              letterSpacing: 0.3,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -474,7 +468,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
         Expanded(
           child: Container(
             height: 1,
-            color: onSurface.withOpacity(0.08),
+            color: onSurface.withValues(alpha: 0.08),
           ),
         ),
       ],
@@ -494,41 +488,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
     );
   }
 
-  Widget _buildAmbientGlow(Color accent) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0.2, -0.65),
-          radius: 1.1,
-          colors: [
-            accent.withOpacity(0.08),
-            Colors.transparent,
-          ],
-        ),
-      ),
-      child: const SizedBox.expand(),
-    );
-  }
-
   Widget _buildSectionDivider(Color onSurface) {
-    return Row(
-      children: [
-        Expanded(child: Container(height: 1, color: onSurface.withOpacity(0.08))),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(
-            AppTexts.get('main_panel'),
-            style: TextStyle(
-              color: onSurface.withOpacity(0.28),
-              fontSize: 9,
-              letterSpacing: 3.2,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        Expanded(child: Container(height: 1, color: onSurface.withOpacity(0.08))),
-      ],
-    );
+    return _sectionLabel(AppTexts.get('main_panel'), onSurface);
   }
 
   Widget _buildDailyTip(Color onSurface, Color accent) {
@@ -537,65 +498,32 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: appPalette.value.surface.withOpacity(0.72),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+        color: appPalette.value.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppTexts.get('main_tip_label'),
+            _sentenceCase(AppTexts.get('main_tip_label')),
             style: TextStyle(
-              color: accent.withOpacity(0.85),
-              fontSize: 9,
-              letterSpacing: 2.2,
-              fontWeight: FontWeight.w700,
+              color: accent,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             AppTexts.translate(tip),
             style: TextStyle(
-              color: onSurface.withOpacity(0.72),
-              fontSize: 12,
-              height: 1.45,
+              color: onSurface.withValues(alpha: 0.78),
+              fontSize: 14,
+              height: 1.5,
               fontWeight: FontWeight.w400,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildPrimaryTrainingGlow(Color accent, Color onSurface) {
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.center,
-      children: [
-        Positioned(
-          left: 24,
-          right: 24,
-          top: 10,
-          bottom: 10,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withOpacity(0.32),
-                  blurRadius: 36,
-                  spreadRadius: -6,
-                ),
-              ],
-            ),
-          ),
-        ),
-        ScaleTransition(
-          scale: _pulseAnimation,
-          child: _buildPrimaryTrainingButton(onSurface, accent),
-        ),
-      ],
     );
   }
 
@@ -618,7 +546,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
 
   String _formatSessionAge(DateTime date) {
     final now = DateTime.now();
-    final sameDay = (DateTime a, DateTime b) =>
+    bool sameDay(DateTime a, DateTime b) =>
         a.year == b.year && a.month == b.month && a.day == b.day;
     if (sameDay(date, now)) {
       return AppTexts.translate(const {
@@ -643,14 +571,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
   Widget _buildLastTrainingCard(Color onSurface, Color accent, TrainingHistoryEntry entry) {
     final accuracy = (entry.accuracy * 100).round();
     return GestureDetector(
-      onTap: () => _openScreen(const premium_stats.PremiumStatisticsScreen()),
+      onTap: () => _openScreen(const PremiumStatisticsScreen()),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: appPalette.value.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: appPalette.value.border.withOpacity(0.38)),
+          color: appPalette.value.card,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Row(
           children: [
@@ -659,8 +586,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
               height: 40,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accent.withOpacity(0.12),
-                border: Border.all(color: accent.withOpacity(0.35)),
+                color: accent.withValues(alpha: 0.12),
               ),
               child: Icon(Icons.history_rounded, color: accent, size: 20),
             ),
@@ -670,19 +596,17 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppTexts.get('main_last_session'),
+                    _sentenceCase(AppTexts.get('main_last_session')),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.42),
-                      fontSize: 9,
-                      letterSpacing: 1.8,
-                      fontWeight: FontWeight.w700,
+                      color: onSurface.withValues(alpha: 0.5),
+                      fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     _modeLabel(entry.mode),
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.9),
+                      color: onSurface.withValues(alpha: 0.9),
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -705,7 +629,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                 Text(
                   _formatSessionAge(entry.date),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.45),
+                    color: onSurface.withValues(alpha: 0.45),
                     fontSize: 11,
                   ),
                 ),
@@ -731,9 +655,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                 icon: Icons.local_fire_department_rounded,
                 value: '${p.streak}',
                 label: AppTexts.translate(const {
-                  AppLanguage.ru: 'СТРИК',
-                  AppLanguage.en: 'STREAK',
-                  AppLanguage.de: 'SERIE',
+                  AppLanguage.ru: 'Стрик',
+                  AppLanguage.en: 'Streak',
+                  AppLanguage.de: 'Serie',
                 }),
                 onTap: () => _openStreakCalendar(appPalette.value, p.streak),
               ),
@@ -773,37 +697,42 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
     VoidCallback? onTap,
   }) {
     final chip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: appPalette.value.surface.withOpacity(0.85),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.38)),
+        color: appPalette.value.card,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 14, color: accent.withOpacity(0.9)),
-          const SizedBox(height: 5),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: onSurface.withOpacity(0.92),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            children: [
+              Icon(icon, size: 16, color: accent),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: onSurface,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
-            label,
+            _sentenceCase(label),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
             style: TextStyle(
-              color: onSurface.withOpacity(0.42),
-              fontSize: 8,
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w600,
+              color: onSurface.withValues(alpha: 0.5),
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ],
@@ -820,6 +749,25 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
     );
   }
 
+  /// «СТРИК» → «Стрик». Короткие аббревиатуры (XP, LV) остаются как есть.
+  static String _sentenceCase(String s) {
+    if (s.length <= 3) return s;
+    final lower = s.toLowerCase();
+    return lower[0].toUpperCase() + lower.substring(1);
+  }
+
+  /// Подпись раздела: обычный регистр, читаемый размер, без разрядки.
+  Widget _sectionLabel(String text, Color onSurface) {
+    return Text(
+      _sentenceCase(text),
+      style: TextStyle(
+        color: onSurface.withValues(alpha: 0.55),
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+  }
+
   Widget _buildMenuHeader(Color onSurface, Color accent, {required bool wideWeb}) {
     final titleStyle = GoogleFonts.spaceGrotesk(
       fontSize: wideWeb ? 34 : 30,
@@ -830,44 +778,21 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          width: wideWeb ? 48 : 44,
-          height: wideWeb ? 48 : 44,
-          decoration: BoxDecoration(
-            color: accent.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: accent.withOpacity(0.38)),
-          ),
-          child: Icon(Icons.psychology_alt_rounded, color: accent, size: wideWeb ? 26 : 24),
-        ),
-        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ShaderMask(
-                blendMode: BlendMode.srcIn,
-                shaderCallback: (bounds) => LinearGradient(
-                  colors: [
-                    onSurface.withOpacity(0.98),
-                    accent.withOpacity(0.92),
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ).createShader(bounds),
-                child: Text(
-                  AppTexts.get('app_title'),
-                  style: titleStyle,
-                ),
+              Text(
+                AppTexts.get('app_title'),
+                style: titleStyle.copyWith(color: onSurface),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 AppTexts.get('app_subtitle'),
                 style: TextStyle(
-                  color: accent.withOpacity(0.78),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.6,
+                  color: onSurface.withValues(alpha: 0.5),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
@@ -875,7 +800,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
         ),
         IconButton(
           onPressed: () => _openScreen(const SettingsScreen()),
-          icon: Icon(Icons.settings_outlined, color: onSurface.withOpacity(0.55)),
+          icon: Icon(Icons.settings_outlined, color: onSurface.withValues(alpha: 0.55)),
           tooltip: 'Settings',
         ),
         const ThemeColorSwitcher(initialExpanded: false),
@@ -923,14 +848,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
             color: highlight
-                ? chipAccent.withOpacity(0.1)
-                : appPalette.value.card.withOpacity(0.9),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: highlight
-                  ? chipAccent.withOpacity(0.42)
-                  : appPalette.value.border.withOpacity(0.32),
-            ),
+                ? chipAccent.withValues(alpha: 0.1)
+                : appPalette.value.card,
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -938,7 +858,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
               Icon(
                 icon,
                 size: 18,
-                color: highlight ? chipAccent : onSurface.withOpacity(0.72),
+                color: highlight ? chipAccent : onSurface.withValues(alpha: 0.72),
               ),
               const SizedBox(height: 6),
               Text(
@@ -947,7 +867,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.78),
+                  color: onSurface.withValues(alpha: 0.78),
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.15,
@@ -963,7 +883,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
   Widget _buildQuickNavRow(Color onSurface, Color accent) {
     final items = _quickNavItems();
     return SizedBox(
-      height: 72,
+      height: 76,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -1023,7 +943,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
           AppLanguage.en: 'Stats',
           AppLanguage.de: 'Statistik',
         }),
-        onTap: () => _openScreen(const premium_stats.PremiumStatisticsScreen()),
+        onTap: () => _openScreen(const PremiumStatisticsScreen()),
         highlight: false,
       ),
       (
@@ -1053,14 +973,11 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
         onTap: withUiTap(onTap),
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          width: 68,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          width: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           decoration: BoxDecoration(
-            color: highlight ? accent.withOpacity(0.1) : appPalette.value.surface.withOpacity(0.9),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: highlight ? accent.withOpacity(0.45) : appPalette.value.border.withOpacity(0.35),
-            ),
+            color: highlight ? accent.withValues(alpha: 0.12) : appPalette.value.card,
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1068,7 +985,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
               Icon(
                 icon,
                 size: 20,
-                color: highlight ? accent : onSurface.withOpacity(0.78),
+                color: highlight ? accent : onSurface.withValues(alpha: 0.78),
               ),
               const SizedBox(height: 5),
               Text(
@@ -1077,10 +994,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.72),
-                  fontSize: 9,
+                  color: onSurface.withValues(alpha: 0.75),
+                  fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  letterSpacing: 0.1,
                 ),
               ),
             ],
@@ -1129,7 +1045,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                 AppLanguage.en: 'Tasks are updating...',
                 AppLanguage.de: 'Aufgaben werden aktualisiert...',
               }),
-              style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 12),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 12),
             ),
           );
         }
@@ -1140,9 +1056,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
             width: double.infinity,
             padding: EdgeInsets.all(compact ? 14 : 16),
             decoration: BoxDecoration(
-              color: appPalette.value.surface,
-              borderRadius: BorderRadius.circular(compact ? 14 : 26),
-              border: Border.all(color: appPalette.value.border.withOpacity(0.4)),
+              color: appPalette.value.card,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Column(
               children: [
@@ -1157,14 +1072,14 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                           CircularProgressIndicator(
                             value: visibleCount == 0 ? null : progressValue,
                             strokeWidth: 2.5,
-                            backgroundColor: onSurface.withOpacity(0.08),
+                            backgroundColor: onSurface.withValues(alpha: 0.08),
                             valueColor: AlwaysStoppedAnimation<Color>(accent),
                           ),
                           if (visibleCount > 0)
                             Text(
                               '$completedCount/$visibleCount',
                               style: TextStyle(
-                                color: onSurface.withOpacity(0.65),
+                                color: onSurface.withValues(alpha: 0.65),
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1175,19 +1090,18 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                     const SizedBox(width: 10),
                     Text(
                       AppTexts.translate(const {
-                        AppLanguage.ru: 'ЕЖЕДНЕВНЫЕ',
-                        AppLanguage.en: 'DAILY',
-                        AppLanguage.de: 'TÄGLICH',
+                        AppLanguage.ru: 'Задания на сегодня',
+                        AppLanguage.en: 'Today\'s tasks',
+                        AppLanguage.de: 'Aufgaben für heute',
                       }),
                       style: TextStyle(
-                        color: onSurface.withOpacity(0.45),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2,
+                        color: onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const Spacer(),
-                    Icon(Icons.chevron_right_rounded, color: onSurface.withOpacity(0.35), size: 18),
+                    Icon(Icons.chevron_right_rounded, color: onSurface.withValues(alpha: 0.35), size: 18),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -1213,8 +1127,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
           height: 18,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: completed ? appAccentColor.value : onSurface.withOpacity(0.35)),
-            color: completed ? appAccentColor.value.withOpacity(0.1) : Colors.transparent,
+            border: Border.all(color: completed ? appAccentColor.value : onSurface.withValues(alpha: 0.35)),
+            color: completed ? appAccentColor.value.withValues(alpha: 0.1) : Colors.transparent,
           ),
           child: completed ? Icon(Icons.check_rounded, size: 12, color: appAccentColor.value) : null,
         ),
@@ -1225,9 +1139,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: onSurface.withOpacity(completed ? 0.55 : 0.78),
+              color: onSurface.withValues(alpha: completed ? 0.55 : 0.78),
               fontSize: 14,
-              fontWeight: FontWeight.w300,
+              fontWeight: FontWeight.w400,
               decoration: completed ? TextDecoration.lineThrough : null,
             ),
           ),
@@ -1235,7 +1149,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
         Text(
           progress,
           style: TextStyle(
-            color: completed ? appAccentColor.value.withOpacity(0.85) : onSurface.withOpacity(0.45),
+            color: completed ? appAccentColor.value.withValues(alpha: 0.85) : onSurface.withValues(alpha: 0.45),
             fontSize: 12,
             fontWeight: completed ? FontWeight.w700 : FontWeight.w400,
           ),
@@ -1246,47 +1160,31 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
 
   Widget _buildPrimaryTrainingButton(Color onSurface, Color accent,
       {bool desktop = false}) {
+    final onAccent = Theme.of(context).colorScheme.onPrimary;
     return GestureDetector(
       onTap: () => _openScreen(const TrainingScreen()),
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: desktop ? 16 : 20),
+        padding: EdgeInsets.symmetric(vertical: desktop ? 16 : 18),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(desktop ? 16 : 22),
-          gradient: LinearGradient(colors: [accent.withOpacity(0.96), accent]),
-          boxShadow: [
-            BoxShadow(
-              color: accent.withOpacity(desktop ? 0.28 : 0.38),
-              blurRadius: desktop ? 14 : 20,
-              spreadRadius: 0,
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          color: accent,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: desktop ? 32 : 30,
-              height: desktop ? 32 : 30,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.black.withOpacity(0.7),
-              ),
-              child: Icon(Icons.play_arrow_rounded,
-                  color: Colors.white, size: desktop ? 20 : 20),
-            ),
-            const SizedBox(width: 12),
+            Icon(Icons.play_arrow_rounded, color: onAccent, size: 22),
+            const SizedBox(width: 8),
             Text(
               AppTexts.translate(const {
-                AppLanguage.ru: 'НАЧАТЬ ТРЕНИРОВКУ',
-                AppLanguage.en: 'START TRAINING',
-                AppLanguage.de: 'TRAINING STARTEN',
+                AppLanguage.ru: 'Начать тренировку',
+                AppLanguage.en: 'Start training',
+                AppLanguage.de: 'Training starten',
               }),
               style: TextStyle(
-                color: Colors.black.withOpacity(0.84),
+                color: onAccent,
                 fontWeight: FontWeight.w600,
-                fontSize: desktop ? 15 : 18,
-                letterSpacing: 1.2,
+                fontSize: desktop ? 15 : 16,
               ),
             ),
           ],
@@ -1312,9 +1210,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                   vertical: compact ? 12 : 14,
                 ),
                 decoration: BoxDecoration(
-                  color: appPalette.value.surface,
-                  borderRadius: BorderRadius.circular(compact ? 14 : 20),
-                  border: Border.all(color: accent.withOpacity(0.34)),
+                  color: appPalette.value.card,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Row(
                   children: [
@@ -1326,8 +1223,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                           height: 36,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: accent.withOpacity(0.14),
-                            border: Border.all(color: accent.withOpacity(0.45)),
+                            color: accent.withValues(alpha: 0.12),
                           ),
                           child: Icon(Icons.forum_rounded, color: accent, size: 18),
                         ),
@@ -1354,15 +1250,14 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                         children: [
                           Text(
                             AppTexts.translate({
-                              AppLanguage.ru: 'ЧАТ И НОВОСТИ',
-                              AppLanguage.en: 'CHAT & NEWS',
-                              AppLanguage.de: 'CHAT & NEWS',
+                              AppLanguage.ru: 'Чат и новости',
+                              AppLanguage.en: 'Chat & news',
+                              AppLanguage.de: 'Chat & News',
                             }),
                             style: TextStyle(
-                              color: onSurface.withOpacity(0.88),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.4,
+                              color: onSurface,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1373,15 +1268,14 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                               AppLanguage.de: 'Chat · News · Duelle',
                             }),
                             style: TextStyle(
-                              color: accent.withOpacity(0.72),
-                              fontSize: 10,
-                              letterSpacing: 0.3,
+                              color: onSurface.withValues(alpha: 0.5),
+                              fontSize: 12,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: onSurface.withOpacity(0.35), size: 22),
+                    Icon(Icons.chevron_right_rounded, color: onSurface.withValues(alpha: 0.35), size: 22),
                   ],
                 ),
               ),
@@ -1405,21 +1299,20 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
               children: [
                 Text(
                   AppTexts.translate(const {
-                    AppLanguage.ru: 'ПРОГРЕСС УРОВНЯ',
-                    AppLanguage.en: 'LEVEL PROGRESS',
-                    AppLanguage.de: 'LEVEL-FORTSCHRITT',
+                    AppLanguage.ru: 'Прогресс уровня',
+                    AppLanguage.en: 'Level progress',
+                    AppLanguage.de: 'Level-Fortschritt',
                   }),
                   style: TextStyle(
-                    color: onSurface.withOpacity(0.42),
-                    fontSize: 9,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w700,
+                    color: onSurface.withValues(alpha: 0.55),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   '${p.currentLevelXp} / ${p.xpToNextLevel} XP',
-                  style: TextStyle(color: onSurface.withOpacity(0.58), fontSize: 11, letterSpacing: 0.4),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.55), fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()]),
                 ),
               ],
             ),
@@ -1433,13 +1326,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> with TickerProviderStat
                   borderRadius: BorderRadius.circular(10),
                   child: Stack(
                     children: [
-                      Container(height: 7, color: onSurface.withOpacity(0.08)),
+                      Container(height: 7, color: onSurface.withValues(alpha: 0.08)),
                       FractionallySizedBox(
                         widthFactor: v,
                         child: Container(
                           height: 7,
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: [accent.withOpacity(0.75), accent]),
+                            color: accent,
                           ),
                         ),
                       ),

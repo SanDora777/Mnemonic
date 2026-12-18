@@ -1,4 +1,8 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/foundation.dart'
+    show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class ThemeColorSwitcher extends StatefulWidget {
   const ThemeColorSwitcher({super.key, this.initialExpanded = true});
@@ -29,15 +33,10 @@ class _ThemeColorSwitcherState extends State<ThemeColorSwitcher> {
               child: Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
-                  color: currentPalette.accent.withOpacity(0.22),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: currentPalette.accent, width: 1.4),
-                ),
                 child: Icon(
                   Icons.palette_outlined,
-                  size: 18,
-                  color: currentPalette.accent,
+                  size: 22,
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
                 ),
               ),
             ),
@@ -80,7 +79,7 @@ void showAppThemePicker(BuildContext context) {
   if (useDialog) {
   showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.55),
+      barrierColor: Colors.black.withValues(alpha: 0.55),
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
@@ -154,10 +153,10 @@ class _ThemePickerBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: palette.border.withOpacity(0.55)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.55)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.45),
+            color: Colors.black.withValues(alpha: 0.45),
             blurRadius: 32,
             offset: const Offset(0, 12),
           ),
@@ -176,7 +175,7 @@ class _ThemePickerBody extends StatelessWidget {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: palette.border.withOpacity(0.8),
+                    color: palette.border.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -188,7 +187,7 @@ class _ThemePickerBody extends StatelessWidget {
                   AppLanguage.de: 'Design',
                 }),
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.9),
+                  color: onSurface.withValues(alpha: 0.9),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.3,
@@ -227,10 +226,10 @@ class _ThemePickerBody extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: onSurface.withOpacity(0.45),
+        color: onSurface.withValues(alpha: 0.45),
         fontSize: 11,
         fontWeight: FontWeight.w700,
-        letterSpacing: 1.6,
+        letterSpacing: 0.3,
       ),
     );
   }
@@ -270,7 +269,7 @@ class _ThemePickerBody extends StatelessWidget {
                     boxShadow: isActive
                         ? [
                             BoxShadow(
-                              color: palette.accent.withOpacity(0.45),
+                              color: palette.accent.withValues(alpha: 0.45),
                               blurRadius: 10,
                               spreadRadius: 1,
                             ),

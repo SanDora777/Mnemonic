@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/public_stats_scoring.dart';
-import 'package:flutter_application_1/training_record_rules.dart';
+import 'package:mnemonika/public_stats_scoring.dart';
 
 void main() {
   group('TrainingRecordRules timed bests', () {

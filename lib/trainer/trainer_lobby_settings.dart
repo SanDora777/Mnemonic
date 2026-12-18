@@ -2,14 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
 import '../duels/duel_disciplines.dart';
 import '../duels/duel_service.dart';
 import 'trainer_limits.dart';
 import '../training_connectivity.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show
         AppLanguage,
         AppPalette,
@@ -123,7 +122,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
 
   void _applyMode(TrainingMode mode) {
     final count = defaultCountForLobbyMode(_modeToString(mode));
-    final chunk = 1;
+    const chunk = 1;
     _totalCountController.text = '$count';
     _chunkSizeController.text = '$chunk';
     if (widget.onPersonalChunkChanged != null) {
@@ -217,7 +216,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(
             _lociText(ru: 'Своё время', en: 'Custom duration', de: 'Eigene Dauer'),
-            style: TextStyle(color: onSurface.withOpacity(0.92), fontSize: 17, fontWeight: FontWeight.w600),
+            style: TextStyle(color: onSurface.withValues(alpha: 0.92), fontSize: 17, fontWeight: FontWeight.w600),
           ),
           content: TextField(
             controller: controller,
@@ -225,14 +224,14 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
             style: TextStyle(color: onSurface),
             decoration: InputDecoration(
               hintText: _lociText(ru: 'Секунды (15–7200)', en: 'Seconds (15–7200)', de: 'Sekunden (15–7200)'),
-              hintStyle: TextStyle(color: onSurface.withOpacity(0.35)),
+              hintStyle: TextStyle(color: onSurface.withValues(alpha: 0.35)),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: palette.border.withOpacity(0.45)),
+                borderSide: BorderSide(color: palette.border.withValues(alpha: 0.45)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: accent.withOpacity(0.55)),
+                borderSide: BorderSide(color: accent.withValues(alpha: 0.55)),
               ),
             ),
           ),
@@ -288,7 +287,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                           width: 36,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: onSurface.withOpacity(0.16),
+                            color: onSurface.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(100),
                           ),
                         ),
@@ -299,10 +298,10 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: accent.withOpacity(0.1),
+                              color: accent.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(Icons.hourglass_top_rounded, color: accent.withOpacity(0.9), size: 22),
+                            child: Icon(Icons.hourglass_top_rounded, color: accent.withValues(alpha: 0.9), size: 22),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -314,7 +313,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 16.5,
-                                    color: onSurface.withOpacity(0.94),
+                                    color: onSurface.withValues(alpha: 0.94),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -324,7 +323,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                                     en: 'Memorization time limit. 0 = none — compete on speed.',
                                     de: 'Merkzeit-Limit. 0 = keins — Wettbewerb nach Geschwindigkeit.',
                                   ),
-                                  style: TextStyle(color: onSurface.withOpacity(0.5), fontSize: 12.4, height: 1.4),
+                                  style: TextStyle(color: onSurface.withValues(alpha: 0.5), fontSize: 12.4, height: 1.4),
                                 ),
                               ],
                             ),
@@ -333,12 +332,12 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                       ),
                       const SizedBox(height: 22),
                       Text(
-                        _lociText(ru: 'ЛИМИТ НА ЗАПОМИНАНИЕ', en: 'MEMORIZATION LIMIT', de: 'MERK-LIMIT'),
+                        _lociText(ru: 'Лимит На Запоминание', en: 'Memorization Limit', de: 'Merk-Limit'),
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: onSurface.withOpacity(0.38),
+                          letterSpacing: 0.3,
+                          color: onSurface.withValues(alpha: 0.38),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -353,9 +352,9 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                               _emit(widget.settings.copyWith(memorizeSeconds: 0));
                               setModal(() {});
                             },
-                            selectedColor: accent.withOpacity(0.22),
+                            selectedColor: accent.withValues(alpha: 0.22),
                             labelStyle: TextStyle(
-                              color: memSec <= 0 ? accent : onSurface.withOpacity(0.78),
+                              color: memSec <= 0 ? accent : onSurface.withValues(alpha: 0.78),
                               fontWeight: FontWeight.w600,
                               fontSize: 12.5,
                             ),
@@ -368,22 +367,22 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                                 _emit(widget.settings.copyWith(memorizeSeconds: s));
                                 setModal(() {});
                               },
-                              selectedColor: accent.withOpacity(0.22),
+                              selectedColor: accent.withValues(alpha: 0.22),
                               labelStyle: TextStyle(
-                                color: memSec == s ? accent : onSurface.withOpacity(0.78),
+                                color: memSec == s ? accent : onSurface.withValues(alpha: 0.78),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12.5,
                               ),
                             ),
                           ActionChip(
-                            avatar: Icon(Icons.edit_outlined, size: 16, color: accent.withOpacity(0.85)),
+                            avatar: Icon(Icons.edit_outlined, size: 16, color: accent.withValues(alpha: 0.85)),
                             label: Text(_lociText(ru: 'Своё…', en: 'Custom…', de: 'Eigene…')),
                             onPressed: () async {
                               Navigator.pop(ctx);
                               await _showCustomSessionCapDialog();
                             },
-                            backgroundColor: palette.card.withOpacity(0.9),
-                            labelStyle: TextStyle(color: onSurface.withOpacity(0.85), fontWeight: FontWeight.w600),
+                            backgroundColor: palette.card.withValues(alpha: 0.9),
+                            labelStyle: TextStyle(color: onSurface.withValues(alpha: 0.85), fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -435,15 +434,15 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.layers_outlined, size: 14, color: onSurface.withOpacity(0.3)),
+                    Icon(Icons.layers_outlined, size: 14, color: onSurface.withValues(alpha: 0.3)),
                     const SizedBox(width: 8),
                     Text(
                       AppTexts.get('modes_title'),
                       style: TextStyle(
                         fontSize: 10,
-                        letterSpacing: 2,
+                        letterSpacing: 0.3,
                         fontWeight: FontWeight.bold,
-                        color: onSurface.withOpacity(0.3),
+                        color: onSurface.withValues(alpha: 0.3),
                       ),
                     ),
                   ],
@@ -462,7 +461,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                     ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: onSurface.withOpacity(0.38),
+                      color: onSurface.withValues(alpha: 0.38),
                       fontSize: 9.5,
                       letterSpacing: 0.4,
                     ),
@@ -494,9 +493,9 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 10,
-                    letterSpacing: 1.4,
+                    letterSpacing: 0.3,
                     fontWeight: FontWeight.bold,
-                    color: onSurface.withOpacity(0.35),
+                    color: onSurface.withValues(alpha: 0.35),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -527,7 +526,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.border.withOpacity(0.5)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -571,7 +570,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
         duration: const Duration(milliseconds: 250),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? appAccentColor.value.withOpacity(0.1) : Colors.transparent,
+          color: isSelected ? appAccentColor.value.withValues(alpha: 0.1) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -580,7 +579,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
             fontSize: 9,
             letterSpacing: 0.8,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w200,
-            color: isSelected ? appAccentColor.value : onSurface.withOpacity(0.52),
+            color: isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.52),
           ),
         ),
       ),
@@ -595,7 +594,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: palette.border.withOpacity(0.3)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -611,7 +610,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
             AppTexts.get('settings_matrix_desc'),
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: onSurface.withOpacity(0.4),
+              color: onSurface.withValues(alpha: 0.4),
               fontSize: 10,
               height: 1.4,
               fontStyle: FontStyle.italic,
@@ -633,7 +632,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? appAccentColor.value.withOpacity(0.15) : Colors.transparent,
+          color: isSelected ? appAccentColor.value.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
@@ -641,7 +640,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w200,
-            color: isSelected ? appAccentColor.value : onSurface.withOpacity(0.4),
+            color: isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.4),
           ),
         ),
       ),
@@ -655,9 +654,9 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           _lociText(ru: 'Диапазон чисел', en: 'Number range', de: 'Zahlenbereich'),
           style: TextStyle(
             fontSize: 10,
-            letterSpacing: 1.4,
+            letterSpacing: 0.3,
             fontWeight: FontWeight.bold,
-            color: onSurface.withOpacity(0.35),
+            color: onSurface.withValues(alpha: 0.35),
           ),
         ),
         const SizedBox(height: 10),
@@ -666,7 +665,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: palette.border.withOpacity(0.3)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -692,7 +691,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? appAccentColor.value.withOpacity(0.15) : Colors.transparent,
+          color: isSelected ? appAccentColor.value.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
@@ -700,7 +699,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w300,
-            color: isSelected ? appAccentColor.value : onSurface.withOpacity(0.48),
+            color: isSelected ? appAccentColor.value : onSurface.withValues(alpha: 0.48),
           ),
         ),
       ),
@@ -722,18 +721,18 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasCap
-                ? appAccentColor.value.withOpacity(0.42)
-                : appPalette.value.border.withOpacity(0.35),
+                ? appAccentColor.value.withValues(alpha: 0.42)
+                : appPalette.value.border.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.timer_outlined, size: 14, color: appAccentColor.value.withOpacity(0.92)),
+            Icon(Icons.timer_outlined, size: 14, color: appAccentColor.value.withValues(alpha: 0.92)),
             const SizedBox(width: 6),
             Text(
               _lociText(ru: 'Время', en: 'Time', de: 'Zeit'),
-              style: TextStyle(color: onSurface.withOpacity(0.62), fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.62), fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -751,7 +750,7 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
       children: [
         Text(
           title,
-          style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14, color: onSurface.withOpacity(0.62)),
+          style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14, color: onSurface.withValues(alpha: 0.62)),
         ),
         const SizedBox(height: 15),
         Row(
@@ -806,9 +805,9 @@ class _TrainerLobbySettingsPanelState extends State<TrainerLobbySettingsPanel> {
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: onSurface.withOpacity(0.05)),
+          border: Border.all(color: onSurface.withValues(alpha: 0.05)),
         ),
-        child: Icon(icon, size: 18, color: onSurface.withOpacity(0.24)),
+        child: Icon(icon, size: 18, color: onSurface.withValues(alpha: 0.24)),
       ),
     );
   }

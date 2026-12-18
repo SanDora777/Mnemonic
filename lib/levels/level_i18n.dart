@@ -1,4 +1,4 @@
-import '../recovered_app.dart' show AppLanguage, appLanguage;
+import 'package:mnemonika/app/app.dart' show AppLanguage, appLanguage;
 import 'level_definitions.dart';
 
 String levelTxt(Map<AppLanguage, String> m) =>
@@ -43,33 +43,33 @@ String pathTitle(LevelPath path) {
   switch (path) {
     case LevelPath.numbers:
       return levelTxt({
-        AppLanguage.ru: 'УРОВНИ · ЧИСЛА',
-        AppLanguage.en: 'LEVELS · NUMBERS',
-        AppLanguage.de: 'STUFEN · ZAHLEN',
+        AppLanguage.ru: 'Уровни · числа',
+        AppLanguage.en: 'Levels · numbers',
+        AppLanguage.de: 'Stufen · Zahlen',
       });
     case LevelPath.images:
       return levelTxt({
-        AppLanguage.ru: 'УРОВНИ · ОБРАЗЫ',
-        AppLanguage.en: 'LEVELS · IMAGES',
-        AppLanguage.de: 'STUFEN · BILDER',
+        AppLanguage.ru: 'Уровни · образы',
+        AppLanguage.en: 'Levels · images',
+        AppLanguage.de: 'Stufen · Bilder',
       });
     case LevelPath.cards:
       return levelTxt({
-        AppLanguage.ru: 'УРОВНИ · КАРТЫ',
-        AppLanguage.en: 'LEVELS · CARDS',
-        AppLanguage.de: 'STUFEN · KARTEN',
+        AppLanguage.ru: 'Уровни · карты',
+        AppLanguage.en: 'Levels · cards',
+        AppLanguage.de: 'Stufen · Karten',
       });
     case LevelPath.words:
       return levelTxt({
-        AppLanguage.ru: 'УРОВНИ · СЛОВА',
-        AppLanguage.en: 'LEVELS · WORDS',
-        AppLanguage.de: 'STUFEN · WÖRTER',
+        AppLanguage.ru: 'Уровни · слова',
+        AppLanguage.en: 'Levels · words',
+        AppLanguage.de: 'Stufen · Wörter',
       });
     case LevelPath.faces:
       return levelTxt({
-        AppLanguage.ru: 'УРОВНИ · ЛИЦА',
-        AppLanguage.en: 'LEVELS · FACES',
-        AppLanguage.de: 'STUFEN · GESICHTER',
+        AppLanguage.ru: 'Уровни · лица',
+        AppLanguage.en: 'Levels · faces',
+        AppLanguage.de: 'Stufen · Gesichter',
       });
   }
 }

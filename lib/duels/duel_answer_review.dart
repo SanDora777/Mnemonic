@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../cloud/cloud_sync_service.dart';
-import '../recovered_app.dart' show appAccentColor, appLanguage, AppLanguage, appPalette, AppPalette;
+import 'package:mnemonika/app/app.dart' show appAccentColor, appLanguage, AppLanguage, appPalette, AppPalette;
 import 'duel_disciplines.dart';
 import 'duel_service.dart';
 
@@ -44,15 +44,15 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
       children: [
         Text(
           _t(const {
-            AppLanguage.ru: 'РАЗБОР ОТВЕТОВ',
-            AppLanguage.en: 'ANSWER REVIEW',
-            AppLanguage.de: 'ANTWORTEN',
+            AppLanguage.ru: 'Разбор ответов',
+            AppLanguage.en: 'Answer review',
+            AppLanguage.de: 'Antworten',
           }),
           style: TextStyle(
-            color: widget.onSurface.withOpacity(0.4),
+            color: widget.onSurface.withValues(alpha: 0.4),
             fontSize: 10,
             fontWeight: FontWeight.w800,
-            letterSpacing: 1.6,
+            letterSpacing: 0.3,
           ),
         ),
         const SizedBox(height: 10),
@@ -61,7 +61,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: palette.border.withOpacity(0.35)),
+            border: Border.all(color: palette.border.withValues(alpha: 0.35)),
           ),
           child: Row(
             children: [
@@ -100,7 +100,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
                     'Gegner hatte ein anderes Set. Unten: Antworten pro Element.',
               }),
               style: TextStyle(
-                color: widget.onSurface.withOpacity(0.5),
+                color: widget.onSurface.withValues(alpha: 0.5),
                 fontSize: 11,
                 height: 1.35,
               ),
@@ -128,14 +128,14 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? accent.withOpacity(0.18) : Colors.transparent,
+            color: selected ? accent.withValues(alpha: 0.18) : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? accent : widget.onSurface.withOpacity(0.55),
+              color: selected ? accent : widget.onSurface.withValues(alpha: 0.55),
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
@@ -164,7 +164,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
             AppLanguage.en: 'No data',
             AppLanguage.de: 'Keine Daten',
           }),
-          style: TextStyle(color: widget.onSurface.withOpacity(0.5)),
+          style: TextStyle(color: widget.onSurface.withValues(alpha: 0.5)),
         ),
       ];
     }
@@ -178,7 +178,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
             AppLanguage.en: 'Player has not submitted yet',
             AppLanguage.de: 'Spieler hat noch nicht abgegeben',
           }),
-          style: TextStyle(color: widget.onSurface.withOpacity(0.5)),
+          style: TextStyle(color: widget.onSurface.withValues(alpha: 0.5)),
         ),
       ];
     }
@@ -202,7 +202,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
             AppLanguage.en: 'No answers to review',
             AppLanguage.de: 'Keine Antworten',
           }),
-          style: TextStyle(color: widget.onSurface.withOpacity(0.5)),
+          style: TextStyle(color: widget.onSurface.withValues(alpha: 0.5)),
         ),
       ];
     }
@@ -241,11 +241,11 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
       return face.name.isEmpty ? raw : face.name;
     }
     if (d == DuelDiscipline.images) {
-      return _t(const {
+      return '${_t(const {
         AppLanguage.ru: 'Позиция',
         AppLanguage.en: 'Position',
         AppLanguage.de: 'Position',
-      }) + ' $raw';
+      })} $raw';
     }
     return raw;
   }
@@ -280,8 +280,8 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
     required bool ok,
     required Color accent,
   }) {
-    final border = ok ? accent.withOpacity(0.45) : Colors.red.withOpacity(0.45);
-    final bg = ok ? accent.withOpacity(0.08) : Colors.red.withOpacity(0.06);
+    final border = ok ? accent.withValues(alpha: 0.45) : Colors.red.withValues(alpha: 0.45);
+    final bg = ok ? accent.withValues(alpha: 0.08) : Colors.red.withValues(alpha: 0.06);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -300,7 +300,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: ok ? accent.withOpacity(0.15) : Colors.red.withOpacity(0.12),
+                color: ok ? accent.withValues(alpha: 0.15) : Colors.red.withValues(alpha: 0.12),
               ),
               child: Text(
                 '${index + 1}',
@@ -325,7 +325,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
                   Text(
                     expected,
                     style: TextStyle(
-                      color: widget.onSurface.withOpacity(0.45),
+                      color: widget.onSurface.withValues(alpha: 0.45),
                       fontSize: 10,
                       letterSpacing: 0.4,
                     ),
@@ -334,7 +334,7 @@ class _DuelAnswerReviewSectionState extends State<DuelAnswerReviewSection> {
                   Text(
                     answer,
                     style: TextStyle(
-                      color: widget.onSurface.withOpacity(0.92),
+                      color: widget.onSurface.withValues(alpha: 0.92),
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
                     ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart' show appAccentColor, appLanguage, appPalette, AppLanguage;
+import 'package:mnemonika/app/app.dart' show appAccentColor, appLanguage, appPalette, AppLanguage;
 import 'cloud_sync_service.dart';
 import 'email_auth_policy.dart';
 
@@ -226,7 +226,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 32),
-              Icon(Icons.mark_email_read_outlined, size: 48, color: accent.withOpacity(0.9)),
+              Icon(Icons.mark_email_read_outlined, size: 48, color: accent.withValues(alpha: 0.9)),
               const SizedBox(height: 20),
               Text(
                 _t('Подтверди почту', 'Verify your email', 'E-Mail bestätigen'),
@@ -264,7 +264,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                               ),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.65),
+                  color: onSurface.withValues(alpha: 0.65),
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -289,18 +289,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     counterText: '',
                     hintText: '000000',
                     hintStyle: TextStyle(
-                      color: onSurface.withOpacity(0.2),
+                      color: onSurface.withValues(alpha: 0.2),
                       letterSpacing: 12,
                     ),
                     filled: true,
                     fillColor: palette.surface,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: palette.border.withOpacity(0.4)),
+                      borderSide: BorderSide(color: palette.border.withValues(alpha: 0.4)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(color: palette.border.withOpacity(0.4)),
+                      borderSide: BorderSide(color: palette.border.withValues(alpha: 0.4)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -311,14 +311,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 ),
               ] else ...[
                 const SizedBox(height: 28),
-                Icon(Icons.link, size: 40, color: accent.withOpacity(0.85)),
+                Icon(Icons.link, size: 40, color: accent.withValues(alpha: 0.85)),
               ],
               if (_info != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   _info!,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: accent.withOpacity(0.95), fontSize: 12),
+                  style: TextStyle(color: accent.withValues(alpha: 0.95), fontSize: 12),
                 ),
               ],
               if (_error != null) ...[
@@ -343,7 +343,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.black.withOpacity(0.7),
+                          color: Colors.black.withValues(alpha: 0.7),
                         ),
                       )
                     : Text(
@@ -351,7 +351,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                             ? _t('Проверить', 'Check', 'Prüfen')
                             : _t('Подтвердить', 'Confirm', 'Bestätigen'),
                         style: TextStyle(
-                          color: Colors.black.withOpacity(0.85),
+                          color: Colors.black.withValues(alpha: 0.85),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -370,7 +370,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           ? _t('Отправить ссылку снова', 'Resend link', 'Link erneut senden')
                           : _t('Отправить код снова', 'Resend code', 'Code erneut senden'),
                   style: TextStyle(
-                    color: _resendSec > 0 ? onSurface.withOpacity(0.35) : accent,
+                    color: _resendSec > 0 ? onSurface.withValues(alpha: 0.35) : accent,
                   ),
                 ),
               ),
@@ -379,7 +379,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 onPressed: _busy ? null : _signOut,
                 child: Text(
                   _t('Выйти и сменить аккаунт', 'Sign out and use another account', 'Abmelden'),
-                  style: TextStyle(color: onSurface.withOpacity(0.45), fontSize: 13),
+                  style: TextStyle(color: onSurface.withValues(alpha: 0.45), fontSize: 13),
                 ),
               ),
               const SizedBox(height: 16),

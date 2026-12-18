@@ -1,10 +1,18 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:mnemonika/cloud/cloud_sync_service.dart';
+import 'package:mnemonika/cloud/email_verification_screen.dart';
+import 'package:mnemonika/app/core/app_online_services_host.dart';
+import 'package:mnemonika/duels/duel_invite_overlay.dart';
+import 'package:mnemonika/app/core/keyboard/web_scroll_behavior.dart';
+import 'package:mnemonika/app/app.dart';
 
 class MemoryArtApp extends StatelessWidget {
   const MemoryArtApp({super.key});
 
   Color _onAccent(Color accent) {
-    return accent.computeLuminance() > 0.55 ? const Color(0xFF111111) : Colors.white;
+    return accent.computeLuminance() > 0.35 ? const Color(0xFF15181C) : Colors.white;
   }
 
   @override
@@ -16,8 +24,9 @@ class MemoryArtApp extends StatelessWidget {
           valueListenable: appPalette,
           builder: (context, palette, _) {
             final isLight = palette.background.computeLuminance() > 0.5;
-            final primaryText = isLight ? const Color(0xFF1F2933) : Colors.white;
-            final secondaryText = isLight ? const Color(0xFF52606D) : Colors.white70;
+            // Не чистые белый/чёрный: так текст не «режет» глаз на тёмном и светлом фоне.
+            final primaryText = isLight ? const Color(0xFF1E2328) : const Color(0xFFE6E8EB);
+            final secondaryText = isLight ? const Color(0xFF5F6874) : const Color(0xFF9AA1AB);
             final onAccent = _onAccent(palette.accent);
             final colorScheme = isLight
                 ? ColorScheme.light(
@@ -28,16 +37,23 @@ class MemoryArtApp extends StatelessWidget {
                     onPrimary: onAccent,
                     onSecondary: onAccent,
                     outline: palette.border,
+                    outlineVariant: palette.border,
+                    surfaceContainerHighest: palette.card,
                   )
                 : ColorScheme.dark(
                     primary: palette.accent,
                     secondary: palette.accent,
                     surface: palette.surface,
-                    onSurface: Colors.white,
+                    onSurface: primaryText,
                     onPrimary: onAccent,
                     onSecondary: onAccent,
                     outline: palette.border,
+                    outlineVariant: palette.border,
+                    surfaceContainerHighest: palette.card,
                   );
+            final shape14 = RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            );
             WidgetsBinding.instance.addPostFrameCallback((_) {
               SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
                 statusBarColor: Colors.transparent,
@@ -82,6 +98,101 @@ class MemoryArtApp extends StatelessWidget {
                   labelMedium: TextStyle(color: secondaryText),
                   labelSmall: TextStyle(color: secondaryText),
                 ),
+                dividerTheme: DividerThemeData(color: palette.border, thickness: 1, space: 1),
+                appBarTheme: AppBarTheme(
+                  backgroundColor: palette.background,
+                  surfaceTintColor: Colors.transparent,
+                  foregroundColor: primaryText,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  centerTitle: false,
+                  titleTextStyle: TextStyle(
+                    color: primaryText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                cardTheme: CardThemeData(
+                  color: palette.card,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  margin: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                ),
+                dialogTheme: DialogThemeData(
+                  backgroundColor: palette.card,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                  ),
+                ),
+                bottomSheetTheme: BottomSheetThemeData(
+                  backgroundColor: palette.card,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  showDragHandle: false,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+                  ),
+                ),
+                filledButtonTheme: FilledButtonThemeData(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    shape: shape14,
+                    elevation: 0,
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                elevatedButtonTheme: ElevatedButtonThemeData(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    shape: shape14,
+                    elevation: 0,
+                    backgroundColor: palette.accent,
+                    foregroundColor: onAccent,
+                  ),
+                ),
+                outlinedButtonTheme: OutlinedButtonThemeData(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    shape: shape14,
+                    foregroundColor: primaryText,
+                    side: BorderSide(color: palette.border),
+                  ),
+                ),
+                textButtonTheme: TextButtonThemeData(
+                  style: TextButton.styleFrom(shape: shape14),
+                ),
+                inputDecorationTheme: InputDecorationTheme(
+                  filled: true,
+                  fillColor: palette.surface,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    borderSide: BorderSide(color: palette.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    borderSide: BorderSide(color: palette.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    borderSide: BorderSide(color: palette.accent, width: 1.5),
+                  ),
+                  hintStyle: TextStyle(color: secondaryText),
+                ),
+                snackBarTheme: SnackBarThemeData(
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: isLight ? const Color(0xFF2A2F35) : palette.card,
+                  contentTextStyle: TextStyle(
+                    color: isLight ? Colors.white : primaryText,
+                  ),
+                  shape: shape14,
+                ),
+                splashFactory: InkRipple.splashFactory,
               ),
               // Do not key [home] by language — that disposes [AppOnlineServicesHost]
               // and cuts background music. [appLanguage] already rebuilds UI via listeners.

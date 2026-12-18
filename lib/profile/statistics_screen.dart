@@ -2,10 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/core/ui_feedback.dart';
-import '../recovered_app.dart'
+import 'package:mnemonika/app/app.dart'
     show appPalette, AppPalette, appLanguage, AppLanguage, LociRoutesScreen, TrainingScreen;
 import '../cloud/cloud_sync_service.dart';
 import '../public_stats_scoring.dart';
@@ -636,7 +635,7 @@ class _Surface {
         cardSubtle: palette.card,
         border: palette.border,
         onSurface: Colors.white,
-        onSurfaceMuted: Colors.white.withOpacity(0.55),
+        onSurfaceMuted: Colors.white.withValues(alpha: 0.55),
         accent: palette.accent,
         warning: const Color(0xFFFFB454),
         success: const Color(0xFF34D399),
@@ -650,7 +649,7 @@ class _Surface {
       cardSubtle: const Color(0xFFF1F3F6),
       border: const Color(0xFFE2E5EA),
       onSurface: const Color(0xFF0E1014),
-      onSurfaceMuted: const Color(0xFF0E1014).withOpacity(0.55),
+      onSurfaceMuted: const Color(0xFF0E1014).withValues(alpha: 0.55),
       accent: palette.accent,
       warning: const Color(0xFFE08A2E),
       success: const Color(0xFF1FA37A),
@@ -911,7 +910,7 @@ class _PremiumStatisticsScreenState extends State<PremiumStatisticsScreen> {
                 _L10n.t('overview').toUpperCase(),
                 style: TextStyle(
                   fontSize: 10,
-                  letterSpacing: 2,
+                  letterSpacing: 0.3,
                   color: s.onSurfaceMuted,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1094,11 +1093,11 @@ class _EmptyHint extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface.card,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: surface.border.withOpacity(0.5)),
+        border: Border.all(color: surface.border.withValues(alpha: 0.5)),
       ),
       child: Column(
         children: [
-          Icon(Icons.insights_rounded, size: 32, color: surface.accent.withOpacity(0.7)),
+          Icon(Icons.insights_rounded, size: 32, color: surface.accent.withValues(alpha: 0.7)),
           const SizedBox(height: 10),
           Text(
             _L10n.t('no_data'),
@@ -1137,18 +1136,18 @@ class _RankHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: surface.border.withOpacity(0.55)),
+        border: Border.all(color: surface.border.withValues(alpha: 0.55)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
             surface.card,
-            Color.alphaBlend(rankColor.withOpacity(surface.isDark ? 0.05 : 0.03), surface.card),
+            Color.alphaBlend(rankColor.withValues(alpha: surface.isDark ? 0.05 : 0.03), surface.card),
           ],
         ),
         boxShadow: [
           BoxShadow(
-            color: rankColor.withOpacity(surface.isDark ? 0.18 : 0.08),
+            color: rankColor.withValues(alpha: surface.isDark ? 0.18 : 0.08),
             blurRadius: 28,
             spreadRadius: 0.4,
           ),
@@ -1166,7 +1165,7 @@ class _RankHeader extends StatelessWidget {
                   _L10n.t('rank').toUpperCase(),
                   style: TextStyle(
                     fontSize: 9,
-                    letterSpacing: 2,
+                    letterSpacing: 0.3,
                     color: surface.onSurfaceMuted,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1185,7 +1184,7 @@ class _RankHeader extends StatelessWidget {
                 _ProgressRail(
                   value: info.progress,
                   color: rankColor,
-                  bg: surface.border.withOpacity(0.6),
+                  bg: surface.border.withValues(alpha: 0.6),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -1240,10 +1239,10 @@ class _ProgressRail extends StatelessWidget {
                   height: 6,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [color.withOpacity(0.7), color],
+                      colors: [color.withValues(alpha: 0.7), color],
                     ),
                     boxShadow: [
-                      BoxShadow(color: color.withOpacity(0.6), blurRadius: 6, spreadRadius: 0.2),
+                      BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6, spreadRadius: 0.2),
                     ],
                   ),
                 ),
@@ -1292,13 +1291,13 @@ class _RankBadge extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  color.withOpacity(surface.isDark ? 0.35 : 0.18),
-                  color.withOpacity(0.05),
+                  color.withValues(alpha: surface.isDark ? 0.35 : 0.18),
+                  color.withValues(alpha: 0.05),
                 ],
               ),
-              border: Border.all(color: color.withOpacity(0.5), width: 1.2),
+              border: Border.all(color: color.withValues(alpha: 0.5), width: 1.2),
               boxShadow: [
-                BoxShadow(color: color.withOpacity(0.32), blurRadius: 22, spreadRadius: 1),
+                BoxShadow(color: color.withValues(alpha: 0.32), blurRadius: 22, spreadRadius: 1),
               ],
             ),
             child: Icon(_icon, color: color, size: 26),
@@ -1372,11 +1371,11 @@ class _ModeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: surface.border.withOpacity(0.55)),
+        border: Border.all(color: surface.border.withValues(alpha: 0.55)),
         boxShadow: surface.isDark
             ? [
                 BoxShadow(
-                  color: accent.withOpacity(0.05),
+                  color: accent.withValues(alpha: 0.05),
                   blurRadius: 14,
                   spreadRadius: 0.4,
                 ),
@@ -1393,7 +1392,7 @@ class _ModeCard extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withOpacity(surface.isDark ? 0.14 : 0.1),
+                  color: accent.withValues(alpha: surface.isDark ? 0.14 : 0.1),
                 ),
                 child: Icon(_modeIcon(mode), color: accent, size: 18),
               ),
@@ -1493,8 +1492,8 @@ class _HistoryIconButton extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: surface.accent.withOpacity(surface.isDark ? 0.1 : 0.08),
-              border: Border.all(color: surface.accent.withOpacity(0.28)),
+              color: surface.accent.withValues(alpha: surface.isDark ? 0.1 : 0.08),
+              border: Border.all(color: surface.accent.withValues(alpha: 0.28)),
             ),
             child: Icon(Icons.history_rounded, size: 18, color: surface.accent),
           ),
@@ -1557,8 +1556,8 @@ class _DetailsButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color: accent.withOpacity(surface.isDark ? 0.12 : 0.08),
-            border: Border.all(color: accent.withOpacity(0.35)),
+            color: accent.withValues(alpha: surface.isDark ? 0.12 : 0.08),
+            border: Border.all(color: accent.withValues(alpha: 0.35)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1569,7 +1568,7 @@ class _DetailsButton extends StatelessWidget {
                   fontSize: 11,
                   color: accent,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+                  letterSpacing: 0.3,
                 ),
               ),
               const SizedBox(width: 6),
@@ -1722,7 +1721,7 @@ class _TrainingHistoryScreenState extends State<TrainingHistoryScreen> {
               decoration: BoxDecoration(
                 color: s.card,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: s.border.withOpacity(0.5)),
+                border: Border.all(color: s.border.withValues(alpha: 0.5)),
               ),
               child: Column(
                 children: [
@@ -1880,9 +1879,9 @@ class _HistoryAttemptCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: surface.card,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: surface.border.withOpacity(0.55)),
+            border: Border.all(color: surface.border.withValues(alpha: 0.55)),
             boxShadow: surface.isDark
-                ? [BoxShadow(color: surface.accent.withOpacity(0.05), blurRadius: 16)]
+                ? [BoxShadow(color: surface.accent.withValues(alpha: 0.05), blurRadius: 16)]
                 : null,
           ),
           child: Padding(
@@ -1899,7 +1898,7 @@ class _HistoryAttemptCard extends StatelessWidget {
                       height: 42,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: surface.accent.withOpacity(surface.isDark ? 0.14 : 0.1),
+                        color: surface.accent.withValues(alpha: surface.isDark ? 0.14 : 0.1),
                       ),
                       child: Icon(Icons.history_rounded, color: surface.accent, size: 20),
                     ),
@@ -2263,7 +2262,7 @@ class _SectionCard extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
-            side: BorderSide(color: surface.border.withOpacity(0.6)),
+            side: BorderSide(color: surface.border.withValues(alpha: 0.6)),
           ),
           title: Row(
             children: [
@@ -2284,7 +2283,7 @@ class _SectionCard extends StatelessWidget {
           content: Text(
             text,
             style: TextStyle(
-              color: surface.onSurface.withOpacity(0.76),
+              color: surface.onSurface.withValues(alpha: 0.76),
               fontSize: 13,
               height: 1.5,
             ),
@@ -2310,11 +2309,11 @@ class _SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: surface.border.withOpacity(0.5)),
+        border: Border.all(color: surface.border.withValues(alpha: 0.5)),
         boxShadow: surface.isDark
             ? [
                 BoxShadow(
-                  color: surface.accent.withOpacity(0.04),
+                  color: surface.accent.withValues(alpha: 0.04),
                   blurRadius: 14,
                 ),
               ]
@@ -2326,7 +2325,7 @@ class _SectionCard extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: surface.accent.withOpacity(0.8)),
+                Icon(icon, size: 16, color: surface.accent.withValues(alpha: 0.8)),
                 const SizedBox(width: 8),
               ],
               Expanded(
@@ -2373,7 +2372,7 @@ class _SectionCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: surface.cardSubtle,
-                        border: Border.all(color: surface.border.withOpacity(0.55)),
+                        border: Border.all(color: surface.border.withValues(alpha: 0.55)),
                       ),
                       child: Icon(
                         Icons.question_mark_rounded,
@@ -2432,7 +2431,7 @@ class _SessionScoreSection extends StatelessWidget {
               Container(
                 width: 1,
                 height: 36,
-                color: surface.border.withOpacity(0.6),
+                color: surface.border.withValues(alpha: 0.6),
               ),
               Expanded(
                 child: _BigStat(
@@ -2455,9 +2454,9 @@ class _SessionScoreSection extends StatelessWidget {
                   painter: _LineChartPainter(
                     values: scores,
                     color: surface.accent,
-                    bgGrid: surface.border.withOpacity(0.5),
-                    fillFrom: surface.accent.withOpacity(0.18),
-                    fillTo: surface.accent.withOpacity(0.0),
+                    bgGrid: surface.border.withValues(alpha: 0.5),
+                    fillFrom: surface.accent.withValues(alpha: 0.18),
+                    fillTo: surface.accent.withValues(alpha: 0.0),
                     highlightIndex: bestIdx,
                     highlightColor: surface.success,
                     progress: t,
@@ -2501,7 +2500,7 @@ class _BigStat extends StatelessWidget {
           style: TextStyle(
             fontSize: 10,
             color: surface.onSurfaceMuted,
-            letterSpacing: 1.2,
+            letterSpacing: 0.3,
           ),
         ),
         const SizedBox(height: 4),
@@ -2619,7 +2618,7 @@ class _SpeedTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface.cardSubtle,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: surface.border.withOpacity(0.45)),
+        border: Border.all(color: surface.border.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2670,7 +2669,7 @@ class _SpeedTile extends StatelessWidget {
                   children: [
                     Container(
                       height: 4,
-                      color: surface.border.withOpacity(0.6),
+                      color: surface.border.withValues(alpha: 0.6),
                     ),
                     FractionallySizedBox(
                       widthFactor: t,
@@ -2678,7 +2677,7 @@ class _SpeedTile extends StatelessWidget {
                         height: 4,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [color.withOpacity(0.65), color],
+                            colors: [color.withValues(alpha: 0.65), color],
                           ),
                         ),
                       ),
@@ -2813,7 +2812,7 @@ class _SegmentSizeToggle extends StatelessWidget {
       decoration: BoxDecoration(
         color: surface.cardSubtle,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: surface.border.withOpacity(0.5)),
+        border: Border.all(color: surface.border.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [5, 10].map((v) {
@@ -2828,7 +2827,7 @@ class _SegmentSizeToggle extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: active ? surface.accent.withOpacity(0.18) : Colors.transparent,
+                color: active ? surface.accent.withValues(alpha: 0.18) : Colors.transparent,
               ),
               child: Text(
                 '$v',
@@ -2903,12 +2902,12 @@ class _SegmentBarRow extends StatelessWidget {
                           height: 14,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [color.withOpacity(0.6), color],
+                              colors: [color.withValues(alpha: 0.6), color],
                             ),
                             boxShadow: isSlow
                                 ? [
                                     BoxShadow(
-                                      color: color.withOpacity(0.45),
+                                      color: color.withValues(alpha: 0.45),
                                       blurRadius: 6,
                                     ),
                                   ]
@@ -2996,9 +2995,9 @@ class _MemoryDegradationSection extends StatelessWidget {
                   painter: _LineChartPainter(
                     values: accuracies,
                     color: surface.accent,
-                    bgGrid: surface.border.withOpacity(0.5),
-                    fillFrom: surface.accent.withOpacity(0.16),
-                    fillTo: surface.accent.withOpacity(0.0),
+                    bgGrid: surface.border.withValues(alpha: 0.5),
+                    fillFrom: surface.accent.withValues(alpha: 0.16),
+                    fillTo: surface.accent.withValues(alpha: 0.0),
                     fixedMax: 1.0,
                     fixedMin: 0.0,
                     highlightIndex: dropIdx,
@@ -3027,7 +3026,7 @@ class _MemoryDegradationSection extends StatelessWidget {
                   insight,
                   style: TextStyle(
                     fontSize: 12,
-                    color: surface.onSurface.withOpacity(0.85),
+                    color: surface.onSurface.withValues(alpha: 0.85),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -3104,9 +3103,9 @@ class _ConsistencySection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(surface.isDark ? 0.16 : 0.1),
+                  color: color.withValues(alpha: surface.isDark ? 0.16 : 0.1),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: color.withOpacity(0.35)),
+                  border: Border.all(color: color.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   label,
@@ -3114,7 +3113,7 @@ class _ConsistencySection extends StatelessWidget {
                     fontSize: 10,
                     color: color,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
+                    letterSpacing: 0.3,
                   ),
                 ),
               ),
@@ -3260,18 +3259,18 @@ class _OptimalLengthSection extends StatelessWidget {
                                 children: [
                                   Container(
                                     height: 6,
-                                    color: surface.border.withOpacity(0.5),
+                                    color: surface.border.withValues(alpha: 0.5),
                                   ),
                                   FractionallySizedBox(
                                     widthFactor: t,
                                     child: Container(
                                       height: 6,
                                       decoration: BoxDecoration(
-                                        color: color.withOpacity(isOpt ? 1 : 0.6),
+                                        color: color.withValues(alpha: isOpt ? 1 : 0.6),
                                         boxShadow: isOpt
                                             ? [
                                                 BoxShadow(
-                                                  color: color.withOpacity(0.5),
+                                                  color: color.withValues(alpha: 0.5),
                                                   blurRadius: 6,
                                                 ),
                                               ]
@@ -3379,9 +3378,9 @@ class _ProgressPredictionSection extends StatelessWidget {
                   painter: _PredictionChartPainter(
                     values: scoresOverTime,
                     color: surface.accent,
-                    bgGrid: surface.border.withOpacity(0.5),
-                    fillFrom: surface.accent.withOpacity(0.18),
-                    fillTo: surface.accent.withOpacity(0.0),
+                    bgGrid: surface.border.withValues(alpha: 0.5),
+                    fillFrom: surface.accent.withValues(alpha: 0.18),
+                    fillTo: surface.accent.withValues(alpha: 0.0),
                     futureColor: surface.success,
                     futurePoints: [
                       // Project 7-day and 30-day points relative to current.
@@ -3429,9 +3428,9 @@ class _PredictPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(surface.isDark ? 0.14 : 0.08),
+        color: color.withValues(alpha: surface.isDark ? 0.14 : 0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -3445,7 +3444,7 @@ class _PredictPill extends StatelessWidget {
           Text(
             text,
             style: TextStyle(
-              color: surface.onSurface.withOpacity(0.95),
+              color: surface.onSurface.withValues(alpha: 0.95),
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.2,
@@ -3627,7 +3626,7 @@ class _LociQualitySectionState extends State<_LociQualitySection> {
                 decoration: BoxDecoration(
                   color: surface.cardSubtle,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: surface.border.withOpacity(0.45)),
+                  border: Border.all(color: surface.border.withValues(alpha: 0.45)),
                 ),
                 child: Row(
                   children: [
@@ -3679,7 +3678,7 @@ class _LociQualitySectionState extends State<_LociQualitySection> {
                 decoration: BoxDecoration(
                   color: surface.cardSubtle,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: surface.border.withOpacity(0.4)),
+                  border: Border.all(color: surface.border.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   children: [
@@ -3722,7 +3721,7 @@ class _LociQualitySectionState extends State<_LociQualitySection> {
                     decoration: BoxDecoration(
                       color: surface.cardSubtle,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: surface.border.withOpacity(0.38)),
+                      border: Border.all(color: surface.border.withValues(alpha: 0.38)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3772,7 +3771,7 @@ class _LociQualitySectionState extends State<_LociQualitySection> {
                           child: LinearProgressIndicator(
                             minHeight: 5,
                             value: row.riskScore.clamp(0.0, 1.0),
-                            backgroundColor: surface.border.withOpacity(0.5),
+                            backgroundColor: surface.border.withValues(alpha: 0.5),
                             valueColor: AlwaysStoppedAnimation(riskColor),
                           ),
                         ),
@@ -3876,7 +3875,7 @@ class _ReadinessSection extends StatelessWidget {
             child: LinearProgressIndicator(
               value: readiness,
               minHeight: 8,
-              backgroundColor: surface.border.withOpacity(0.5),
+              backgroundColor: surface.border.withValues(alpha: 0.5),
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -3929,7 +3928,7 @@ class _PlateauSection extends StatelessWidget {
         decoration: BoxDecoration(
           color: surface.cardSubtle,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: surface.border.withOpacity(0.45)),
+          border: Border.all(color: surface.border.withValues(alpha: 0.45)),
         ),
         child: Text(
           isPlateau
@@ -4134,7 +4133,7 @@ class _ErrorTaxonomySection extends StatelessWidget {
             child: LinearProgressIndicator(
               value: pct,
               minHeight: 6,
-              backgroundColor: s.border.withOpacity(0.5),
+              backgroundColor: s.border.withValues(alpha: 0.5),
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -4238,7 +4237,7 @@ class _LineChartPainter extends CustomPainter {
         highlightColor != null) {
       final p = pts[highlightIndex!];
       if (p.dx <= reveal) {
-        final glow = Paint()..color = highlightColor!.withOpacity(0.3);
+        final glow = Paint()..color = highlightColor!.withValues(alpha: 0.3);
         canvas.drawCircle(p, 9, glow);
         final dot = Paint()..color = highlightColor!;
         canvas.drawCircle(p, 4, dot);
@@ -4311,7 +4310,7 @@ class _SparklinePainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, reveal, size.height));
     final p = Paint()
-      ..color = color.withOpacity(0.95)
+      ..color = color.withValues(alpha: 0.95)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeJoin = StrokeJoin.round
@@ -4437,7 +4436,7 @@ class _PredictionChartPainter extends CustomPainter {
     // Dashed future projection.
     if (futurePts.length >= 2) {
       final dashPaint = Paint()
-        ..color = futureColor.withOpacity(0.95)
+        ..color = futureColor.withValues(alpha: 0.95)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.8
         ..strokeCap = StrokeCap.round;

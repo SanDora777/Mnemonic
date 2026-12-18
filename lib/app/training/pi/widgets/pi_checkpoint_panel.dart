@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter_application_1/trainer/pi/pi_checkpoint.dart';
+import 'package:mnemonika/trainer/pi/pi_checkpoint.dart';
 
 typedef PiCheckpointAction = void Function(PiCheckpoint checkpoint);
 typedef PiCheckpointCreate = void Function(int digitIndex, String label);
@@ -45,22 +45,22 @@ class PiCheckpointPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: surfaceColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor.withOpacity(0.35)),
+        border: Border.all(color: borderColor.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.flag_outlined, size: 14, color: accentColor.withOpacity(0.9)),
+              Icon(Icons.flag_outlined, size: 14, color: accentColor.withValues(alpha: 0.9)),
               const SizedBox(width: 8),
               Text(
                 title,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.45),
+                  color: onSurface.withValues(alpha: 0.45),
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
+                  letterSpacing: 0.3,
                 ),
               ),
               const Spacer(),
@@ -80,7 +80,7 @@ class PiCheckpointPanel extends StatelessWidget {
           if (checkpoints.isEmpty)
             Text(
               emptyLabel,
-              style: TextStyle(color: onSurface.withOpacity(0.42), fontSize: 12, height: 1.35),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.42), fontSize: 12, height: 1.35),
             )
           else
             SizedBox(
@@ -138,7 +138,7 @@ class _CheckpointChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isActive ? accentColor.withOpacity(0.12) : surfaceColor,
+      color: isActive ? accentColor.withValues(alpha: 0.12) : surfaceColor,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -150,7 +150,7 @@ class _CheckpointChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isActive ? accentColor.withOpacity(0.55) : borderColor.withOpacity(0.35),
+              color: isActive ? accentColor.withValues(alpha: 0.55) : borderColor.withValues(alpha: 0.35),
             ),
           ),
           child: Column(
@@ -162,7 +162,7 @@ class _CheckpointChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: onSurface.withOpacity(0.88),
+                  color: onSurface.withValues(alpha: 0.88),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -171,7 +171,7 @@ class _CheckpointChip extends StatelessWidget {
               Text(
                 digitLabel,
                 style: TextStyle(
-                  color: accentColor.withOpacity(0.85),
+                  color: accentColor.withValues(alpha: 0.85),
                   fontSize: 10,
                   letterSpacing: 0.6,
                   fontWeight: FontWeight.w500,

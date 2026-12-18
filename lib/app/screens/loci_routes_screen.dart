@@ -1,10 +1,15 @@
-﻿part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'package:mnemonika/app/app.dart';
 
-class _LociRoute {
+class LociRoute {
   final String name;
   final List<String> loci;
 
-  _LociRoute({
+  LociRoute({
     required this.name,
     required this.loci,
   });
@@ -14,9 +19,9 @@ class _LociRoute {
         'loci': loci,
       };
 
-  static _LociRoute fromJson(Map<String, dynamic> json) {
+  static LociRoute fromJson(Map<String, dynamic> json) {
     final rawLoci = json['loci'];
-    return _LociRoute(
+    return LociRoute(
       name: (json['name'] ?? '').toString().trim(),
       loci: rawLoci is List ? rawLoci.map((e) => e.toString()).toList() : <String>[],
     );
@@ -45,7 +50,7 @@ class LociRoutesScreen extends StatefulWidget {
 }
 
 class _LociRoutesScreenState extends State<LociRoutesScreen> {
-  final List<_LociRoute> _routes = [];
+  final List<LociRoute> _routes = [];
   final ScrollController _lociScrollController = ScrollController();
   int _selectedRoute = 0;
   int? _highlightedLocusIndex;
@@ -121,7 +126,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
 
   Future<void> _loadRoutes() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_kLociRoutesPrefsKey);
+    final raw = prefs.getString(kLociRoutesPrefsKey);
     if (raw == null || raw.trim().isEmpty) {
       _routes.clear();
       _selectedRoute = 0;
@@ -137,7 +142,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
           ..addAll(
             decoded
                 .whereType<Map>()
-                .map((e) => _LociRoute.fromJson(Map<String, dynamic>.from(e)))
+                .map((e) => LociRoute.fromJson(Map<String, dynamic>.from(e)))
                 .where((e) => e.name.isNotEmpty),
           );
       }
@@ -153,7 +158,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
       }
     } catch (_) {
       _routes
-        ..clear();
+        .clear();
       _selectedRoute = 0;
       if (mounted) setState(() {});
     }
@@ -162,7 +167,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
   Future<void> _saveRoutes() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _kLociRoutesPrefsKey,
+      kLociRoutesPrefsKey,
       jsonEncode(_routes.map((e) => e.toJson()).toList()),
     );
   }
@@ -190,7 +195,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
     );
     if (value == null || value.isEmpty) return;
     setState(() {
-      _routes.add(_LociRoute(name: value, loci: <String>[]));
+      _routes.add(LociRoute(name: value, loci: <String>[]));
       _selectedRoute = _routes.length - 1;
     });
     await _saveRoutes();
@@ -278,14 +283,14 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
       final fallbackName = file.name.replaceFirst(RegExp(r'\.txt$', caseSensitive: false), '').trim();
       setState(() {
         if (_routes.isEmpty) {
-          _routes.add(_LociRoute(
+          _routes.add(LociRoute(
             name: fallbackName.isEmpty ? 'TXT route' : fallbackName,
             loci: loci,
           ));
           _selectedRoute = 0;
         } else {
           final current = _routes[_selectedRoute];
-          _routes[_selectedRoute] = _LociRoute(name: current.name, loci: loci);
+          _routes[_selectedRoute] = LociRoute(name: current.name, loci: loci);
         }
       });
       await _saveRoutes();
@@ -337,7 +342,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
             en: 'Create a .txt file and write route points separated by commas or new lines.\n\nExample:\nsofa, kitchen, room\n\nAfter import it becomes:\n1 - sofa\n2 - kitchen\n3 - room\n\nImport replaces the loci of the selected route. If there are no routes yet, a new route will be created.',
             de: 'Erstelle eine .txt-Datei und schreibe die Routenpunkte mit Kommas oder Zeilenumbruechen.\n\nBeispiel:\nSofa, Kueche, Zimmer\n\nNach dem Import wird daraus:\n1 - Sofa\n2 - Kueche\n3 - Zimmer\n\nDer Import ersetzt die Loci der ausgewaehlten Route. Wenn es noch keine Route gibt, wird eine neue erstellt.',
           ),
-          style: TextStyle(color: onSurface.withOpacity(0.78), height: 1.35),
+          style: TextStyle(color: onSurface.withValues(alpha: 0.78), height: 1.35),
         ),
         actions: [
           TextButton(
@@ -385,12 +390,12 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
         backgroundColor: palette.background,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withOpacity(0.6), size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: onSurface.withValues(alpha: 0.6), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           AppTexts.get('create_route'),
-          style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1.6),
+          style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.3),
         ),
       ),
       body: Padding(
@@ -403,16 +408,16 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                   decoration: BoxDecoration(
                     color: palette.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: palette.border.withOpacity(0.35)),
+                    border: Border.all(color: palette.border.withValues(alpha: 0.35)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.route_rounded, size: 26, color: accent.withOpacity(0.85)),
+                      Icon(Icons.route_rounded, size: 26, color: accent.withValues(alpha: 0.85)),
                       const SizedBox(height: 10),
-                      Text('Маршрутов пока нет', style: TextStyle(color: onSurface.withOpacity(0.9), fontSize: 16, fontWeight: FontWeight.w500)),
+                      Text('Маршрутов пока нет', style: TextStyle(color: onSurface.withValues(alpha: 0.9), fontSize: 16, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 6),
-                      Text('Создай первый маршрут и добавь локации', textAlign: TextAlign.center, style: TextStyle(color: onSurface.withOpacity(0.5), fontSize: 12)),
+                      Text('Создай первый маршрут и добавь локации', textAlign: TextAlign.center, style: TextStyle(color: onSurface.withValues(alpha: 0.5), fontSize: 12)),
                       const SizedBox(height: 14),
                       Wrap(
                         alignment: WrapAlignment.center,
@@ -438,7 +443,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: palette.border.withOpacity(0.35)),
+                      border: Border.all(color: palette.border.withValues(alpha: 0.35)),
                     ),
                     child: Row(
                       children: [
@@ -472,7 +477,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                Icon(Icons.expand_more_rounded, color: onSurface.withOpacity(0.45)),
+                                Icon(Icons.expand_more_rounded, color: onSurface.withValues(alpha: 0.45)),
                               ],
                             ),
                           ),
@@ -496,19 +501,19 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                         ? Center(
                             child: Text(
                               'Добавь первую локацию',
-                              style: TextStyle(color: onSurface.withOpacity(0.42), fontSize: 13),
+                              style: TextStyle(color: onSurface.withValues(alpha: 0.42), fontSize: 13),
                             ),
                           )
                         : ListView.separated(
                             controller: _lociScrollController,
                             itemCount: current.loci.length,
-                            separatorBuilder: (_, __) => Divider(height: 1, color: palette.border.withOpacity(0.25)),
+                            separatorBuilder: (_, __) => Divider(height: 1, color: palette.border.withValues(alpha: 0.25)),
                             itemBuilder: (context, index) {
                               final value = current.loci[index];
                               final highlighted = index == _highlightedLocusIndex;
                               return Material(
                                 color: highlighted
-                                    ? accent.withOpacity(0.14)
+                                    ? accent.withValues(alpha: 0.14)
                                     : Colors.transparent,
                                 child: SizedBox(
                                   height: 44,
@@ -522,7 +527,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                                           style: TextStyle(
                                             color: highlighted
                                                 ? accent
-                                                : onSurface.withOpacity(0.5),
+                                                : onSurface.withValues(alpha: 0.5),
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -534,7 +539,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                                           style: TextStyle(
                                             color: highlighted
                                                 ? onSurface
-                                                : onSurface.withOpacity(0.92),
+                                                : onSurface.withValues(alpha: 0.92),
                                             fontSize: 15,
                                             fontWeight: highlighted ? FontWeight.w700 : FontWeight.w400,
                                           ),
@@ -543,7 +548,7 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
                                       ),
                                       IconButton(
                                         onPressed: () => _removeLoci(index),
-                                        icon: Icon(Icons.close_rounded, color: onSurface.withOpacity(0.35), size: 18),
+                                        icon: Icon(Icons.close_rounded, color: onSurface.withValues(alpha: 0.35), size: 18),
                                       ),
                                     ],
                                   ),
@@ -569,9 +574,9 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
         decoration: BoxDecoration(
           color: appPalette.value.background,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: appPalette.value.border.withOpacity(0.45)),
+          border: Border.all(color: appPalette.value.border.withValues(alpha: 0.45)),
         ),
-        child: Icon(icon, size: 17, color: onSurface.withOpacity(0.7)),
+        child: Icon(icon, size: 17, color: onSurface.withValues(alpha: 0.7)),
       ),
     );
   }
@@ -583,9 +588,9 @@ class _LociRoutesScreenState extends State<LociRoutesScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: appAccentColor.value.withOpacity(0.12),
+          color: appAccentColor.value.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: appAccentColor.value.withOpacity(0.35)),
+          border: Border.all(color: appAccentColor.value.withValues(alpha: 0.35)),
         ),
         child: Text(
           label,

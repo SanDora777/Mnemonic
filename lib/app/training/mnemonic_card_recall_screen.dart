@@ -1,4 +1,10 @@
-part of 'package:flutter_application_1/recovered_app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:math';
+import 'package:mnemonika/widgets/playing_card_suit.dart';
+import 'package:mnemonika/app/core/keyboard/trainer_shortcut_scope.dart';
+import 'package:mnemonika/app/core/ui_feedback.dart';
+import 'package:mnemonika/app/app.dart';
 
 class MnemonicCardRecallScreen extends StatefulWidget {
   final List<String> correctData;
@@ -24,7 +30,7 @@ class MnemonicCardRecallScreen extends StatefulWidget {
   State<MnemonicCardRecallScreen> createState() => _MnemonicCardRecallScreenState();
 }
 class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
-  static const Color _redSuitColor = Color(0xFFFF3B30);
+  static const Color _redSuitColor = AppColors.danger;
   final List<String?> _selections = [];
   int _focusedIndex = 0;
   String _selectedSuit = 'h';
@@ -134,14 +140,14 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: surface.withOpacity(0.92),
+        color: surface.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: onSurface.withOpacity(0.14)),
+        border: Border.all(color: onSurface.withValues(alpha: 0.14)),
       ),
       child: Text(
         "${index + 1}",
         style: TextStyle(
-          color: onSurface.withOpacity(0.72),
+          color: onSurface.withValues(alpha: 0.72),
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
@@ -229,10 +235,10 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
                           children: ['h', 'd', 'c', 's'].map((s) {
                             final isSel = _selectedSuit == s;
                             final isRed = s == 'h' || s == 'd';
-                            final tileBg = isSel ? appAccentColor.value.withOpacity(0.15) : palette.surface;
+                            final tileBg = isSel ? appAccentColor.value.withValues(alpha: 0.15) : palette.surface;
                             final iconColor = isRed
-                                ? (isSel ? _redSuitColor : _redSuitColor.withOpacity(0.72))
-                                : (isSel ? _blackSuitColor() : _blackSuitColor().withOpacity(0.78));
+                                ? (isSel ? _redSuitColor : _redSuitColor.withValues(alpha: 0.72))
+                                : (isSel ? _blackSuitColor() : _blackSuitColor().withValues(alpha: 0.78));
                             return GestureDetector(
                               onTap: () => setState(() => _selectedSuit = s),
                               child: AnimatedContainer(
@@ -242,7 +248,7 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
                                 decoration: BoxDecoration(
                                   color: tileBg,
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: isSel ? appAccentColor.value : palette.border.withOpacity(0.3)),
+                                  border: Border.all(color: isSel ? appAccentColor.value : palette.border.withValues(alpha: 0.3)),
                                 ),
                                 child: PlayingCardSuitIcon(
                                   suitLetter: s,
@@ -270,7 +276,7 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
                                   decoration: BoxDecoration(
                                     color: palette.surface,
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: palette.border.withOpacity(0.3)),
+                                    border: Border.all(color: palette.border.withValues(alpha: 0.3)),
                                   ),
                                   child: Center(
                                     child: Text(
@@ -319,7 +325,7 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
       decoration: BoxDecoration(
         color: appPalette.value.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: appPalette.value.border.withOpacity(0.35)),
+        border: Border.all(color: appPalette.value.border.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [
@@ -352,10 +358,10 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
   Widget _resultRow(Color onSurface, IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: onSurface.withOpacity(0.6)),
+        Icon(icon, size: 14, color: onSurface.withValues(alpha: 0.6)),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(label, style: TextStyle(color: onSurface.withOpacity(0.7), fontSize: 12)),
+          child: Text(label, style: TextStyle(color: onSurface.withValues(alpha: 0.7), fontSize: 12)),
         ),
         Text(
           value,
@@ -377,20 +383,20 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
     final palette = appPalette.value;
     final onSurface = Theme.of(context).colorScheme.onSurface;
     
-    Color borderColor = isFocused ? appAccentColor.value : palette.border.withOpacity(0.2);
-    if (isCorrect) borderColor = const Color(0xFF00E676);
-    if (isWrong) borderColor = const Color(0xFFFF1744);
+    Color borderColor = isFocused ? appAccentColor.value : palette.border.withValues(alpha: 0.2);
+    if (isCorrect) borderColor = AppColors.success;
+    if (isWrong) borderColor = AppColors.error;
 
     if (code == null) {
       return Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: palette.card.withOpacity(0.5),
+          color: palette.card.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: borderColor, width: isFocused ? 2 : 1),
         ),
-        child: Center(child: Icon(Icons.add, color: onSurface.withOpacity(0.05))),
+        child: Center(child: Icon(Icons.add, color: onSurface.withValues(alpha: 0.05))),
       );
     }
 
@@ -404,7 +410,7 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: borderColor, width: (isFocused || isWrong || isCorrect) ? 2 : 1),
         ),
-        child: Center(child: Icon(Icons.help_outline, color: onSurface.withOpacity(0.22), size: 28)),
+        child: Center(child: Icon(Icons.help_outline, color: onSurface.withValues(alpha: 0.22), size: 28)),
       );
     }
 
@@ -468,7 +474,7 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
               child: Text(
                 correctCard.toUpperCase(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF00E676), fontSize: 10, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ),
         ],
@@ -492,10 +498,10 @@ class _MnemonicCardRecallScreenState extends State<MnemonicCardRecallScreen> {
             color: appAccentColor.value,
             borderRadius: BorderRadius.circular(30),
             boxShadow: [
-              BoxShadow(color: appAccentColor.value.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 5))
+              BoxShadow(color: appAccentColor.value.withValues(alpha: 0.3), blurRadius: 15, offset: const Offset(0, 5))
             ],
           ),
-          child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 2, fontSize: 14)),
+          child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 0.3, fontSize: 14)),
         ),
       ),
     );
