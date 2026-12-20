@@ -35,6 +35,7 @@ import 'package:mnemonika/app/core/keyboard/trainer_shortcut_id.dart';
 import 'package:mnemonika/app/core/keyboard/trainer_shortcut_scope.dart';
 import 'package:mnemonika/app/core/ui_feedback.dart';
 import 'package:mnemonika/app/app.dart';
+import 'package:mnemonika/ads/ads_service.dart';
 
 enum _NumbersSubMode { standard, matrix, pi }
 
@@ -1068,7 +1069,30 @@ class _TrainingScreenState extends State<TrainingScreen> {
       if (mounted) Navigator.pop(context);
       return;
     }
-    _returnToTrainerLobby(openLevelsPath: _returnToLevelsPathAfterSession);
+    final openLevels = _returnToLevelsPathAfterSession;
+    if (_isAcademyLessonRun || _isHistoryReplay || _isDuelRun) {
+      _returnToTrainerLobby(openLevelsPath: openLevels);
+      return;
+    }
+    unawaited(AdsService.instance.onTrainingResultsClosed(() {
+      if (mounted) _returnToTrainerLobby(openLevelsPath: openLevels);
+    }));
+  }
+
+  bool _xpDoubled = false;
+
+  Future<void> _watchAdForDoubleXp() async {
+    final bonus = _xpEarnedLast;
+    if (bonus <= 0 || _xpDoubled) return;
+    final earned = await AdsService.instance.showRewarded();
+    if (!earned || !mounted) return;
+    await ProgressService.instance.addXP(bonus, countForStreak: false);
+    if (mounted) {
+      setState(() {
+        _xpDoubled = true;
+        _xpEarnedLast = bonus * 2;
+      });
+    }
   }
 
   Future<void> _evaluateLevelChallengeAfterSession({
@@ -2167,6 +2191,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
       debugPrint('Smart notification sync skipped: $e');
     }
 
+    _xpDoubled = false;
     if (_isAcademyLessonRun || _isHistoryReplay || _isDuelRun) {
       _xpEarnedLast = 0;
     } else {
@@ -6042,6 +6067,31 @@ class _TrainingScreenState extends State<TrainingScreen> {
                 ),
               ),
             ),
+            if (!_xpDoubled &&
+                !_isAcademyLessonRun &&
+                !_isHistoryReplay &&
+                !_isDuelRun)
+              ValueListenableBuilder<bool>(
+                valueListenable: AdsService.instance.rewardedReady,
+                builder: (context, ready, _) {
+                  if (!ready || !AdsService.instance.adsAllowed) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: TextButton.icon(
+                      onPressed: _watchAdForDoubleXp,
+                      icon: const Icon(Icons.play_circle_outline_rounded,
+                          size: 18),
+                      label: Text(AppTexts.translate({
+                        AppLanguage.ru: 'Удвоить XP — короткое видео',
+                        AppLanguage.en: 'Double XP — watch a short video',
+                        AppLanguage.de: 'XP verdoppeln — kurzes Video',
+                      })),
+                    ),
+                  );
+                },
+              ),
           ],
         ],
       ),

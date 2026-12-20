@@ -9,6 +9,7 @@ import 'package:mnemonika/audio/app_background_music.dart';
 import 'package:mnemonika/app/core/ui_feedback.dart';
 import 'package:mnemonika/app/app.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:mnemonika/ads/ads_service.dart';
 
 const String kPrivacyPolicyUrl =
     'https://sandora777.github.io/Mnemonic/privacy.html';
@@ -674,6 +675,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         mode: LaunchMode.externalApplication,
                       ),
                     ),
+                    if (AdsService.instance.privacyOptionsRequired.value) ...[
+                      _sectionDivider(palette),
+                      _settingsRow(
+                        palette: palette,
+                        onSurface: onSurface,
+                        accent: accent,
+                        icon: Icons.ads_click_outlined,
+                        title: AppTexts.translate(const {
+                          AppLanguage.ru: 'Настройки рекламы',
+                          AppLanguage.en: 'Ad privacy',
+                          AppLanguage.de: 'Werbe-Datenschutz',
+                        }),
+                        subtitle: AppTexts.translate(const {
+                          AppLanguage.ru: 'Изменить согласие на персонализацию',
+                          AppLanguage.en: 'Change your personalization consent',
+                          AppLanguage.de: 'Einwilligung zur Personalisierung ändern',
+                        }),
+                        onTap: () => AdsService.instance.showPrivacyOptions(),
+                      ),
+                    ],
                   ]),
                   const SizedBox(height: 28),
                   _buildSettingsFooterCredit(onSurface),

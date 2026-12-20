@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'package:mnemonika/premium/premium_service.dart';
+import 'package:mnemonika/premium/billing_service.dart';
+import 'package:mnemonika/ads/ads_service.dart';
 import 'package:mnemonika/progress/progress_service.dart';
 import 'package:mnemonika/progress/quest_service.dart';
 import 'package:mnemonika/cloud/cloud_sync_service.dart';
@@ -71,5 +73,9 @@ Future<void> main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(initializeOnlineServicesAfterStartup());
     unawaited(requestMediaPermissions());
+    // Billing first so Premium users never get an ad request.
+    unawaited(BillingService.instance
+        .init()
+        .whenComplete(() => AdsService.instance.init()));
   });
 }

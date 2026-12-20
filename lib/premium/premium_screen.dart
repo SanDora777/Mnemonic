@@ -4,10 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../app/core/ui_feedback.dart';
+import 'billing_service.dart';
+import 'premium_service.dart';
 import 'package:mnemonika/app/app.dart'
     show AppLanguage, AppPalette, AppTexts, appLanguage, appPalette;
 
-enum _PremiumPlan { monthly, quarterly }
+enum _PremiumPlan { monthly, yearly }
 
 Color _accentDeep(Color accent, Color background) =>
     Color.lerp(accent, background, 0.32)!;
@@ -39,10 +41,14 @@ class _PremiumScreenState extends State<PremiumScreen>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..forward();
+    BillingService.instance.products.addListener(_onBillingChanged);
+    PremiumService.instance.active.addListener(_onBillingChanged);
   }
 
   @override
   void dispose() {
+    BillingService.instance.products.removeListener(_onBillingChanged);
+    PremiumService.instance.active.removeListener(_onBillingChanged);
     _ambient.dispose();
     _entry.dispose();
     super.dispose();
@@ -55,19 +61,45 @@ class _PremiumScreenState extends State<PremiumScreen>
     return Curves.easeOutCubic.transform(v);
   }
 
+  String _price(String productId, String fallback) =>
+      BillingService.instance.products.value[productId]?.price ?? fallback;
+
+  void _onBillingChanged() {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _onPurchase(AppPalette palette) async {
     uiTapClick(UiClickSound.bright);
-    if (!mounted) return;
+    if (!mounted || PremiumService.instance.hasPremium) return;
+    final billing = BillingService.instance;
+    if (billing.supported && billing.products.value.isNotEmpty) {
+      await billing.buy(_selected == _PremiumPlan.monthly
+          ? BillingService.kMonthlyId
+          : BillingService.kYearlyId);
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: palette.accent,
         content: Text(
-          _t(const {
-            AppLanguage.ru: 'Оплата скоро будет доступна',
-            AppLanguage.en: 'Payment coming soon',
-            AppLanguage.de: 'Zahlung demnächst verfügbar',
-          }),
+          billing.supported
+              ? _t(const {
+                  AppLanguage.ru:
+                      'Google Play сейчас недоступен. Попробуйте позже.',
+                  AppLanguage.en:
+                      'Google Play is unavailable right now. Try again later.',
+                  AppLanguage.de:
+                      'Google Play ist gerade nicht verfügbar. Später erneut versuchen.',
+                })
+              : _t(const {
+                  AppLanguage.ru:
+                      'Подписка оформляется в Android-приложении из Google Play',
+                  AppLanguage.en:
+                      'Subscribe in the Android app from Google Play',
+                  AppLanguage.de:
+                      'Abo in der Android-App aus Google Play abschließen',
+                }),
           style: TextStyle(
             color: palette.background,
             fontWeight: FontWeight.w600,
@@ -265,7 +297,9 @@ class _PremiumScreenState extends State<PremiumScreen>
                                                 AppLanguage.en: '1 month',
                                                 AppLanguage.de: '1 Monat',
                                               }),
-                                              price: '4,99 €',
+                                              price: _price(
+                                                  BillingService.kMonthlyId,
+                                                  '4,99 €'),
                                               period: _t(const {
                                                 AppLanguage.ru: 'в месяц',
                                                 AppLanguage.en: 'per month',
@@ -284,7 +318,7 @@ class _PremiumScreenState extends State<PremiumScreen>
                                             const SizedBox(height: 10),
                                             _PlanCard(
                                               selected: _selected ==
-                                                  _PremiumPlan.quarterly,
+                                                  _PremiumPlan.yearly,
                                               recommended: true,
                                               ambient: _ambient,
                                               onSurface: onSurface,
@@ -292,24 +326,26 @@ class _PremiumScreenState extends State<PremiumScreen>
                                               accent: accent,
                                               accentDeep: accentDeep,
                                               title: _t(const {
-                                                AppLanguage.ru: '3 месяца',
-                                                AppLanguage.en: '3 months',
-                                                AppLanguage.de: '3 Monate',
+                                                AppLanguage.ru: '1 год',
+                                                AppLanguage.en: '1 year',
+                                                AppLanguage.de: '1 Jahr',
                                               }),
-                                              price: '9,99 €',
+                                              price: _price(
+                                                  BillingService.kYearlyId,
+                                                  '29,99 €'),
                                               period: _t(const {
-                                                AppLanguage.ru: 'за 3 месяца',
-                                                AppLanguage.en: 'for 3 months',
-                                                AppLanguage.de: 'für 3 Monate',
+                                                AppLanguage.ru: 'в год',
+                                                AppLanguage.en: 'per year',
+                                                AppLanguage.de: 'pro Jahr',
                                               }),
                                               badge: _t(const {
-                                                AppLanguage.ru: 'Рекомендуем',
-                                                AppLanguage.en: 'Recommended',
-                                                AppLanguage.de: 'Empfohlen',
+                                                AppLanguage.ru: 'Выгоднее на 50 %',
+                                                AppLanguage.en: 'Save 50%',
+                                                AppLanguage.de: '50 % sparen',
                                               }),
                                               onTap: () => setState(
                                                 () => _selected =
-                                                    _PremiumPlan.quarterly,
+                                                    _PremiumPlan.yearly,
                                               ),
                                             ),
                                           ],
@@ -328,22 +364,32 @@ class _PremiumScreenState extends State<PremiumScreen>
                                           accentLight:
                                               _accentLight(accent, palette.surface),
                                           onAccent: palette.background,
-                                          label: _selected == _PremiumPlan.monthly
+                                          label: PremiumService
+                                                  .instance.hasPremium
                                               ? _t(const {
                                                   AppLanguage.ru:
-                                                      'Оформить за 4,99 € / мес',
+                                                      'Premium активен',
                                                   AppLanguage.en:
-                                                      'Subscribe for €4.99 / mo',
+                                                      'Premium is active',
                                                   AppLanguage.de:
-                                                      'Abo für 4,99 € / Monat',
+                                                      'Premium ist aktiv',
                                                 })
-                                              : _t(const {
+                                              : _selected == _PremiumPlan.monthly
+                                              ? _t({
                                                   AppLanguage.ru:
-                                                      'Оформить за 9,99 € / 3 мес',
+                                                      'Оформить за ${_price(BillingService.kMonthlyId, '4,99 €')} / мес',
                                                   AppLanguage.en:
-                                                      'Subscribe for €9.99 / 3 mo',
+                                                      'Subscribe for ${_price(BillingService.kMonthlyId, '€4.99')} / mo',
                                                   AppLanguage.de:
-                                                      'Abo für 9,99 € / 3 Monate',
+                                                      'Abo für ${_price(BillingService.kMonthlyId, '4,99 €')} / Monat',
+                                                })
+                                              : _t({
+                                                  AppLanguage.ru:
+                                                      'Оформить за ${_price(BillingService.kYearlyId, '29,99 €')} / год',
+                                                  AppLanguage.en:
+                                                      'Subscribe for ${_price(BillingService.kYearlyId, '€29.99')} / year',
+                                                  AppLanguage.de:
+                                                      'Abo für ${_price(BillingService.kYearlyId, '29,99 €')} / Jahr',
                                                 }),
                                           onTap: () => _onPurchase(palette),
                                         ),
