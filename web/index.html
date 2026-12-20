@@ -7,7 +7,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Mnemonik — тренажёр искусства памяти: числа, карты, лица, дуэли и академия мнемоники.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#131518">
 
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@
       width: 100%;
       height: 100%;
       min-height: 100%;
-      background: #000000;
+      background: #131518;
       overflow: hidden;
       overscroll-behavior: none;
     }
@@ -54,21 +54,30 @@
       width: 100%;
       height: 100%;
       margin: 0;
-      background: #000000;
-      color: #ccff00;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      letter-spacing: 0.04em;
+      background: #131518;
       pointer-events: none;
     }
+
+    #loading::after {
+      content: "";
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(157, 183, 245, 0.18);
+      border-top-color: #9DB7F5;
+      animation: mnk-spin 0.9s linear infinite;
+    }
+
+    @keyframes mnk-spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div id="loading">Загрузка Mnemonik…</div>
+  <div id="loading" aria-label="Загрузка"></div>
   <script>
     (function () {
-      var VERSION = '2026-07-11-v7';
+      var VERSION = '2026-12-20-v8';
       var KEY = 'mnemonik_web_version';
-      var RELOAD_FLAG = 'mnemonik_reload_once_v7';
+      var RELOAD_FLAG = 'mnemonik_reload_once_v8';
 
       function hideLoading() {
         var el = document.getElementById('loading');
