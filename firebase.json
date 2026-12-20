@@ -81,10 +81,16 @@
       }
     ]
   },
-  "functions": {
-    "source": "functions",
-    "codebase": "default"
-  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default"
+    },
+    {
+      "source": "functions-account",
+      "codebase": "account"
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules"
   },

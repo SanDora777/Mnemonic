@@ -3,7 +3,7 @@
   "description": "Email OTP verification for Mneem registration",
   "main": "index.js",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "scripts": {
     "lint": "eslint .",

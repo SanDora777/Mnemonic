@@ -1,0 +1,13 @@
+{
+  "name": "mnemonika-account-functions",
+  "description": "Self-service account deletion",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.0"
+  },
+  "private": true
+}
