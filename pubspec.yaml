@@ -28,6 +28,7 @@ dependencies:
   flutter_svg: ^2.3.0
   just_audio: ^0.10.5
   google_fonts: ^6.2.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

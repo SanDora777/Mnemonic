@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier, kIsWeb;
@@ -499,6 +500,43 @@ class CloudSyncService {
       await _setAuthScreenRequired(true);
     } catch (e) {
       lastError.value = e.toString();
+    } finally {
+      isBusy.value = false;
+    }
+  }
+
+  /// Permanently deletes the account and all cloud data (server-side), then
+  /// clears local account data. Returns null on success, else an error text.
+  Future<String?> deleteAccount() async {
+    if (!_firebaseReady) return 'Firebase is not ready';
+    if (FirebaseAuth.instance.currentUser == null) return 'Not signed in';
+    if (isBusy.value) return 'Busy';
+    isBusy.value = true;
+    lastError.value = null;
+    try {
+      await FirebaseFunctions.instanceFor(region: 'europe-west1')
+          .httpsCallable('deleteMyAccount')
+          .call<Map<String, dynamic>>();
+      try {
+        await FirebaseAuth.instance.signOut();
+        await _googleSignIn.signOut();
+      } catch (_) {}
+      user.value = null;
+      displayName.value = null;
+      photoUrl.value = null;
+      photoBytes.value = null;
+      aboutMe.value = '';
+      shareResults.value = true;
+      await _clearBoundUid();
+      await _resetLocalAccountData();
+      await _setAuthScreenRequired(true);
+      return null;
+    } on FirebaseFunctionsException catch (e) {
+      lastError.value = e.message ?? e.code;
+      return lastError.value;
+    } catch (e) {
+      lastError.value = e.toString();
+      return lastError.value;
     } finally {
       isBusy.value = false;
     }

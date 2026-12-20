@@ -8,6 +8,10 @@ import 'package:mnemonika/card_codes/card_codes_screens.dart' show CardCodesScre
 import 'package:mnemonika/audio/app_background_music.dart';
 import 'package:mnemonika/app/core/ui_feedback.dart';
 import 'package:mnemonika/app/app.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+const String kPrivacyPolicyUrl =
+    'https://sandora777.github.io/Mnemonic/privacy.html';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.focusPremium = false});
@@ -647,6 +651,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         context,
                         MaterialPageRoute(
                             builder: (_) => const AccountScreen()),
+                      ),
+                    ),
+                    _sectionDivider(palette),
+                    _settingsRow(
+                      palette: palette,
+                      onSurface: onSurface,
+                      accent: accent,
+                      icon: Icons.privacy_tip_outlined,
+                      title: AppTexts.translate(const {
+                        AppLanguage.ru: 'Политика конфиденциальности',
+                        AppLanguage.en: 'Privacy policy',
+                        AppLanguage.de: 'Datenschutzerklärung',
+                      }),
+                      subtitle: AppTexts.translate(const {
+                        AppLanguage.ru: 'Какие данные мы храним и как их удалить',
+                        AppLanguage.en: 'What data we keep and how to delete it',
+                        AppLanguage.de: 'Welche Daten wir speichern und wie man sie löscht',
+                      }),
+                      onTap: () => launchUrl(
+                        Uri.parse(kPrivacyPolicyUrl),
+                        mode: LaunchMode.externalApplication,
                       ),
                     ),
                   ]),

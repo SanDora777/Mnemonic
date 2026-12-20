@@ -471,11 +471,63 @@ class _AccountScreenState extends State<AccountScreen> {
                         },
                   AppTexts.get('cloud_sign_out'),
                 ),
+              if (signedIn)
+                _smallActionButton(
+                  context,
+                  busy ? null : () async => _confirmDeleteAccount(context),
+                  AppTexts.translate({
+                    AppLanguage.ru: 'Удалить аккаунт',
+                    AppLanguage.en: 'Delete account',
+                    AppLanguage.de: 'Konto löschen',
+                  }),
+                ),
             ],
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    String t(String ru, String en, String de) => AppTexts.translate({
+          AppLanguage.ru: ru,
+          AppLanguage.en: en,
+          AppLanguage.de: de,
+        });
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('Удалить аккаунт?', 'Delete account?', 'Konto löschen?')),
+        content: Text(t(
+          'Аккаунт, профиль, статистика, история тренировок, места в рейтингах и ваши сообщения в чате будут удалены навсегда. Отменить это нельзя.',
+          'Your account, profile, statistics, training history, leaderboard entries and chat messages will be permanently deleted. This cannot be undone.',
+          'Konto, Profil, Statistiken, Trainingsverlauf, Ranglisteneinträge und Chatnachrichten werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.',
+        )),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(t('Отмена', 'Cancel', 'Abbrechen')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            child: Text(t('Удалить навсегда', 'Delete forever', 'Endgültig löschen')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final err = await CloudSyncService.instance.deleteAccount();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(err == null
+          ? t('Аккаунт удалён.', 'Account deleted.', 'Konto gelöscht.')
+          : t('Не удалось удалить аккаунт: $err', 'Could not delete account: $err',
+              'Konto konnte nicht gelöscht werden: $err')),
+    ));
+    if (err == null) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   Future<void> _pickAndUploadPhoto(BuildContext context) async {
